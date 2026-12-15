@@ -106,14 +106,42 @@ Các nút khác hay dùng:
 
 ### 7. Khi bị xung đột (conflict)
 
-Nếu hai người sửa cùng một chỗ, Pull/Merge sẽ báo conflict và file hiện trong mục *Unmerged Changes* của Git Changes:
+**Fetch không bao giờ gây conflict**: Fetch chỉ tải thông tin mới về, chưa đụng vào code trên máy. Conflict chỉ xảy ra khi **Pull** hoặc **Merge**.
+
+#### Vì sao làm hai form khác nhau mà vẫn bị trùng dòng?
+
+Hai form nằm ở file khác nhau nhưng vẫn dùng chung vài file. Hay gặp nhất là `VPharma.GUI.csproj`: mỗi lần thêm form, Visual Studio ghi thêm dòng vào đó. Nếu hai người cùng thêm vào một chỗ, Git không biết dòng nào đứng trước nên báo conflict:
+
+```xml
+<Compile Include="Shared\UiHelpers.cs" />
+<Compile Include="BanHang\FrmBanHang.cs" />     <!-- bạn thêm -->
+<Compile Include="KhachHang\FrmKhachHang.cs" /> <!-- người kia thêm, cùng chỗ -->
+```
+
+Các file khác cũng hay dính: `.sln`, `Program.cs`, các file dùng chung trong `Shared\`.
+
+#### Cách xử lý
+
+File bị conflict hiện trong mục *Unmerged Changes* của Git Changes:
 
 1. Bấm đúp vào file để mở **Merge Editor**.
-2. Tick chọn phần giữ lại ở bên **Incoming** (của người khác) hoặc **Current** (của mình), có thể sửa tay ở khung **Result** bên dưới.
+2. Chọn phần giữ lại:
+   - **File `.csproj`, `.sln`: gần như luôn tick cả Incoming lẫn Current**, vì form của cả hai người đều cần có trong project. Kiểm tra khung **Result** có đủ dòng của cả hai và không có dòng nào lặp lại.
+   - **File code `.cs`**: nếu hai người sửa cùng một hàm thì đọc kỹ rồi tick bên **Incoming** (của người khác) hoặc **Current** (của mình), có thể sửa tay ở khung **Result**.
 3. Bấm **Accept Merge**, làm vậy cho từng file.
-4. Build lại thấy **0 lỗi** rồi mới commit và push.
+4. Đóng solution rồi mở lại, build thấy **0 lỗi** rồi mới commit và push.
+
+Nếu Visual Studio báo không load được project, khả năng cao là `.csproj` còn sót các dòng `<<<<<<<`, `=======`, `>>>>>>>`: mở file bằng Notepad, xóa các dòng đó (giữ lại nội dung của cả hai bên) rồi mở lại solution.
 
 Không chắc thì hỏi người viết đoạn code kia trước khi chọn, đừng xóa bừa code của người khác.
+
+#### Cách để ít bị conflict
+
+- **Commit trước rồi mới Pull.** Không Pull khi còn file sửa dở chưa commit.
+- **Pull thường xuyên**, ví dụ mỗi sáng hoặc trước khi bắt đầu code, để mỗi lần chỉ phải xử lý ít thay đổi.
+- **Mỗi người làm trên nhánh `feature/...` riêng**, conflict chỉ xuất hiện lúc merge vào `develop`, không làm hỏng code đang viết.
+- **Không sửa file dùng chung** (`DataProvider`, DTO, script SQL) nếu không phụ trách Core.
+- **Thêm file bằng Visual Studio** (Add → New Item / Class), không copy file thẳng vào thư mục.
 
 ## Phân công
 
