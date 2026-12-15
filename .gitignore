@@ -1,0 +1,15 @@
+# Thư mục build và cache của Visual Studio
+bin/
+obj/
+.vs/
+packages/
+
+# File cấu hình riêng của từng người dùng
+*.user
+*.suo
+
+# Chuỗi kết nối riêng của từng máy: chép từ App.config.example
+VPharma.GUI/App.config
+
+# Cấu hình Claude Code riêng của từng máy
+.claude/settings.local.json

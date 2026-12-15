@@ -1,0 +1,89 @@
+// Lớp tiện ích UiHelpers
+// Chức năng:
+// - Tập trung font dùng chung của tầng giao diện.
+// - Hiện thông báo kết quả, cảnh báo, lỗi và hộp xác nhận xóa.
+// - Lấy đối tượng đang chọn trên bảng và mã đang chọn trên ô chọn.
+
+using System;
+using System.Drawing;
+using System.Windows.Forms;
+using VPharma.DTO;
+
+namespace VPharma.GUI
+{
+    // Lớp tiện ích tĩnh của tầng giao diện, mọi thông báo cho người dùng đi qua lớp này.
+    public static class UiHelpers
+    {
+        private const string AppTitle = "V-Pharma";
+
+        public static readonly Font DefaultFont = new Font("Segoe UI", 9F, FontStyle.Regular);
+        public static readonly Font TitleFont = new Font("Segoe UI", 13F, FontStyle.Bold);
+
+        // Hiện thông báo theo kết quả trả về từ tầng nghiệp vụ.
+        public static void ShowResult(ServiceResult result)
+        {
+            if (result == null) return;
+
+            if (result.Success)
+            {
+                ShowInfo(result.Message);
+            }
+            else
+            {
+                ShowWarning(result.Message);
+            }
+        }
+
+        // Hiện thông báo thông tin.
+        public static void ShowInfo(string message)
+        {
+            MessageBox.Show(message, AppTitle, MessageBoxButtons.OK, MessageBoxIcon.Information);
+        }
+
+        // Hiện thông báo cảnh báo.
+        public static void ShowWarning(string message)
+        {
+            MessageBox.Show(message, AppTitle, MessageBoxButtons.OK, MessageBoxIcon.Warning);
+        }
+
+        // Hiện thông báo lỗi.
+        public static void ShowError(string message)
+        {
+            MessageBox.Show(message, AppTitle, MessageBoxButtons.OK, MessageBoxIcon.Error);
+        }
+
+        // Nhắc người dùng chọn đối tượng trước khi thao tác.
+        public static void WarnSelect(string tenDoiTuong)
+        {
+            ShowWarning("Vui lòng chọn " + tenDoiTuong + ".");
+        }
+
+        // Hỏi người dùng xác nhận trước khi xóa đối tượng đang chọn.
+        public static bool ConfirmDelete(string tenDoiTuong)
+        {
+            var answer = MessageBox.Show(
+                "Bạn có chắc muốn xóa " + tenDoiTuong + " đang chọn?",
+                AppTitle,
+                MessageBoxButtons.YesNo,
+                MessageBoxIcon.Question,
+                MessageBoxDefaultButton.Button2);
+            return answer == DialogResult.Yes;
+        }
+
+        // Lấy đối tượng truyền dữ liệu gắn với dòng đang chọn trên bảng.
+        public static T SelectedItem<T>(DataGridView grid) where T : class
+        {
+            if (grid == null || grid.CurrentRow == null) return null;
+            return grid.CurrentRow.DataBoundItem as T;
+        }
+
+        // Lấy mã đang chọn trên ô chọn; trả về 0 khi chưa chọn hoặc giá trị không phải số.
+        public static int SelectedId(ComboBox combo)
+        {
+            if (combo == null || combo.SelectedValue == null) return 0;
+
+            int id;
+            return int.TryParse(Convert.ToString(combo.SelectedValue), out id) ? id : 0;
+        }
+    }
+}
