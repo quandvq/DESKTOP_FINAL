@@ -1,6 +1,6 @@
 // Lớp tiện ích UiHelpers
 // Chức năng:
-// - Tập trung font dùng chung của tầng giao diện.
+// - Cho dùng lại font của ThemeManager (DefaultFont, TitleFont).
 // - Hiện thông báo kết quả, cảnh báo, lỗi và hộp xác nhận xóa.
 // - Lấy đối tượng đang chọn trên bảng và mã đang chọn trên ô chọn.
 
@@ -16,8 +16,9 @@ namespace VPharma.GUI
     {
         private const string AppTitle = "V-Pharma";
 
-        public static readonly Font DefaultFont = new Font("Segoe UI", 9F, FontStyle.Regular);
-        public static readonly Font TitleFont = new Font("Segoe UI", 13F, FontStyle.Bold);
+        // Font lấy từ ThemeManager để cả ứng dụng chỉ có một nơi quy định font.
+        public static readonly Font DefaultFont = ThemeManager.BodyFont;
+        public static readonly Font TitleFont = ThemeManager.PageTitleFont;
 
         // Hiện thông báo theo kết quả trả về từ tầng nghiệp vụ.
         public static void ShowResult(ServiceResult result)

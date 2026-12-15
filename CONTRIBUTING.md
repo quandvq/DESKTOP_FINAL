@@ -59,6 +59,27 @@ Quy tắc:
 
 `DataProvider`, các script SQL chung (`VPharma.DAL\SQL\`) và các lớp DTO **chỉ người phụ trách Core được sửa** (xem bảng phân công trong README). Cần thay đổi thì báo người phụ trách.
 
+### Giao diện (ThemeManager)
+
+Toàn bộ màu, font và style nằm trong `VPharma.GUI\Shared\Themes\ThemeManager.cs`. **Không tự đặt màu, font trong từng form.**
+
+- Form nghiệp vụ kế thừa `ModuleFormBase`: theme chung được áp tự động khi form mở (mọi nút về kiểu Secondary). Tô nút chính và nút nguy hiểm bằng cách ghi đè `ApplyTheme()`:
+
+  ```csharp
+  protected override void ApplyTheme()
+  {
+      ThemeManager.StyleButton(btnLuu, ThemeManager.ButtonKind.Primary);
+      ThemeManager.StyleButton(btnXoa, ThemeManager.ButtonKind.Danger);
+  }
+  ```
+
+  **Không gọi `StyleButton` trong constructor**: theme chung áp sau constructor sẽ đưa nút về kiểu Secondary.
+- `FrmDangNhap`, `FrmDoiMatKhau` (không kế thừa `ModuleFormBase`): trong constructor, sau `InitializeComponent()`, gọi `ThemeManager.ApplyForm(this)` rồi mới `StyleButton`. Trong Designer đặt Font của form là **Segoe UI 10** để form không bị co giãn khi chạy.
+- `FrmChinh`: gọi `ThemeManager.StyleMenuButton(btn, true)` cho mục đang mở và `false` cho các mục còn lại mỗi khi mở form con.
+- Dashboard: `ThemeManager.StyleKpiCard(pnlThe, lblTieuDe, lblGiaTri)`.
+- Nhãn trạng thái: `ThemeManager.StyleStatus(lblTrangThai, AppConstants.TrangThaiDaThanhToan)`. Dùng hằng số trong `AppConstants`, không gõ tay chuỗi trạng thái. Trạng thái mới thì báo người phụ trách Core thêm vào `AppConstants`.
+- `ApplyForm` đặt bảng thành không thêm dòng, chọn một dòng, cột giãn hết bề ngang. Bảng nào cần khác thì đặt lại trong `ApplyTheme()`.
+
 ## 5. Kéo code và đổi nhánh
 
 - Lưu hết file trước khi `pull` hoặc đổi nhánh.
