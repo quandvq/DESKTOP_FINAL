@@ -1,7 +1,7 @@
 // Lớp nền ModuleFormBase
 // Chức năng:
 // - Là lớp nền của mọi biểu mẫu nghiệp vụ, giữ người dùng đang đăng nhập.
-// - Gọi OnRuntimeLoad một lần khi biểu mẫu mở (bỏ qua ở chế độ thiết kế).
+// - Khi biểu mẫu mở (bỏ qua ở chế độ thiết kế): áp theme chung, gọi ApplyTheme rồi OnRuntimeLoad, mỗi hàm một lần.
 // - Bắt lỗi và hiện thông báo qua SafeRun, SafeLoad và các hàm WireXxx.
 
 using System;
@@ -18,10 +18,10 @@ namespace VPharma.GUI
         // Người dùng đang đăng nhập; tạm khai báo object, đổi sang NhanVienDTO khi đối tượng truyền dữ liệu này được tạo.
         protected object CurrentUser { get; private set; }
 
-        // Khởi tạo biểu mẫu với font mặc định dùng chung.
+        // Khởi tạo biểu mẫu với font của theme để trình thiết kế và lúc chạy cùng cỡ chữ, tránh form bị co giãn khi áp theme.
         public ModuleFormBase()
         {
-            Font = UiHelpers.DefaultFont;
+            Font = ThemeManager.BodyFont;
         }
 
         // Gán người dùng đang đăng nhập cho biểu mẫu trước khi hiển thị.
@@ -30,14 +30,22 @@ namespace VPharma.GUI
             CurrentUser = user;
         }
 
-        // Gọi OnRuntimeLoad một lần khi biểu mẫu được nạp lúc chạy chương trình.
+        // Khi biểu mẫu được nạp lúc chạy chương trình: áp theme chung, rồi ApplyTheme, rồi OnRuntimeLoad (mỗi việc một lần).
         protected override void OnLoad(EventArgs e)
         {
             base.OnLoad(e);
             if (_runtimeLoaded || IsInDesignMode()) return;
 
             _runtimeLoaded = true;
+            ThemeManager.ApplyForm(this);
+            SafeRun(ApplyTheme);
             SafeRun(OnRuntimeLoad);
+        }
+
+        // Chỉnh style riêng của biểu mẫu sau khi theme chung đã áp (ApplyForm đưa mọi nút về kiểu Secondary).
+        // Lớp con ghi đè để tô nút chính, nút nguy hiểm, ví dụ: ThemeManager.StyleButton(btnLuu, ThemeManager.ButtonKind.Primary).
+        protected virtual void ApplyTheme()
+        {
         }
 
         // Nạp dữ liệu ban đầu của biểu mẫu; lớp con ghi đè để nạp dữ liệu riêng.
