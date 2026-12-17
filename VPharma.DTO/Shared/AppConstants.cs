@@ -13,6 +13,8 @@ namespace VPharma.DTO
         public const string TrangThaiDaHuy = "Đã hủy";
         public const string TrangThaiHoatDong = "Hoạt động";
         public const string TrangThaiNgungHoatDong = "Ngừng hoạt động";
+        public const string TrangThaiKhoa = "Khóa";
+        public const string TrangThaiNghiViec = "Nghỉ việc";
         public const string TrangThaiDangKinhDoanh = "Đang kinh doanh";
         public const string TrangThaiNgungKinhDoanh = "Ngừng kinh doanh";
         public const string TrangThaiChoDuyet = "Chờ duyệt";
@@ -37,7 +39,8 @@ namespace VPharma.DTO
         // Nhóm trạng thái tô đỏ (lỗi, đã hủy, ngừng).
         public static readonly string[] TrangThaiXau =
         {
-            TrangThaiDaHuy, TrangThaiNgungHoatDong, TrangThaiNgungKinhDoanh, TrangThaiTuChoi, TrangThaiHetHan
+            TrangThaiDaHuy, TrangThaiNgungHoatDong, TrangThaiNgungKinhDoanh, TrangThaiTuChoi, TrangThaiHetHan,
+            TrangThaiKhoa, TrangThaiNghiViec
         };
     }
 }
