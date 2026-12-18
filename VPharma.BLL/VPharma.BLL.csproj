@@ -41,12 +41,12 @@
     <Reference Include="System.Xml" />
   </ItemGroup>
   <ItemGroup>
+    <Compile Include="BanHang\BLLBanHang.cs" />
     <Compile Include="BaseBLL.cs" />
     <Compile Include="Helpers\ValidationHelper.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />
   </ItemGroup>
   <ItemGroup>
-    <Folder Include="BanHang\" />
     <Folder Include="BaoCao\" />
     <Folder Include="HeThong\" />
     <Folder Include="KhachHang\" />
