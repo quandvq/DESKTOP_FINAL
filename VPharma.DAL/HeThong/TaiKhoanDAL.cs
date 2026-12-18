@@ -23,8 +23,30 @@ namespace VPharma.DAL.HeThong
                 new SqlParameter("@TenDangNhap", tenDangNhap));
 
             if (bangDuLieu.Rows.Count == 0) return null;
+            return ChuyenDongThanhNhanVien(bangDuLieu.Rows[0]);
+        }
 
-            DataRow dongDuLieu = bangDuLieu.Rows[0];
+        public NhanVienDTO LayThongTinTheoMaNhanVien(int maNhanVien)
+        {
+            const string cauLenhSql = @"
+                SELECT nv.MaNhanVien, nv.HoTen, nv.NgaySinh, nv.GioiTinh, nv.SoDienThoai,
+                       nv.Email, nv.DiaChi, nv.NgayVaoLam, nv.TenDangNhap,
+                       nv.MatKhauHash, nv.MatKhauSalt, nv.MaVaiTro, vt.TenVaiTro,
+                       nv.TrangThai, nv.SoLanSaiMatKhau, nv.LanDangNhapCuoi
+                FROM dbo.NhanVien nv
+                INNER JOIN dbo.VaiTro vt ON vt.MaVaiTro = nv.MaVaiTro
+                WHERE nv.MaNhanVien = @MaNhanVien";
+
+            DataTable bangDuLieu = DataProvider.Instance.ExecuteQuery(
+                cauLenhSql,
+                new SqlParameter("@MaNhanVien", maNhanVien));
+
+            if (bangDuLieu.Rows.Count == 0) return null;
+            return ChuyenDongThanhNhanVien(bangDuLieu.Rows[0]);
+        }
+
+        private static NhanVienDTO ChuyenDongThanhNhanVien(DataRow dongDuLieu)
+        {
             return new NhanVienDTO
             {
                 MaNhanVien = Convert.ToInt32(dongDuLieu["MaNhanVien"]),
@@ -87,6 +109,21 @@ namespace VPharma.DAL.HeThong
 
             DataProvider.Instance.ExecuteNonQuery(
                 cauLenhSql,
+                new SqlParameter("@MaNhanVien", maNhanVien));
+        }
+
+        public void CapNhatMatKhau(int maNhanVien, byte[] matKhauHash, byte[] matKhauSalt)
+        {
+            const string cauLenhSql = @"
+                UPDATE dbo.NhanVien
+                SET MatKhauHash = @MatKhauHash,
+                    MatKhauSalt = @MatKhauSalt
+                WHERE MaNhanVien = @MaNhanVien";
+
+            DataProvider.Instance.ExecuteNonQuery(
+                cauLenhSql,
+                new SqlParameter("@MatKhauHash", matKhauHash),
+                new SqlParameter("@MatKhauSalt", matKhauSalt),
                 new SqlParameter("@MaNhanVien", maNhanVien));
         }
     }
