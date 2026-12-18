@@ -52,16 +52,6 @@ namespace VPharma.GUI.BanHang
 
         protected override void ApplyTheme()
         {
-            ThemeManager.StyleButton(btnLuuPhieu, ThemeManager.ButtonKind.Primary);
-            ThemeManager.StyleButton(btnTraCuu, ThemeManager.ButtonKind.Primary);
-
-            ThemeManager.StylePageTitle(label1);
-            ThemeManager.StyleSectionTitle(label2);
-            ThemeManager.StyleSectionTitle(label6);
-            ThemeManager.StyleCaption(lblThongTinHoaDon);
-            ThemeManager.StyleCaption(label3);
-            ThemeManager.StyleCaption(label4);
-
             label5.Font = ThemeManager.NoteBoldFont;
             label5.ForeColor = ThemeManager.TextMuted;
             lblGiaTriDiem.Font = ThemeManager.NoteBoldFont;
