@@ -19,7 +19,9 @@ namespace VPharma.GUI
             Application.SetCompatibleTextRenderingDefault(false);
 
             // Tạm chạy Form1; đổi thành new FrmDangNhap() khi biểu mẫu đăng nhập được tạo.
-            Application.Run(new Form1());
+            Application.Run(new VPharma.GUI.BanHang.frmTraHang());
+            Application.Run(new VPharma.GUI.Kho.FrmXuatHuy());
+            Application.Run(new VPharma.GUI.BaoCao.frmBaoCao());
         }
     }
 }
