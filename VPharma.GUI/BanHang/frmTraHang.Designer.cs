@@ -59,8 +59,6 @@
             // label1
             // 
             this.label1.AutoSize = true;
-            this.label1.Font = new System.Drawing.Font("Segoe UI", 13.8F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.label1.ForeColor = System.Drawing.Color.SteelBlue;
             this.label1.Location = new System.Drawing.Point(14, 13);
             this.label1.Name = "label1";
             this.label1.Size = new System.Drawing.Size(176, 31);
@@ -86,8 +84,6 @@
             // lblThongTinHoaDon
             // 
             this.lblThongTinHoaDon.AutoSize = true;
-            this.lblThongTinHoaDon.Font = new System.Drawing.Font("Segoe UI", 7.8F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.lblThongTinHoaDon.ForeColor = System.Drawing.SystemColors.ControlDarkDark;
             this.lblThongTinHoaDon.Location = new System.Drawing.Point(434, 108);
             this.lblThongTinHoaDon.Name = "lblThongTinHoaDon";
             this.lblThongTinHoaDon.RightToLeft = System.Windows.Forms.RightToLeft.Yes;
@@ -98,9 +94,6 @@
             // 
             // btnTraCuu
             // 
-            this.btnTraCuu.BackColor = System.Drawing.Color.SteelBlue;
-            this.btnTraCuu.Font = new System.Drawing.Font("Segoe UI", 10.2F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.btnTraCuu.ForeColor = System.Drawing.Color.Transparent;
             this.btnTraCuu.Location = new System.Drawing.Point(284, 98);
             this.btnTraCuu.Margin = new System.Windows.Forms.Padding(3, 6, 3, 6);
             this.btnTraCuu.Name = "btnTraCuu";
@@ -121,8 +114,6 @@
             // label3
             // 
             this.label3.AutoSize = true;
-            this.label3.Font = new System.Drawing.Font("Segoe UI", 7.8F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.label3.ForeColor = System.Drawing.SystemColors.ControlDarkDark;
             this.label3.Location = new System.Drawing.Point(12, 75);
             this.label3.Name = "label3";
             this.label3.RightToLeft = System.Windows.Forms.RightToLeft.Yes;
@@ -134,8 +125,6 @@
             // label2
             // 
             this.label2.AutoSize = true;
-            this.label2.Font = new System.Drawing.Font("Segoe UI", 10.8F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.label2.ForeColor = System.Drawing.Color.SteelBlue;
             this.label2.Location = new System.Drawing.Point(7, 26);
             this.label2.Name = "label2";
             this.label2.Size = new System.Drawing.Size(121, 25);
@@ -163,8 +152,6 @@
             // label4
             // 
             this.label4.AutoSize = true;
-            this.label4.Font = new System.Drawing.Font("Segoe UI", 7.8F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.label4.ForeColor = System.Drawing.SystemColors.ControlDarkDark;
             this.label4.Location = new System.Drawing.Point(20, 420);
             this.label4.Name = "label4";
             this.label4.RightToLeft = System.Windows.Forms.RightToLeft.Yes;
@@ -199,8 +186,6 @@
             // lblGiaTriTien
             // 
             this.lblGiaTriTien.AutoSize = true;
-            this.lblGiaTriTien.Font = new System.Drawing.Font("Segoe UI", 16.2F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.lblGiaTriTien.ForeColor = System.Drawing.Color.SteelBlue;
             this.lblGiaTriTien.Location = new System.Drawing.Point(630, 130);
             this.lblGiaTriTien.Name = "lblGiaTriTien";
             this.lblGiaTriTien.RightToLeft = System.Windows.Forms.RightToLeft.No;
@@ -212,8 +197,6 @@
             // lblGiaTriDiem
             // 
             this.lblGiaTriDiem.AutoSize = true;
-            this.lblGiaTriDiem.Font = new System.Drawing.Font("Segoe UI Semibold", 9F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.lblGiaTriDiem.ForeColor = System.Drawing.Color.SteelBlue;
             this.lblGiaTriDiem.Location = new System.Drawing.Point(633, 36);
             this.lblGiaTriDiem.Name = "lblGiaTriDiem";
             this.lblGiaTriDiem.RightToLeft = System.Windows.Forms.RightToLeft.No;
@@ -225,8 +208,6 @@
             // label6
             // 
             this.label6.AutoSize = true;
-            this.label6.Font = new System.Drawing.Font("Segoe UI", 10.8F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.label6.ForeColor = System.Drawing.Color.SteelBlue;
             this.label6.Location = new System.Drawing.Point(7, 141);
             this.label6.Name = "label6";
             this.label6.RightToLeft = System.Windows.Forms.RightToLeft.Yes;
@@ -238,8 +219,6 @@
             // label5
             // 
             this.label5.AutoSize = true;
-            this.label5.Font = new System.Drawing.Font("Segoe UI Semibold", 9F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.label5.ForeColor = System.Drawing.SystemColors.ControlDarkDark;
             this.label5.Location = new System.Drawing.Point(23, 36);
             this.label5.Name = "label5";
             this.label5.RightToLeft = System.Windows.Forms.RightToLeft.Yes;
@@ -250,8 +229,6 @@
             // 
             // btnLamLai
             // 
-            this.btnLamLai.Font = new System.Drawing.Font("Segoe UI", 10.2F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.btnLamLai.ForeColor = System.Drawing.Color.SteelBlue;
             this.btnLamLai.Location = new System.Drawing.Point(1000, 665);
             this.btnLamLai.Margin = new System.Windows.Forms.Padding(3, 6, 3, 6);
             this.btnLamLai.Name = "btnLamLai";
@@ -262,9 +239,6 @@
             // 
             // btnLuuPhieu
             // 
-            this.btnLuuPhieu.BackColor = System.Drawing.Color.SteelBlue;
-            this.btnLuuPhieu.Font = new System.Drawing.Font("Segoe UI", 10.2F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.btnLuuPhieu.ForeColor = System.Drawing.Color.Transparent;
             this.btnLuuPhieu.Location = new System.Drawing.Point(1151, 665);
             this.btnLuuPhieu.Margin = new System.Windows.Forms.Padding(3, 6, 3, 6);
             this.btnLuuPhieu.Name = "btnLuuPhieu";
@@ -277,7 +251,7 @@
             // 
             this.colSanPham.AutoSizeMode = System.Windows.Forms.DataGridViewAutoSizeColumnMode.Fill;
             this.colSanPham.HeaderText = "Sản phẩm";
-            this.colSanPham.MinimumWidth = 380;
+            this.colSanPham.MinimumWidth = 6;
             this.colSanPham.Name = "colSanPham";
             // 
             // colDaMua

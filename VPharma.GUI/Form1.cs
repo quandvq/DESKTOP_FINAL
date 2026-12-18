@@ -9,7 +9,7 @@ using VPharma.DTO;
 
 namespace VPharma.GUI
 {
-    public partial class Form1 : Form
+    public partial class Form1 : ModuleFormBase
     {
         private TonKhoBLL bll = new TonKhoBLL();
         private CultureInfo viVN = new CultureInfo("vi-VN");   // để số hiển thị dạng 195.000
@@ -205,37 +205,13 @@ namespace VPharma.GUI
             dgv.Columns.Add(cot);
         }
 
-        // ===== Giao diện chung của lưới =====
+        // ===== Hành vi riêng của lưới =====
+        // Màu, phông, chiều cao dòng do ThemeManager.StyleGrid lo (ModuleFormBase gọi khi form mở).
         private void CauHinhLuoi(DataGridView dgv)
         {
             dgv.AutoGenerateColumns = false;       // tự khai báo cột, không để tự sinh
             dgv.ReadOnly = true;
-            dgv.AllowUserToAddRows = false;
             dgv.AllowUserToDeleteRows = false;
-            dgv.AllowUserToResizeRows = false;
-            dgv.RowHeadersVisible = false;
-            dgv.MultiSelect = false;
-            dgv.SelectionMode = DataGridViewSelectionMode.FullRowSelect;
-            dgv.AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill;
-            dgv.BackgroundColor = Color.White;
-            dgv.BorderStyle = BorderStyle.None;
-            dgv.CellBorderStyle = DataGridViewCellBorderStyle.SingleHorizontal;
-            dgv.GridColor = Color.FromArgb(226, 232, 240);
-            dgv.RowTemplate.Height = 36;
-
-            dgv.EnableHeadersVisualStyles = false;
-            dgv.ColumnHeadersBorderStyle = DataGridViewHeaderBorderStyle.None;
-            dgv.ColumnHeadersHeightSizeMode = DataGridViewColumnHeadersHeightSizeMode.DisableResizing;
-            dgv.ColumnHeadersHeight = 38;
-            dgv.ColumnHeadersDefaultCellStyle.BackColor = Color.FromArgb(247, 249, 252);
-            dgv.ColumnHeadersDefaultCellStyle.ForeColor = Color.FromArgb(100, 116, 139);
-            dgv.ColumnHeadersDefaultCellStyle.SelectionBackColor = Color.FromArgb(247, 249, 252);
-            dgv.ColumnHeadersDefaultCellStyle.Font = new Font("Segoe UI", 9.5F, FontStyle.Bold);
-
-            dgv.DefaultCellStyle.ForeColor = Color.FromArgb(22, 58, 104);
-            dgv.DefaultCellStyle.SelectionBackColor = Color.FromArgb(237, 242, 252);
-            dgv.DefaultCellStyle.SelectionForeColor = Color.FromArgb(26, 80, 163);
-
             dgv.CellFormatting += dgv_CellFormatting;
         }
 
@@ -261,20 +237,48 @@ namespace VPharma.GUI
             e.CellStyle.SelectionForeColor = chu;
         }
 
-        // Bảng màu: sửa màu ở đây
-        private void LayMau(int mau, out Color nen, out Color chu)
+        // Mức cảnh báo -> cặp màu nền/chữ của ThemeManager
+        private static void LayMau(int mau, out Color nen, out Color chu)
         {
             switch (mau)
             {
                 case TonKhoBLL.MAU_DO:      // đỏ
-                    nen = Color.FromArgb(253, 232, 232); chu = Color.FromArgb(200, 30, 30); break;
+                    nen = ThemeManager.DangerBackground; chu = ThemeManager.Danger; break;
                 case TonKhoBLL.MAU_CAM:     // cam
-                    nen = Color.FromArgb(255, 222, 190); chu = Color.FromArgb(175, 70, 0); break;
+                    nen = ThemeManager.CautionBackground; chu = ThemeManager.Caution; break;
                 case TonKhoBLL.MAU_VANG:    // vàng
-                    nen = Color.FromArgb(255, 246, 196); chu = Color.FromArgb(122, 92, 0); break;
+                    nen = ThemeManager.WarningBackground; chu = ThemeManager.Warning; break;
                 default:                    // xanh lá
-                    nen = Color.FromArgb(228, 245, 234); chu = Color.FromArgb(22, 120, 60); break;
+                    nen = ThemeManager.SuccessBackground; chu = ThemeManager.Success; break;
             }
+        }
+
+        protected override void ApplyTheme()
+        {
+            ThemeManager.StyleButton(btnTim, ThemeManager.ButtonKind.Primary);
+
+            ThemeManager.StylePageTitle(lblTieuDe);
+            ThemeManager.StyleCaption(lblTimSanPham);
+            ThemeManager.StyleCaption(lblNhom);
+            cboNhom.Font = ThemeManager.BodyFont;
+            lblGhiChu.ForeColor = ThemeManager.TextMuted;
+
+            foreach (TabPage tp in tabMain.TabPages)
+                tp.BackColor = ThemeManager.Surface;
+
+            // Ba nhãn đếm dưới tab "Theo lô" dùng cùng cặp màu với ô cảnh báo trong lưới
+            ToMauNhanDem(lblHetHan, TonKhoBLL.MAU_DO);
+            ToMauNhanDem(lblHanGap, TonKhoBLL.MAU_CAM);
+            ToMauNhanDem(lblSapHetHan, TonKhoBLL.MAU_VANG);
+        }
+
+        private static void ToMauNhanDem(Label lbl, int mau)
+        {
+            Color nen, chu;
+            LayMau(mau, out nen, out chu);
+            lbl.BackColor = nen;
+            lbl.ForeColor = chu;
+            lbl.Font = ThemeManager.NoteBoldFont;
         }
     }
 }

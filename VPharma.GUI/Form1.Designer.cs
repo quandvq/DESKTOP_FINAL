@@ -67,8 +67,6 @@
             // lblTieuDe
             // 
             this.lblTieuDe.AutoSize = true;
-            this.lblTieuDe.Font = new System.Drawing.Font("Segoe UI", 18F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(163)));
-            this.lblTieuDe.ForeColor = System.Drawing.Color.FromArgb(22, 58, 104);
             this.lblTieuDe.Location = new System.Drawing.Point(26, 14);
             this.lblTieuDe.Name = "lblTieuDe";
             this.lblTieuDe.Size = new System.Drawing.Size(268, 32);
@@ -91,8 +89,6 @@
             // lblTimSanPham
             // 
             this.lblTimSanPham.AutoSize = true;
-            this.lblTimSanPham.Font = new System.Drawing.Font("Segoe UI", 9F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(163)));
-            this.lblTimSanPham.ForeColor = System.Drawing.Color.FromArgb(100, 116, 139);
             this.lblTimSanPham.Location = new System.Drawing.Point(30, 8);
             this.lblTimSanPham.Name = "lblTimSanPham";
             this.lblTimSanPham.Size = new System.Drawing.Size(84, 15);
@@ -102,7 +98,6 @@
             // txtTimKiem
             // 
             this.txtTimKiem.BorderStyle = System.Windows.Forms.BorderStyle.FixedSingle;
-            this.txtTimKiem.Font = new System.Drawing.Font("Segoe UI", 10.5F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(163)));
             this.txtTimKiem.Location = new System.Drawing.Point(30, 30);
             this.txtTimKiem.Name = "txtTimKiem";
             this.txtTimKiem.Size = new System.Drawing.Size(250, 27);
@@ -112,8 +107,6 @@
             // lblNhom
             // 
             this.lblNhom.AutoSize = true;
-            this.lblNhom.Font = new System.Drawing.Font("Segoe UI", 9F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(163)));
-            this.lblNhom.ForeColor = System.Drawing.Color.FromArgb(100, 116, 139);
             this.lblNhom.Location = new System.Drawing.Point(300, 8);
             this.lblNhom.Name = "lblNhom";
             this.lblNhom.Size = new System.Drawing.Size(40, 15);
@@ -123,7 +116,6 @@
             // cboNhom
             // 
             this.cboNhom.DropDownStyle = System.Windows.Forms.ComboBoxStyle.DropDownList;
-            this.cboNhom.Font = new System.Drawing.Font("Segoe UI", 10.5F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(163)));
             this.cboNhom.FormattingEnabled = true;
             this.cboNhom.Location = new System.Drawing.Point(300, 30);
             this.cboNhom.Name = "cboNhom";
@@ -132,12 +124,9 @@
             // 
             // btnTim
             // 
-            this.btnTim.BackColor = System.Drawing.Color.FromArgb(26, 80, 163);
             this.btnTim.Cursor = System.Windows.Forms.Cursors.Hand;
             this.btnTim.FlatAppearance.BorderSize = 0;
             this.btnTim.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
-            this.btnTim.Font = new System.Drawing.Font("Segoe UI", 10F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(163)));
-            this.btnTim.ForeColor = System.Drawing.Color.White;
             this.btnTim.Location = new System.Drawing.Point(498, 28);
             this.btnTim.Name = "btnTim";
             this.btnTim.Size = new System.Drawing.Size(86, 32);
@@ -163,7 +152,6 @@
             this.tabMain.Controls.Add(this.tpCanhBao);
             this.tabMain.Controls.Add(this.tpLichSu);
             this.tabMain.Dock = System.Windows.Forms.DockStyle.Fill;
-            this.tabMain.Font = new System.Drawing.Font("Segoe UI", 10F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(163)));
             this.tabMain.ItemSize = new System.Drawing.Size(150, 32);
             this.tabMain.Location = new System.Drawing.Point(30, 0);
             this.tabMain.Name = "tabMain";
@@ -175,7 +163,6 @@
             // 
             // tpTheoSanPham
             // 
-            this.tpTheoSanPham.BackColor = System.Drawing.Color.White;
             this.tpTheoSanPham.Controls.Add(this.dgvTheoSanPham);
             this.tpTheoSanPham.Location = new System.Drawing.Point(4, 36);
             this.tpTheoSanPham.Name = "tpTheoSanPham";
@@ -193,7 +180,6 @@
             // 
             // tpTheoLo
             // 
-            this.tpTheoLo.BackColor = System.Drawing.Color.White;
             this.tpTheoLo.Controls.Add(this.dgvTheoLo);
             this.tpTheoLo.Controls.Add(this.pnlChuThich);
             this.tpTheoLo.Location = new System.Drawing.Point(4, 36);
@@ -227,9 +213,6 @@
             // lblHetHan
             // 
             this.lblHetHan.AutoSize = true;
-            this.lblHetHan.BackColor = System.Drawing.Color.FromArgb(253, 232, 232);
-            this.lblHetHan.Font = new System.Drawing.Font("Segoe UI", 9F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(163)));
-            this.lblHetHan.ForeColor = System.Drawing.Color.FromArgb(200, 30, 30);
             this.lblHetHan.Location = new System.Drawing.Point(8, 10);
             this.lblHetHan.Margin = new System.Windows.Forms.Padding(0, 0, 8, 0);
             this.lblHetHan.Name = "lblHetHan";
@@ -241,9 +224,6 @@
             // lblHanGap
             // 
             this.lblHanGap.AutoSize = true;
-            this.lblHanGap.BackColor = System.Drawing.Color.FromArgb(255, 222, 190);
-            this.lblHanGap.Font = new System.Drawing.Font("Segoe UI", 9F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(163)));
-            this.lblHanGap.ForeColor = System.Drawing.Color.FromArgb(175, 70, 0);
             this.lblHanGap.Location = new System.Drawing.Point(114, 10);
             this.lblHanGap.Margin = new System.Windows.Forms.Padding(0, 0, 8, 0);
             this.lblHanGap.Name = "lblHanGap";
@@ -255,9 +235,6 @@
             // lblSapHetHan
             // 
             this.lblSapHetHan.AutoSize = true;
-            this.lblSapHetHan.BackColor = System.Drawing.Color.FromArgb(255, 246, 196);
-            this.lblSapHetHan.Font = new System.Drawing.Font("Segoe UI", 9F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(163)));
-            this.lblSapHetHan.ForeColor = System.Drawing.Color.FromArgb(122, 92, 0);
             this.lblSapHetHan.Location = new System.Drawing.Point(262, 10);
             this.lblSapHetHan.Margin = new System.Windows.Forms.Padding(0, 0, 10, 0);
             this.lblSapHetHan.Name = "lblSapHetHan";
@@ -269,7 +246,6 @@
             // lblGhiChu
             // 
             this.lblGhiChu.AutoSize = true;
-            this.lblGhiChu.ForeColor = System.Drawing.Color.FromArgb(100, 116, 139);
             this.lblGhiChu.Location = new System.Drawing.Point(432, 10);
             this.lblGhiChu.Margin = new System.Windows.Forms.Padding(0, 4, 0, 0);
             this.lblGhiChu.Name = "lblGhiChu";
@@ -279,7 +255,6 @@
             // 
             // tpCanhBao
             // 
-            this.tpCanhBao.BackColor = System.Drawing.Color.White;
             this.tpCanhBao.Controls.Add(this.dgvCanhBao);
             this.tpCanhBao.Location = new System.Drawing.Point(4, 36);
             this.tpCanhBao.Name = "tpCanhBao";
@@ -297,7 +272,6 @@
             // 
             // tpLichSu
             // 
-            this.tpLichSu.BackColor = System.Drawing.Color.White;
             this.tpLichSu.Controls.Add(this.dgvLichSu);
             this.tpLichSu.Location = new System.Drawing.Point(4, 36);
             this.tpLichSu.Name = "tpLichSu";
@@ -317,12 +291,10 @@
             // 
             this.AutoScaleDimensions = new System.Drawing.SizeF(7F, 15F);
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
-            this.BackColor = System.Drawing.Color.FromArgb(245, 248, 252);
             this.ClientSize = new System.Drawing.Size(1200, 720);
             this.Controls.Add(this.pnlNoiDung);
             this.Controls.Add(this.pnlLoc);
             this.Controls.Add(this.pnlTieuDe);
-            this.Font = new System.Drawing.Font("Segoe UI", 10F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(163)));
             this.Name = "Form1";
             this.StartPosition = System.Windows.Forms.FormStartPosition.CenterScreen;
             this.Text = "Tồn kho và cảnh báo";
