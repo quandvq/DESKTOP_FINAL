@@ -255,11 +255,6 @@ namespace VPharma.GUI
 
         protected override void ApplyTheme()
         {
-            ThemeManager.StyleButton(btnTim, ThemeManager.ButtonKind.Primary);
-
-            ThemeManager.StylePageTitle(lblTieuDe);
-            ThemeManager.StyleCaption(lblTimSanPham);
-            ThemeManager.StyleCaption(lblNhom);
             cboNhom.Font = ThemeManager.BodyFont;
             lblGhiChu.ForeColor = ThemeManager.TextMuted;
 

@@ -18,28 +18,28 @@
         private void InitializeComponent()
         {
             this.pnlTieuDe = new System.Windows.Forms.Panel();
-            this.lblTieuDe = new System.Windows.Forms.Label();
+            this.lblTieuDe = new VPharma.GUI.VTitle();
             this.pnlLoc = new System.Windows.Forms.Panel();
-            this.lblTimSanPham = new System.Windows.Forms.Label();
+            this.lblTimSanPham = new VPharma.GUI.VTitle();
             this.txtTimKiem = new System.Windows.Forms.TextBox();
-            this.lblNhom = new System.Windows.Forms.Label();
+            this.lblNhom = new VPharma.GUI.VTitle();
             this.cboNhom = new System.Windows.Forms.ComboBox();
-            this.btnTim = new System.Windows.Forms.Button();
+            this.btnTim = new VPharma.GUI.VButton();
             this.pnlNoiDung = new System.Windows.Forms.Panel();
             this.tabMain = new System.Windows.Forms.TabControl();
             this.tpTheoSanPham = new System.Windows.Forms.TabPage();
-            this.dgvTheoSanPham = new System.Windows.Forms.DataGridView();
+            this.dgvTheoSanPham = new VPharma.GUI.VGrid();
             this.tpTheoLo = new System.Windows.Forms.TabPage();
-            this.dgvTheoLo = new System.Windows.Forms.DataGridView();
+            this.dgvTheoLo = new VPharma.GUI.VGrid();
             this.pnlChuThich = new System.Windows.Forms.FlowLayoutPanel();
             this.lblHetHan = new System.Windows.Forms.Label();
             this.lblHanGap = new System.Windows.Forms.Label();
             this.lblSapHetHan = new System.Windows.Forms.Label();
             this.lblGhiChu = new System.Windows.Forms.Label();
             this.tpCanhBao = new System.Windows.Forms.TabPage();
-            this.dgvCanhBao = new System.Windows.Forms.DataGridView();
+            this.dgvCanhBao = new VPharma.GUI.VGrid();
             this.tpLichSu = new System.Windows.Forms.TabPage();
-            this.dgvLichSu = new System.Windows.Forms.DataGridView();
+            this.dgvLichSu = new VPharma.GUI.VGrid();
             this.pnlTieuDe.SuspendLayout();
             this.pnlLoc.SuspendLayout();
             this.pnlNoiDung.SuspendLayout();
@@ -66,7 +66,6 @@
             // 
             // lblTieuDe
             // 
-            this.lblTieuDe.AutoSize = true;
             this.lblTieuDe.Location = new System.Drawing.Point(26, 14);
             this.lblTieuDe.Name = "lblTieuDe";
             this.lblTieuDe.Size = new System.Drawing.Size(268, 32);
@@ -88,7 +87,7 @@
             // 
             // lblTimSanPham
             // 
-            this.lblTimSanPham.AutoSize = true;
+            this.lblTimSanPham.Level = VPharma.GUI.VTitleLevel.Caption;
             this.lblTimSanPham.Location = new System.Drawing.Point(30, 8);
             this.lblTimSanPham.Name = "lblTimSanPham";
             this.lblTimSanPham.Size = new System.Drawing.Size(84, 15);
@@ -106,7 +105,7 @@
             // 
             // lblNhom
             // 
-            this.lblNhom.AutoSize = true;
+            this.lblNhom.Level = VPharma.GUI.VTitleLevel.Caption;
             this.lblNhom.Location = new System.Drawing.Point(300, 8);
             this.lblNhom.Name = "lblNhom";
             this.lblNhom.Size = new System.Drawing.Size(40, 15);
@@ -124,15 +123,12 @@
             // 
             // btnTim
             // 
-            this.btnTim.Cursor = System.Windows.Forms.Cursors.Hand;
-            this.btnTim.FlatAppearance.BorderSize = 0;
-            this.btnTim.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
+            this.btnTim.Kind = VPharma.GUI.ThemeManager.ButtonKind.Primary;
             this.btnTim.Location = new System.Drawing.Point(498, 28);
             this.btnTim.Name = "btnTim";
             this.btnTim.Size = new System.Drawing.Size(86, 32);
             this.btnTim.TabIndex = 4;
             this.btnTim.Text = "Tìm";
-            this.btnTim.UseVisualStyleBackColor = false;
             this.btnTim.Click += new System.EventHandler(this.btnTim_Click);
             // 
             // pnlNoiDung
@@ -322,27 +318,27 @@
         #endregion
 
         private System.Windows.Forms.Panel pnlTieuDe;
-        private System.Windows.Forms.Label lblTieuDe;
+        private VPharma.GUI.VTitle lblTieuDe;
         private System.Windows.Forms.Panel pnlLoc;
-        private System.Windows.Forms.Label lblTimSanPham;
+        private VPharma.GUI.VTitle lblTimSanPham;
         private System.Windows.Forms.TextBox txtTimKiem;
-        private System.Windows.Forms.Label lblNhom;
+        private VPharma.GUI.VTitle lblNhom;
         private System.Windows.Forms.ComboBox cboNhom;
-        private System.Windows.Forms.Button btnTim;
+        private VPharma.GUI.VButton btnTim;
         private System.Windows.Forms.Panel pnlNoiDung;
         private System.Windows.Forms.TabControl tabMain;
         private System.Windows.Forms.TabPage tpTheoSanPham;
-        private System.Windows.Forms.DataGridView dgvTheoSanPham;
+        private VPharma.GUI.VGrid dgvTheoSanPham;
         private System.Windows.Forms.TabPage tpTheoLo;
-        private System.Windows.Forms.DataGridView dgvTheoLo;
+        private VPharma.GUI.VGrid dgvTheoLo;
         private System.Windows.Forms.FlowLayoutPanel pnlChuThich;
         private System.Windows.Forms.Label lblHetHan;
         private System.Windows.Forms.Label lblHanGap;
         private System.Windows.Forms.Label lblSapHetHan;
         private System.Windows.Forms.Label lblGhiChu;
         private System.Windows.Forms.TabPage tpCanhBao;
-        private System.Windows.Forms.DataGridView dgvCanhBao;
+        private VPharma.GUI.VGrid dgvCanhBao;
         private System.Windows.Forms.TabPage tpLichSu;
-        private System.Windows.Forms.DataGridView dgvLichSu;
+        private VPharma.GUI.VGrid dgvLichSu;
     }
 }
