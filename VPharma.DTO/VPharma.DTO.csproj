@@ -67,5 +67,7 @@
     <Folder Include="KhuyenMai\" />
     <Folder Include="SanPham\" />
   </ItemGroup>
+  <ItemGroup>
+  </ItemGroup>
   <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
 </Project>
