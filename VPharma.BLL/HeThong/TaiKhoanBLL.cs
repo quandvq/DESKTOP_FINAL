@@ -8,6 +8,10 @@ namespace VPharma.BLL.HeThong
     public class TaiKhoanBLL : BaseBLL
     {
         private const int SoVongBamMatKhau = 10000;
+        private const int DoDaiMuoiBam = 16;
+        private const int DoDaiMatKhauBam = 32;
+        private const int DoDaiMatKhauToiThieu = 6;
+
         private readonly TaiKhoanDAL truyCapTaiKhoan = new TaiKhoanDAL();
 
         public static NhanVienDTO NguoiDungHienTai { get; private set; }
@@ -69,17 +73,70 @@ namespace VPharma.BLL.HeThong
             });
         }
 
+        public ServiceResult DoiMatKhau(string matKhauHienTai, string matKhauMoi, string nhapLaiMatKhau)
+        {
+            return Try(() =>
+            {
+                if (NguoiDungHienTai == null)
+                    return ServiceResult.Fail("Phiên đăng nhập không hợp lệ. Vui lòng đăng nhập lại.");
+
+                if (ValidationHelper.IsBlank(matKhauHienTai))
+                    return ServiceResult.Fail("Vui lòng nhập mật khẩu hiện tại.");
+
+                if (ValidationHelper.IsBlank(matKhauMoi))
+                    return ServiceResult.Fail("Vui lòng nhập mật khẩu mới.");
+
+                if (matKhauMoi.Length < DoDaiMatKhauToiThieu)
+                    return ServiceResult.Fail("Mật khẩu mới phải có ít nhất " + DoDaiMatKhauToiThieu + " ký tự.");
+
+                if (matKhauMoi == matKhauHienTai)
+                    return ServiceResult.Fail("Mật khẩu mới phải khác mật khẩu hiện tại.");
+
+                if (ValidationHelper.IsBlank(nhapLaiMatKhau))
+                    return ServiceResult.Fail("Vui lòng nhập lại mật khẩu mới.");
+
+                if (nhapLaiMatKhau != matKhauMoi)
+                    return ServiceResult.Fail("Nhập lại mật khẩu mới không khớp.");
+
+                NhanVienDTO nhanVien = truyCapTaiKhoan.LayThongTinTheoMaNhanVien(NguoiDungHienTai.MaNhanVien);
+                if (nhanVien == null)
+                    return ServiceResult.Fail("Không tìm thấy tài khoản đang đăng nhập.");
+
+                if (!KiemTraMatKhau(matKhauHienTai, nhanVien.MatKhauHash, nhanVien.MatKhauSalt))
+                    return ServiceResult.Fail("Mật khẩu hiện tại không đúng.");
+
+                byte[] muoiMoi = TaoMuoiNgauNhien();
+                byte[] matKhauHashMoi = BamMatKhau(matKhauMoi, muoiMoi, DoDaiMatKhauBam);
+
+                truyCapTaiKhoan.CapNhatMatKhau(nhanVien.MaNhanVien, matKhauHashMoi, muoiMoi);
+                return ServiceResult.Ok("Đổi mật khẩu thành công.");
+            });
+        }
+
+        private static byte[] BamMatKhau(string matKhau, byte[] muoiBam, int doDaiKetQua)
+        {
+            using (var boBamMatKhau = new Rfc2898DeriveBytes(matKhau, muoiBam, SoVongBamMatKhau, HashAlgorithmName.SHA256))
+            {
+                return boBamMatKhau.GetBytes(doDaiKetQua);
+            }
+        }
+
+        private static byte[] TaoMuoiNgauNhien()
+        {
+            byte[] muoiBam = new byte[DoDaiMuoiBam];
+            using (var boSinhNgauNhien = new RNGCryptoServiceProvider())
+            {
+                boSinhNgauNhien.GetBytes(muoiBam);
+            }
+            return muoiBam;
+        }
+
         private static bool KiemTraMatKhau(string matKhauNhap, byte[] matKhauDaBam, byte[] muoiBam)
         {
             if (matKhauDaBam == null || muoiBam == null || matKhauDaBam.Length == 0 || muoiBam.Length == 0)
                 return false;
 
-            byte[] matKhauVuaBam;
-            using (var boBamMatKhau = new Rfc2898DeriveBytes(matKhauNhap, muoiBam, SoVongBamMatKhau, HashAlgorithmName.SHA256))
-            {
-                matKhauVuaBam = boBamMatKhau.GetBytes(matKhauDaBam.Length);
-            }
-
+            byte[] matKhauVuaBam = BamMatKhau(matKhauNhap, muoiBam, matKhauDaBam.Length);
             return SoSanhHaiMangByte(matKhauVuaBam, matKhauDaBam);
         }
 

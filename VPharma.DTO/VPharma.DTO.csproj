@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="utf-8"?>
+﻿<?xml version="1.0" encoding="utf-8"?>
 <Project ToolsVersion="15.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
   <Import Project="$(MSBuildExtensionsPath)\$(MSBuildToolsVersion)\Microsoft.Common.props" Condition="Exists('$(MSBuildExtensionsPath)\$(MSBuildToolsVersion)\Microsoft.Common.props')" />
   <PropertyGroup>
@@ -12,6 +12,7 @@
     <TargetFrameworkVersion>v4.8</TargetFrameworkVersion>
     <FileAlignment>512</FileAlignment>
     <Deterministic>true</Deterministic>
+    
   </PropertyGroup>
   <PropertyGroup Condition=" '$(Configuration)|$(Platform)' == 'Debug|AnyCPU' ">
     <DebugSymbols>true</DebugSymbols>
@@ -32,6 +33,7 @@
   </PropertyGroup>
   <ItemGroup>
     <Reference Include="System" />
+    <Reference Include="System.ComponentModel.DataAnnotations" />
     <Reference Include="System.Core" />
     <Reference Include="System.Xml.Linq" />
     <Reference Include="System.Data.DataSetExtensions" />
@@ -43,6 +45,9 @@
   <ItemGroup>
     <Compile Include="KhachHang\KhachHangDTO.cs" />
     <Compile Include="KhachHang\LichSuMuaDTO.cs" />
+    <Compile Include="Kho\TonKhoDTO.cs" />
+    <Compile Include="HeThong\PhanQuyenDTO.cs" />
+    <Compile Include="HeThong\VaiTroDTO.cs" />
     <Compile Include="NhanVien\NhanVienDTO.cs" />
     <Compile Include="BanHang\ChiTietTraDTO.cs" />
     <Compile Include="BanHang\HoaDonTraDTO.cs" />
@@ -50,13 +55,14 @@
     <Compile Include="BaoCao\DoanhThuDTO.cs" />
     <Compile Include="Kho\XuatHuyDTO.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />
+    <Compile Include="SanPham\DonViTinhDTO.cs" />
+    <Compile Include="SanPham\NhaSanXuatDTO.cs" />
+    <Compile Include="SanPham\NhomSanPhamDTO.cs" />
     <Compile Include="Shared\AppConstants.cs" />
     <Compile Include="Shared\ServiceResult.cs" />
   </ItemGroup>
   <ItemGroup>
-    <Folder Include="HeThong\" />
     <Folder Include="KhuyenMai\" />
-    <Folder Include="SanPham\" />
   </ItemGroup>
   <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
 </Project>
