@@ -1,17 +1,22 @@
-﻿using System;
-using System.Configuration;
+﻿// Lớp truy cập dữ liệu DALHoaDon
+// Chức năng:
+// - Tra cứu hóa đơn theo khoảng ngày, nhân viên, số điện thoại khách và trạng thái; xem chi tiết hóa đơn.
+// - Gửi yêu cầu hủy hóa đơn và duyệt hủy (hoàn tồn, trừ điểm, hoàn lượt voucher) trong giao dịch.
+// - Mọi lệnh SQL chạy qua DataProvider.
+
+using System;
 using System.Data;
 using System.Data.SqlClient;
 
 namespace VPharma.DAL.BanHang
 {
+    // Lớp truy cập dữ liệu cho màn hình Tra cứu hóa đơn.
     public class DALHoaDon
     {
-        private readonly string _connStr = ConfigurationManager.ConnectionStrings["VPharmaConn"].ConnectionString;
-
+        // Tra cứu hóa đơn theo bộ lọc, mới nhất xếp trước.
         public DataTable TraCuuHoaDon(DateTime tuNgay, DateTime denNgay, int? maNV, string sdtKH, string trangThai)
         {
-            string sql = @"
+            const string sql = @"
                 SELECT hd.MaHoaDon, hd.SoHoaDon, hd.NgayLap, nv.HoTen AS TenNhanVien,
                        ISNULL(kh.HoTen, N'Khách lẻ') AS TenKhachHang,
                        hd.TongThanhToan, hd.PhuongThucTT, hd.TrangThai
@@ -24,147 +29,96 @@ namespace VPharma.DAL.BanHang
                   AND (@TT = N'Tất cả' OR hd.TrangThai = @TT)
                 ORDER BY hd.NgayLap DESC";
 
-            using (var conn = new SqlConnection(_connStr))
-            using (var cmd = new SqlCommand(sql, conn))
-            {
-                cmd.Parameters.AddWithValue("@Tu", tuNgay.Date);
-                cmd.Parameters.AddWithValue("@Den", denNgay.Date);
-                cmd.Parameters.AddWithValue("@MaNV", (object)maNV ?? DBNull.Value);
-                cmd.Parameters.AddWithValue("@SDT", sdtKH ?? "");
-                cmd.Parameters.AddWithValue("@TT", trangThai ?? "Tất cả");
-                var da = new SqlDataAdapter(cmd);
-                var dt = new DataTable();
-                da.Fill(dt);
-                return dt;
-            }
+            return DataProvider.Instance.ExecuteQuery(sql,
+                new SqlParameter("@Tu", tuNgay.Date),
+                new SqlParameter("@Den", denNgay.Date),
+                new SqlParameter("@MaNV", maNV),
+                new SqlParameter("@SDT", sdtKH ?? ""),
+                new SqlParameter("@TT", trangThai ?? "Tất cả"));
         }
 
+        // Lấy các dòng chi tiết của một hóa đơn.
         public DataTable LayChiTietHoaDon(int maHoaDon)
         {
-            string sql = @"
+            const string sql = @"
                 SELECT sp.TenSanPham, l.SoLo, ct.SoLuong, ct.DonGia, ct.TienGiam, ct.ThanhTien, ct.SoLuongDaTra
                 FROM dbo.ChiTietHoaDon ct
                 INNER JOIN dbo.LoHang l ON ct.MaLo = l.MaLo
                 INNER JOIN dbo.SanPham sp ON l.MaSanPham = sp.MaSanPham
                 WHERE ct.MaHoaDon = @MaHD";
-            using (var conn = new SqlConnection(_connStr))
-            using (var cmd = new SqlCommand(sql, conn))
-            {
-                cmd.Parameters.AddWithValue("@MaHD", maHoaDon);
-                var da = new SqlDataAdapter(cmd);
-                var dt = new DataTable();
-                da.Fill(dt);
-                return dt;
-            }
+
+            return DataProvider.Instance.ExecuteQuery(sql, new SqlParameter("@MaHD", maHoaDon));
         }
 
+        // Gửi yêu cầu hủy: đổi trạng thái hóa đơn rồi thêm yêu cầu chờ duyệt, trong một giao dịch.
         public void GuiYeuCauHuy(int maHoaDon, int maNhanVien, string lyDo)
         {
-            using (var conn = new SqlConnection(_connStr))
+            DataProvider.Instance.ExecuteTransaction((conn, tran) =>
             {
-                conn.Open();
-                using (var tran = conn.BeginTransaction())
-                {
-                    try
-                    {
-                        string sql1 = "UPDATE dbo.HoaDon SET TrangThai = N'Chờ duyệt hủy' WHERE MaHoaDon = @MaHD AND TrangThai = N'Đã thanh toán'";
-                        using (var cmd = new SqlCommand(sql1, conn, tran))
-                        {
-                            cmd.Parameters.AddWithValue("@MaHD", maHoaDon);
-                            if (cmd.ExecuteNonQuery() == 0)
-                                throw new Exception("Chỉ có thể gửi yêu cầu hủy với hóa đơn Đã thanh toán.");
-                        }
+                const string sql1 = "UPDATE dbo.HoaDon SET TrangThai = N'Chờ duyệt hủy' WHERE MaHoaDon = @MaHD AND TrangThai = N'Đã thanh toán'";
+                int soDong = DataProvider.Instance.ExecuteNonQuery(conn, tran, sql1, new SqlParameter("@MaHD", maHoaDon));
+                if (soDong == 0)
+                    throw new Exception("Chỉ có thể gửi yêu cầu hủy với hóa đơn Đã thanh toán.");
 
-                        string sql2 = @"INSERT INTO dbo.YeuCauHuyHoaDon (MaHoaDon, MaNhanVienGui, NgayGui, LyDo, TrangThai)
-                                        VALUES (@MaHD, @MaNV, GETDATE(), @LyDo, N'Chờ duyệt')";
-                        using (var cmd = new SqlCommand(sql2, conn, tran))
-                        {
-                            cmd.Parameters.AddWithValue("@MaHD", maHoaDon);
-                            cmd.Parameters.AddWithValue("@MaNV", maNhanVien);
-                            cmd.Parameters.AddWithValue("@LyDo", lyDo);
-                            cmd.ExecuteNonQuery();
-                        }
-                        tran.Commit();
-                    }
-                    catch { tran.Rollback(); throw; }
-                }
-            }
+                const string sql2 = @"INSERT INTO dbo.YeuCauHuyHoaDon (MaHoaDon, MaNhanVienGui, NgayGui, LyDo, TrangThai)
+                                      VALUES (@MaHD, @MaNV, GETDATE(), @LyDo, N'Chờ duyệt')";
+                DataProvider.Instance.ExecuteNonQuery(conn, tran, sql2,
+                    new SqlParameter("@MaHD", maHoaDon),
+                    new SqlParameter("@MaNV", maNhanVien),
+                    new SqlParameter("@LyDo", lyDo));
+            });
         }
 
+        // Duyệt hủy hóa đơn: hoàn tồn lô, trừ điểm đã cộng, hoàn lượt voucher, đổi trạng thái hóa đơn và yêu cầu.
         public void DuyetHuyHoaDon(int maHoaDon, int maQuanLy)
         {
-            using (var conn = new SqlConnection(_connStr))
+            DataProvider.Instance.ExecuteTransaction((conn, tran) =>
             {
-                conn.Open();
-                using (var tran = conn.BeginTransaction())
+                int? maKH = null;
+                int? maVC = null;
+                int diemCong = 0;
+
+                DataTable dtHD = DataProvider.Instance.ExecuteQuery(conn, tran,
+                    "SELECT MaKhachHang, MaVoucher, DiemCong FROM dbo.HoaDon WHERE MaHoaDon = @MaHD",
+                    new SqlParameter("@MaHD", maHoaDon));
+                if (dtHD.Rows.Count > 0)
                 {
-                    try
-                    {
-                        int? maKH = null, maVC = null;
-                        int diemCong = 0;
-                        using (var cmd = new SqlCommand("SELECT MaKhachHang, MaVoucher, DiemCong FROM dbo.HoaDon WHERE MaHoaDon = @MaHD", conn, tran))
-                        {
-                            cmd.Parameters.AddWithValue("@MaHD", maHoaDon);
-                            using (var rd = cmd.ExecuteReader())
-                            {
-                                if (rd.Read())
-                                {
-                                    if (!rd.IsDBNull(0)) maKH = rd.GetInt32(0);
-                                    if (!rd.IsDBNull(1)) maVC = rd.GetInt32(1);
-                                    diemCong = rd.GetInt32(2);
-                                }
-                            }
-                        }
-
-                        string sqlHoanTon = @"
-                            UPDATE l SET l.SoLuongTon = l.SoLuongTon + ct.SoLuong
-                            FROM dbo.LoHang l
-                            INNER JOIN dbo.ChiTietHoaDon ct ON l.MaLo = ct.MaLo
-                            WHERE ct.MaHoaDon = @MaHD";
-                        using (var cmd = new SqlCommand(sqlHoanTon, conn, tran))
-                        {
-                            cmd.Parameters.AddWithValue("@MaHD", maHoaDon);
-                            cmd.ExecuteNonQuery();
-                        }
-
-                        if (maKH.HasValue && diemCong > 0)
-                        {
-                            string sqlTruDiem = "UPDATE dbo.KhachHang SET DiemTichLuy = CASE WHEN DiemTichLuy >= @Diem THEN DiemTichLuy - @Diem ELSE 0 END WHERE MaKhachHang = @MaKH";
-                            using (var cmd = new SqlCommand(sqlTruDiem, conn, tran))
-                            {
-                                cmd.Parameters.AddWithValue("@Diem", diemCong);
-                                cmd.Parameters.AddWithValue("@MaKH", maKH.Value);
-                                cmd.ExecuteNonQuery();
-                            }
-                        }
-
-                        if (maVC.HasValue)
-                        {
-                            string sqlHoanVC = "UPDATE dbo.Voucher SET SoLuotDaDung = CASE WHEN SoLuotDaDung > 0 THEN SoLuotDaDung - 1 ELSE 0 END WHERE MaVoucher = @MaVC";
-                            using (var cmd = new SqlCommand(sqlHoanVC, conn, tran))
-                            {
-                                cmd.Parameters.AddWithValue("@MaVC", maVC.Value);
-                                cmd.ExecuteNonQuery();
-                            }
-                        }
-
-                        using (var cmd = new SqlCommand("UPDATE dbo.HoaDon SET TrangThai = N'Đã hủy' WHERE MaHoaDon = @MaHD", conn, tran))
-                        {
-                            cmd.Parameters.AddWithValue("@MaHD", maHoaDon);
-                            cmd.ExecuteNonQuery();
-                        }
-                        using (var cmd = new SqlCommand("UPDATE dbo.YeuCauHuyHoaDon SET TrangThai = N'Đã duyệt', MaNhanVienDuyet = @QL, NgayDuyet = GETDATE() WHERE MaHoaDon = @MaHD AND TrangThai = N'Chờ duyệt'", conn, tran))
-                        {
-                            cmd.Parameters.AddWithValue("@QL", maQuanLy);
-                            cmd.Parameters.AddWithValue("@MaHD", maHoaDon);
-                            cmd.ExecuteNonQuery();
-                        }
-
-                        tran.Commit();
-                    }
-                    catch { tran.Rollback(); throw; }
+                    DataRow row = dtHD.Rows[0];
+                    if (row["MaKhachHang"] != DBNull.Value) maKH = Convert.ToInt32(row["MaKhachHang"]);
+                    if (row["MaVoucher"] != DBNull.Value) maVC = Convert.ToInt32(row["MaVoucher"]);
+                    diemCong = Convert.ToInt32(row["DiemCong"]);
                 }
-            }
+
+                const string sqlHoanTon = @"
+                    UPDATE l SET l.SoLuongTon = l.SoLuongTon + ct.SoLuong
+                    FROM dbo.LoHang l
+                    INNER JOIN dbo.ChiTietHoaDon ct ON l.MaLo = ct.MaLo
+                    WHERE ct.MaHoaDon = @MaHD";
+                DataProvider.Instance.ExecuteNonQuery(conn, tran, sqlHoanTon, new SqlParameter("@MaHD", maHoaDon));
+
+                if (maKH.HasValue && diemCong > 0)
+                {
+                    const string sqlTruDiem = "UPDATE dbo.KhachHang SET DiemTichLuy = CASE WHEN DiemTichLuy >= @Diem THEN DiemTichLuy - @Diem ELSE 0 END WHERE MaKhachHang = @MaKH";
+                    DataProvider.Instance.ExecuteNonQuery(conn, tran, sqlTruDiem,
+                        new SqlParameter("@Diem", diemCong),
+                        new SqlParameter("@MaKH", maKH.Value));
+                }
+
+                if (maVC.HasValue)
+                {
+                    const string sqlHoanVC = "UPDATE dbo.Voucher SET SoLuotDaDung = CASE WHEN SoLuotDaDung > 0 THEN SoLuotDaDung - 1 ELSE 0 END WHERE MaVoucher = @MaVC";
+                    DataProvider.Instance.ExecuteNonQuery(conn, tran, sqlHoanVC, new SqlParameter("@MaVC", maVC.Value));
+                }
+
+                DataProvider.Instance.ExecuteNonQuery(conn, tran,
+                    "UPDATE dbo.HoaDon SET TrangThai = N'Đã hủy' WHERE MaHoaDon = @MaHD",
+                    new SqlParameter("@MaHD", maHoaDon));
+
+                DataProvider.Instance.ExecuteNonQuery(conn, tran,
+                    "UPDATE dbo.YeuCauHuyHoaDon SET TrangThai = N'Đã duyệt', MaNhanVienDuyet = @QL, NgayDuyet = GETDATE() WHERE MaHoaDon = @MaHD AND TrangThai = N'Chờ duyệt'",
+                    new SqlParameter("@QL", maQuanLy),
+                    new SqlParameter("@MaHD", maHoaDon));
+            });
         }
     }
 }
