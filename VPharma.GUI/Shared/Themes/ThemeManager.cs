@@ -70,7 +70,15 @@ namespace VPharma.GUI
         {
             foreach (Control c in controls)
             {
-                if (c is Button)
+                if (c is VMenuButton)
+                {
+                    // Nút menu tự giữ style theo Active.
+                }
+                else if (c is VButton)
+                {
+                    StyleButton((Button)c, ((VButton)c).Kind);
+                }
+                else if (c is Button)
                 {
                     StyleButton((Button)c, ButtonKind.Secondary);
                 }
@@ -92,6 +100,8 @@ namespace VPharma.GUI
                     c.ForeColor = TextMuted;
                     foreach (Control child in c.Controls)
                     {
+                        // VTitle tự giữ màu theo Level (Caption màu nhạt).
+                        if (child is VTitle) continue;
                         child.ForeColor = TextMain;
                     }
                 }
