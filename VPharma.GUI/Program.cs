@@ -1,6 +1,5 @@
 ﻿using System;
 using System.Windows.Forms;
-using VPharma.BLL.HeThong;
 using VPharma.GUI.HeThong;
 
 namespace VPharma.GUI
@@ -17,10 +16,7 @@ namespace VPharma.GUI
             {
                 if (formDangNhap.ShowDialog() == DialogResult.OK)
                 {
-                    // Tạm mở FrmPhanQuyen để chạy thử; nhớ hoàn tác về Form1 trước khi commit.
-                    var formPhanQuyen = new FrmPhanQuyen();
-                    formPhanQuyen.SetRuntimeContext(TaiKhoanBLL.NguoiDungHienTai);
-                    Application.Run(formPhanQuyen);
+                    Application.Run(new FrmChinh());
                 }
             }
         }
