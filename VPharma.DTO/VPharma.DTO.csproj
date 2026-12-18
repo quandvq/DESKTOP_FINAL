@@ -41,6 +41,7 @@
     <Reference Include="System.Xml" />
   </ItemGroup>
   <ItemGroup>
+    <Compile Include="DashboardDTO.cs" />
     <Compile Include="KhachHang\KhachHangDTO.cs" />
     <Compile Include="KhachHang\LichSuMuaDTO.cs" />
     <Compile Include="NhanVien\NhanVienDTO.cs" />

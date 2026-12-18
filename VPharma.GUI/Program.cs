@@ -16,7 +16,7 @@ namespace VPharma.GUI
             {
                 if (formDangNhap.ShowDialog() == DialogResult.OK)
                 {
-                    Application.Run(new Form1());
+                    Application.Run(new FrmChinh());
                 }
             }
         }
