@@ -48,7 +48,12 @@
   <ItemGroup>
     <Compile Include="DataProvider.cs" />
     <Compile Include="Kho\TonKhoDAL.cs" />
+    <Compile Include="HeThong\PhanQuyenDAL.cs" />
+    <Compile Include="HeThong\TaiKhoanDAL.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />
+    <Compile Include="SanPham\DonViTinhDAL.cs" />
+    <Compile Include="SanPham\NhaSanXuatDAL.cs" />
+    <Compile Include="SanPham\NhomSanPhamDAL.cs" />
   </ItemGroup>
   <ItemGroup>
     <None Include="SQL\00_ResetDatabase.sql" />
@@ -59,11 +64,9 @@
   <ItemGroup>
     <Folder Include="BanHang\" />
     <Folder Include="BaoCao\" />
-    <Folder Include="HeThong\" />
     <Folder Include="KhachHang\" />
     <Folder Include="KhuyenMai\" />
     <Folder Include="NhanVien\" />
-    <Folder Include="SanPham\" />
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\VPharma.DTO\VPharma.DTO.csproj">
