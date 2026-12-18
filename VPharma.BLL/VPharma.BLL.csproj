@@ -43,9 +43,11 @@
     <Reference Include="System.Xml" />
   </ItemGroup>
   <ItemGroup>
+    <Compile Include="BanHang\BLLBanHang.cs" />
     <Compile Include="BanHang\TraHangBLL.cs" />
     <Compile Include="BaoCao\BaoCaoBLL.cs" />
     <Compile Include="BaseBLL.cs" />
+    <Compile Include="DashboardBLL.cs" />
     <Compile Include="Helpers\ValidationHelper.cs" />
     <Compile Include="Kho\TonKhoBLL.cs" />
     <Compile Include="HeThong\PhanQuyenBLL.cs" />

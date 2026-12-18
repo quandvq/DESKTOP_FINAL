@@ -43,6 +43,8 @@
     <Reference Include="System.Xml" />
   </ItemGroup>
   <ItemGroup>
+    <Compile Include="DashboardDTO.cs" />
+    <Compile Include="KhuyenMai\DTOKhuyenMai.cs" />
     <Compile Include="KhachHang\KhachHangDTO.cs" />
     <Compile Include="KhachHang\LichSuMuaDTO.cs" />
     <Compile Include="Kho\TonKhoDTO.cs" />
@@ -50,6 +52,7 @@
     <Compile Include="HeThong\VaiTroDTO.cs" />
     <Compile Include="NhanVien\NhanVienDTO.cs" />
     <Compile Include="BanHang\ChiTietTraDTO.cs" />
+    <Compile Include="BanHang\DTOBanHang.cs" />
     <Compile Include="BanHang\HoaDonTraDTO.cs" />
     <Compile Include="BaoCao\BaoCaoDTO.cs" />
     <Compile Include="BaoCao\DoanhThuDTO.cs" />
@@ -62,7 +65,6 @@
     <Compile Include="Shared\ServiceResult.cs" />
   </ItemGroup>
   <ItemGroup>
-    <Folder Include="KhuyenMai\" />
   </ItemGroup>
   <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
 </Project>
