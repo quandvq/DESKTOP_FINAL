@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="utf-8"?>
+﻿<?xml version="1.0" encoding="utf-8"?>
 <Project ToolsVersion="15.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
   <Import Project="$(MSBuildExtensionsPath)\$(MSBuildToolsVersion)\Microsoft.Common.props" Condition="Exists('$(MSBuildExtensionsPath)\$(MSBuildToolsVersion)\Microsoft.Common.props')" />
   <PropertyGroup>
@@ -12,6 +12,7 @@
     <TargetFrameworkVersion>v4.8</TargetFrameworkVersion>
     <FileAlignment>512</FileAlignment>
     <Deterministic>true</Deterministic>
+    
   </PropertyGroup>
   <PropertyGroup Condition=" '$(Configuration)|$(Platform)' == 'Debug|AnyCPU' ">
     <DebugSymbols>true</DebugSymbols>
@@ -32,8 +33,11 @@
   </PropertyGroup>
   <ItemGroup>
     <Reference Include="System" />
+    <Reference Include="System.ComponentModel.DataAnnotations" />
     <Reference Include="System.Configuration" />
     <Reference Include="System.Core" />
+    <Reference Include="System.Runtime.Serialization" />
+    <Reference Include="System.Security" />
     <Reference Include="System.Data.Linq" />
     <Reference Include="System.Xml.Linq" />
     <Reference Include="System.Data.DataSetExtensions" />
@@ -44,9 +48,14 @@
   </ItemGroup>
   <ItemGroup>
     <Compile Include="DashboardDAL.cs" />
+    <Compile Include="BanHang\DALBanHang.cs" />
+    <Compile Include="BanHang\DALHoaDon.cs" />
     <Compile Include="BanHang\TraHangDAL.cs" />
     <Compile Include="BaoCao\BaoCaoDAL.cs" />
     <Compile Include="DataProvider.cs" />
+    <Compile Include="KhuyenMai\DALKhuyenMai.cs" />
+    <Compile Include="Kho\TonKhoDAL.cs" />
+    <Compile Include="HeThong\PhanQuyenDAL.cs" />
     <Compile Include="HeThong\TaiKhoanDAL.cs" />
     <Compile Include="KhachHang\KhachHangDAL.cs" />
     <Compile Include="Kho\XuatHuyDAL.cs" />
@@ -61,9 +70,11 @@
       <DesignTime>True</DesignTime>
       <DependentUpon>VPharma.dbml</DependentUpon>
     </Compile>
+    <Compile Include="SanPham\DonViTinhDAL.cs" />
+    <Compile Include="SanPham\NhaSanXuatDAL.cs" />
+    <Compile Include="SanPham\NhomSanPhamDAL.cs" />
   </ItemGroup>
   <ItemGroup>
-    <None Include="app.config" />
     <None Include="Properties\Settings.settings">
       <Generator>SettingsSingleFileGenerator</Generator>
       <LastGenOutput>Settings.Designer.cs</LastGenOutput>
@@ -81,10 +92,8 @@
       <DependentUpon>VPharma.dbml</DependentUpon>
     </None>
   </ItemGroup>
-  <ItemGroup>
-    <Folder Include="KhuyenMai\" />
+  <ItemGroup> 
     <Folder Include="NhanVien\" />
-    <Folder Include="SanPham\" />
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\VPharma.DTO\VPharma.DTO.csproj">
@@ -93,6 +102,9 @@
     </ProjectReference>
   </ItemGroup>
   <ItemGroup>
+  </ItemGroup>
+  <ItemGroup>
+    <Service Include="{508349B6-6B84-4DF5-91F0-309BEEBAD82D}" />
     <Service Include="{3259AA49-8AA1-44D3-9025-A0B520596A8C}" />
   </ItemGroup>
   <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
