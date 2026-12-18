@@ -9,6 +9,8 @@ namespace VPharma.DTO
     public static class AppConstants
     {
         // Trạng thái nghiệp vụ; dùng chung để lưu CSDL, hiện lên giao diện và tô màu qua ThemeManager.StyleStatus.
+        public const string TinhTrangNguyenVen = "Nguyên vẹn";
+        public const string TinhTrangHuHong = "Hư hỏng";
         public const string TrangThaiDaThanhToan = "Đã thanh toán";
         public const string TrangThaiDaHuy = "Đã hủy";
         public const string TrangThaiHoatDong = "Hoạt động";
