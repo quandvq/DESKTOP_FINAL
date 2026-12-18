@@ -44,6 +44,7 @@
   <ItemGroup>
     <Compile Include="DataProvider.cs" />
     <Compile Include="HeThong\TaiKhoanDAL.cs" />
+    <Compile Include="KhachHang\KhachHangDAL.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />
   </ItemGroup>
   <ItemGroup>
@@ -55,7 +56,6 @@
   <ItemGroup>
     <Folder Include="BanHang\" />
     <Folder Include="BaoCao\" />
-    <Folder Include="KhachHang\" />
     <Folder Include="Kho\" />
     <Folder Include="KhuyenMai\" />
     <Folder Include="NhanVien\" />
