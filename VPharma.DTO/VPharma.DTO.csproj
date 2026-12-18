@@ -41,6 +41,8 @@
     <Reference Include="System.Xml" />
   </ItemGroup>
   <ItemGroup>
+    <Compile Include="HeThong\PhanQuyenDTO.cs" />
+    <Compile Include="HeThong\VaiTroDTO.cs" />
     <Compile Include="NhanVien\NhanVienDTO.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />
     <Compile Include="Shared\AppConstants.cs" />

@@ -58,6 +58,11 @@
     <Compile Include="HeThong\FrmDangNhap.Designer.cs">
       <DependentUpon>FrmDangNhap.cs</DependentUpon>
     </Compile>
+    <Compile Include="HeThong\FrmPhanQuyen.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="HeThong\FrmPhanQuyen.Designer.cs">
+      <DependentUpon>FrmPhanQuyen.cs</DependentUpon>
     <Compile Include="HeThong\FrmDoiMatKhau.cs">
       <SubType>Form</SubType>
     </Compile>
