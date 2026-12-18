@@ -24,11 +24,6 @@ namespace VPharma.GUI.KhuyenMai
             get { return true; }
         }
 
-        protected override void ApplyTheme()
-        {
-            ThemeManager.StyleButton(btnLuu, ThemeManager.ButtonKind.Primary);
-        }
-
         private void FrmKhuyenMai_Load(object sender, EventArgs e)
         {
             cboLoai.Items.AddRange(new object[] { "Sản phẩm", "Đơn hàng" });
