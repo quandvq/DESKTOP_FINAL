@@ -39,6 +39,8 @@
     <Reference Include="System.Runtime.Serialization" />
     <Reference Include="System.Security" />
     <Reference Include="System.Data.Linq" />
+    <Reference Include="System.Runtime.Serialization" />
+    <Reference Include="System.Security" />
     <Reference Include="System.Xml.Linq" />
     <Reference Include="System.Data.DataSetExtensions" />
     <Reference Include="Microsoft.CSharp" />
@@ -50,7 +52,9 @@
     <Compile Include="BanHang\TraHangDAL.cs" />
     <Compile Include="BaoCao\BaoCaoDAL.cs" />
     <Compile Include="DataProvider.cs" />
+    <Compile Include="KhuyenMai\DALKhuyenMai.cs" />
     <Compile Include="Kho\TonKhoDAL.cs" />
+    <Compile Include="HeThong\PhanQuyenDAL.cs" />
     <Compile Include="HeThong\TaiKhoanDAL.cs" />
     <Compile Include="KhachHang\KhachHangDAL.cs" />
     <Compile Include="Kho\XuatHuyDAL.cs" />
@@ -65,6 +69,9 @@
       <DesignTime>True</DesignTime>
       <DependentUpon>VPharma.dbml</DependentUpon>
     </Compile>
+    <Compile Include="SanPham\DonViTinhDAL.cs" />
+    <Compile Include="SanPham\NhaSanXuatDAL.cs" />
+    <Compile Include="SanPham\NhomSanPhamDAL.cs" />
   </ItemGroup>
   <ItemGroup>
     <None Include="app.config" />
@@ -85,10 +92,8 @@
       <DependentUpon>VPharma.dbml</DependentUpon>
     </None>
   </ItemGroup>
-  <ItemGroup>
-    <Folder Include="KhuyenMai\" />
+  <ItemGroup> 
     <Folder Include="NhanVien\" />
-    <Folder Include="SanPham\" />
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\VPharma.DTO\VPharma.DTO.csproj">
@@ -101,6 +106,9 @@
   <ItemGroup>
     <Service Include="{508349B6-6B84-4DF5-91F0-309BEEBAD82D}" />
     <Service Include="{3259AA49-8AA1-44D3-9025-A0B520596A8C}" />
+  </ItemGroup>
+  <ItemGroup>
+    <Service Include="{508349B6-6B84-4DF5-91F0-309BEEBAD82D}" />
   </ItemGroup>
   <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
 </Project>

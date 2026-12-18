@@ -43,9 +43,12 @@
     <Reference Include="System.Xml" />
   </ItemGroup>
   <ItemGroup>
-    <Compile Include="Kho\TonKhoDTO.cs" />
+    <Compile Include="KhuyenMai\DTOKhuyenMai.cs" />
     <Compile Include="KhachHang\KhachHangDTO.cs" />
     <Compile Include="KhachHang\LichSuMuaDTO.cs" />
+    <Compile Include="Kho\TonKhoDTO.cs" />
+    <Compile Include="HeThong\PhanQuyenDTO.cs" />
+    <Compile Include="HeThong\VaiTroDTO.cs" />
     <Compile Include="NhanVien\NhanVienDTO.cs" />
     <Compile Include="BanHang\ChiTietTraDTO.cs" />
     <Compile Include="BanHang\HoaDonTraDTO.cs" />
@@ -53,6 +56,9 @@
     <Compile Include="BaoCao\DoanhThuDTO.cs" />
     <Compile Include="Kho\XuatHuyDTO.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />
+    <Compile Include="SanPham\DonViTinhDTO.cs" />
+    <Compile Include="SanPham\NhaSanXuatDTO.cs" />
+    <Compile Include="SanPham\NhomSanPhamDTO.cs" />
     <Compile Include="Shared\AppConstants.cs" />
     <Compile Include="Shared\ServiceResult.cs" />
   </ItemGroup>
