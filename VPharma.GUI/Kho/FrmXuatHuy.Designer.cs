@@ -28,26 +28,26 @@
         /// </summary>
         private void InitializeComponent()
         {
-            this.label1 = new System.Windows.Forms.Label();
+            this.label1 = new VPharma.GUI.VTitle();
             this.groupBox1 = new System.Windows.Forms.GroupBox();
             this.dtpNgayLap = new System.Windows.Forms.DateTimePicker();
             this.txtGhiChu = new System.Windows.Forms.TextBox();
             this.txtSoPhieu = new System.Windows.Forms.TextBox();
-            this.label5 = new System.Windows.Forms.Label();
-            this.label4 = new System.Windows.Forms.Label();
-            this.label3 = new System.Windows.Forms.Label();
-            this.label2 = new System.Windows.Forms.Label();
+            this.label5 = new VPharma.GUI.VTitle();
+            this.label4 = new VPharma.GUI.VTitle();
+            this.label3 = new VPharma.GUI.VTitle();
+            this.label2 = new VPharma.GUI.VTitle();
             this.groupBox2 = new System.Windows.Forms.GroupBox();
-            this.btnLayLoHetHan = new System.Windows.Forms.Button();
-            this.btnThemDong = new System.Windows.Forms.Button();
+            this.btnLayLoHetHan = new VPharma.GUI.VButton();
+            this.btnThemDong = new VPharma.GUI.VButton();
             this.nudSoLuong = new System.Windows.Forms.NumericUpDown();
             this.cboLyDo = new System.Windows.Forms.ComboBox();
             this.cboLoHang = new System.Windows.Forms.ComboBox();
-            this.label9 = new System.Windows.Forms.Label();
-            this.label8 = new System.Windows.Forms.Label();
-            this.label7 = new System.Windows.Forms.Label();
+            this.label9 = new VPharma.GUI.VTitle();
+            this.label8 = new VPharma.GUI.VTitle();
+            this.label7 = new VPharma.GUI.VTitle();
             this.pnlThemDong = new System.Windows.Forms.Label();
-            this.dgvChiTiet = new System.Windows.Forms.DataGridView();
+            this.dgvChiTiet = new VPharma.GUI.VGrid();
             this.colLo = new System.Windows.Forms.DataGridViewTextBoxColumn();
             this.colSanPham = new System.Windows.Forms.DataGridViewTextBoxColumn();
             this.colHanDung = new System.Windows.Forms.DataGridViewTextBoxColumn();
@@ -55,9 +55,9 @@
             this.colGiaNhap = new System.Windows.Forms.DataGridViewTextBoxColumn();
             this.olGiaTri = new System.Windows.Forms.DataGridViewTextBoxColumn();
             this.colLyDo = new System.Windows.Forms.DataGridViewTextBoxColumn();
-            this.btnPhieuMoi = new System.Windows.Forms.Button();
-            this.btnLuuPhieu = new System.Windows.Forms.Button();
-            this.label10 = new System.Windows.Forms.Label();
+            this.btnPhieuMoi = new VPharma.GUI.VButton();
+            this.btnLuuPhieu = new VPharma.GUI.VButton();
+            this.label10 = new VPharma.GUI.VTitle();
             this.lblTongGiaTri = new System.Windows.Forms.Label();
             this.groupBox1.SuspendLayout();
             this.groupBox2.SuspendLayout();
@@ -67,7 +67,6 @@
             // 
             // label1
             // 
-            this.label1.AutoSize = true;
             this.label1.Location = new System.Drawing.Point(14, 13);
             this.label1.Name = "label1";
             this.label1.Size = new System.Drawing.Size(219, 31);
@@ -122,7 +121,7 @@
             // 
             // label5
             // 
-            this.label5.AutoSize = true;
+            this.label5.Level = VPharma.GUI.VTitleLevel.Caption;
             this.label5.Location = new System.Drawing.Point(735, 75);
             this.label5.Name = "label5";
             this.label5.RightToLeft = System.Windows.Forms.RightToLeft.Yes;
@@ -133,7 +132,7 @@
             // 
             // label4
             // 
-            this.label4.AutoSize = true;
+            this.label4.Level = VPharma.GUI.VTitleLevel.Caption;
             this.label4.Location = new System.Drawing.Point(362, 75);
             this.label4.Name = "label4";
             this.label4.RightToLeft = System.Windows.Forms.RightToLeft.Yes;
@@ -144,7 +143,7 @@
             // 
             // label3
             // 
-            this.label3.AutoSize = true;
+            this.label3.Level = VPharma.GUI.VTitleLevel.Caption;
             this.label3.Location = new System.Drawing.Point(11, 75);
             this.label3.Name = "label3";
             this.label3.RightToLeft = System.Windows.Forms.RightToLeft.Yes;
@@ -155,7 +154,7 @@
             // 
             // label2
             // 
-            this.label2.AutoSize = true;
+            this.label2.Level = VPharma.GUI.VTitleLevel.SectionTitle;
             this.label2.Location = new System.Drawing.Point(7, 26);
             this.label2.Name = "label2";
             this.label2.Size = new System.Drawing.Size(99, 25);
@@ -189,7 +188,6 @@
             this.btnLayLoHetHan.Size = new System.Drawing.Size(190, 48);
             this.btnLayLoHetHan.TabIndex = 14;
             this.btnLayLoHetHan.Text = "Lấy lô hết hạn";
-            this.btnLayLoHetHan.UseVisualStyleBackColor = true;
             // 
             // btnThemDong
             // 
@@ -199,7 +197,6 @@
             this.btnThemDong.Size = new System.Drawing.Size(163, 48);
             this.btnThemDong.TabIndex = 13;
             this.btnThemDong.Text = "+ Thêm dòng";
-            this.btnThemDong.UseVisualStyleBackColor = true;
             // 
             // nudSoLuong
             // 
@@ -229,7 +226,7 @@
             // 
             // label9
             // 
-            this.label9.AutoSize = true;
+            this.label9.Level = VPharma.GUI.VTitleLevel.Caption;
             this.label9.Location = new System.Drawing.Point(628, 82);
             this.label9.Name = "label9";
             this.label9.RightToLeft = System.Windows.Forms.RightToLeft.Yes;
@@ -240,7 +237,7 @@
             // 
             // label8
             // 
-            this.label8.AutoSize = true;
+            this.label8.Level = VPharma.GUI.VTitleLevel.Caption;
             this.label8.Location = new System.Drawing.Point(412, 83);
             this.label8.Name = "label8";
             this.label8.RightToLeft = System.Windows.Forms.RightToLeft.Yes;
@@ -251,7 +248,7 @@
             // 
             // label7
             // 
-            this.label7.AutoSize = true;
+            this.label7.Level = VPharma.GUI.VTitleLevel.Caption;
             this.label7.Location = new System.Drawing.Point(11, 82);
             this.label7.Name = "label7";
             this.label7.RightToLeft = System.Windows.Forms.RightToLeft.Yes;
@@ -345,21 +342,20 @@
             this.btnPhieuMoi.Size = new System.Drawing.Size(159, 53);
             this.btnPhieuMoi.TabIndex = 15;
             this.btnPhieuMoi.Text = "Phiếu mới";
-            this.btnPhieuMoi.UseVisualStyleBackColor = true;
             // 
             // btnLuuPhieu
             // 
+            this.btnLuuPhieu.Kind = VPharma.GUI.ThemeManager.ButtonKind.Primary;
             this.btnLuuPhieu.Location = new System.Drawing.Point(1173, 723);
             this.btnLuuPhieu.Margin = new System.Windows.Forms.Padding(3, 4, 3, 4);
             this.btnLuuPhieu.Name = "btnLuuPhieu";
             this.btnLuuPhieu.Size = new System.Drawing.Size(159, 53);
             this.btnLuuPhieu.TabIndex = 16;
             this.btnLuuPhieu.Text = "Lưu phiếu";
-            this.btnLuuPhieu.UseVisualStyleBackColor = false;
             // 
             // label10
             // 
-            this.label10.AutoSize = true;
+            this.label10.Level = VPharma.GUI.VTitleLevel.Caption;
             this.label10.Location = new System.Drawing.Point(688, 739);
             this.label10.Name = "label10";
             this.label10.RightToLeft = System.Windows.Forms.RightToLeft.Yes;
@@ -409,29 +405,29 @@
 
         #endregion
 
-        private System.Windows.Forms.Label label1;
+        private VPharma.GUI.VTitle label1;
         private System.Windows.Forms.GroupBox groupBox1;
-        private System.Windows.Forms.Label label5;
-        private System.Windows.Forms.Label label4;
-        private System.Windows.Forms.Label label3;
-        private System.Windows.Forms.Label label2;
+        private VPharma.GUI.VTitle label5;
+        private VPharma.GUI.VTitle label4;
+        private VPharma.GUI.VTitle label3;
+        private VPharma.GUI.VTitle label2;
         private System.Windows.Forms.DateTimePicker dtpNgayLap;
         private System.Windows.Forms.TextBox txtGhiChu;
         private System.Windows.Forms.TextBox txtSoPhieu;
         private System.Windows.Forms.GroupBox groupBox2;
-        private System.Windows.Forms.Button btnLayLoHetHan;
-        private System.Windows.Forms.Button btnThemDong;
+        private VPharma.GUI.VButton btnLayLoHetHan;
+        private VPharma.GUI.VButton btnThemDong;
         private System.Windows.Forms.NumericUpDown nudSoLuong;
         private System.Windows.Forms.ComboBox cboLyDo;
         private System.Windows.Forms.ComboBox cboLoHang;
-        private System.Windows.Forms.Label label9;
-        private System.Windows.Forms.Label label8;
-        private System.Windows.Forms.Label label7;
+        private VPharma.GUI.VTitle label9;
+        private VPharma.GUI.VTitle label8;
+        private VPharma.GUI.VTitle label7;
         private System.Windows.Forms.Label pnlThemDong;
-        private System.Windows.Forms.DataGridView dgvChiTiet;
-        private System.Windows.Forms.Button btnPhieuMoi;
-        private System.Windows.Forms.Button btnLuuPhieu;
-        private System.Windows.Forms.Label label10;
+        private VPharma.GUI.VGrid dgvChiTiet;
+        private VPharma.GUI.VButton btnPhieuMoi;
+        private VPharma.GUI.VButton btnLuuPhieu;
+        private VPharma.GUI.VTitle label10;
         private System.Windows.Forms.Label lblTongGiaTri;
         private System.Windows.Forms.DataGridViewTextBoxColumn colLo;
         private System.Windows.Forms.DataGridViewTextBoxColumn colSanPham;
