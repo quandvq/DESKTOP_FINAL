@@ -41,6 +41,7 @@
     <Reference Include="System.Xml" />
   </ItemGroup>
   <ItemGroup>
+    <Compile Include="NhanVien\NhanVienDTO.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />
     <Compile Include="Shared\AppConstants.cs" />
     <Compile Include="Shared\ServiceResult.cs" />
@@ -52,7 +53,6 @@
     <Folder Include="KhachHang\" />
     <Folder Include="Kho\" />
     <Folder Include="KhuyenMai\" />
-    <Folder Include="NhanVien\" />
     <Folder Include="SanPham\" />
   </ItemGroup>
   <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
