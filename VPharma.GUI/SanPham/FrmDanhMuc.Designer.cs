@@ -29,11 +29,11 @@
             this.lblNhomCha = new System.Windows.Forms.Label();
             this.cboNhomCha = new System.Windows.Forms.ComboBox();
             this.lblSoSanPham = new System.Windows.Forms.Label();
-            this.btnThemNhom = new System.Windows.Forms.Button();
-            this.btnLuuNhom = new System.Windows.Forms.Button();
-            this.btnXoaNhom = new System.Windows.Forms.Button();
+            this.btnThemNhom = new VPharma.GUI.VButton();
+            this.btnLuuNhom = new VPharma.GUI.VButton();
+            this.btnXoaNhom = new VPharma.GUI.VButton();
             // Tab Nhà sản xuất
-            this.dgvNSX = new System.Windows.Forms.DataGridView();
+            this.dgvNSX = new VPharma.GUI.VGrid();
             this.colTenNSX = new System.Windows.Forms.DataGridViewTextBoxColumn();
             this.colQuocGia = new System.Windows.Forms.DataGridViewTextBoxColumn();
             this.lblTenNSX = new System.Windows.Forms.Label();
@@ -41,18 +41,18 @@
             this.lblQuocGia = new System.Windows.Forms.Label();
             this.txtQuocGia = new System.Windows.Forms.TextBox();
             this.lblSoSanPhamNSX = new System.Windows.Forms.Label();
-            this.btnThemNSX = new System.Windows.Forms.Button();
-            this.btnLuuNSX = new System.Windows.Forms.Button();
-            this.btnXoaNSX = new System.Windows.Forms.Button();
+            this.btnThemNSX = new VPharma.GUI.VButton();
+            this.btnLuuNSX = new VPharma.GUI.VButton();
+            this.btnXoaNSX = new VPharma.GUI.VButton();
             // Tab Đơn vị tính
-            this.dgvDVT = new System.Windows.Forms.DataGridView();
+            this.dgvDVT = new VPharma.GUI.VGrid();
             this.colTenDVT = new System.Windows.Forms.DataGridViewTextBoxColumn();
             this.lblTenDVT = new System.Windows.Forms.Label();
             this.txtTenDVT = new System.Windows.Forms.TextBox();
             this.lblSoSanPhamDVT = new System.Windows.Forms.Label();
-            this.btnThemDVT = new System.Windows.Forms.Button();
-            this.btnLuuDVT = new System.Windows.Forms.Button();
-            this.btnXoaDVT = new System.Windows.Forms.Button();
+            this.btnThemDVT = new VPharma.GUI.VButton();
+            this.btnLuuDVT = new VPharma.GUI.VButton();
+            this.btnXoaDVT = new VPharma.GUI.VButton();
             this.tabDanhMuc.SuspendLayout();
             this.tabNhom.SuspendLayout();
             this.tabNSX.SuspendLayout();
@@ -143,17 +143,18 @@
             this.btnThemNhom.Name = "btnThemNhom";
             this.btnThemNhom.Size = new System.Drawing.Size(130, 40);
             this.btnThemNhom.Text = "Thêm nhóm";
+            this.btnLuuNhom.Kind = VPharma.GUI.ThemeManager.ButtonKind.Primary;
             this.btnLuuNhom.Location = new System.Drawing.Point(635, 195);
             this.btnLuuNhom.Name = "btnLuuNhom";
             this.btnLuuNhom.Size = new System.Drawing.Size(100, 40);
             this.btnLuuNhom.Text = "Lưu";
+            this.btnXoaNhom.Kind = VPharma.GUI.ThemeManager.ButtonKind.Danger;
             this.btnXoaNhom.Location = new System.Drawing.Point(750, 195);
             this.btnXoaNhom.Name = "btnXoaNhom";
             this.btnXoaNhom.Size = new System.Drawing.Size(100, 40);
             this.btnXoaNhom.Text = "Xóa";
 
             // ----- Tab Nhà sản xuất -----
-            this.dgvNSX.AllowUserToAddRows = false;
             this.dgvNSX.AllowUserToDeleteRows = false;
             this.dgvNSX.AutoGenerateColumns = false;
             this.dgvNSX.Columns.AddRange(new System.Windows.Forms.DataGridViewColumn[] {
@@ -191,17 +192,18 @@
             this.btnThemNSX.Name = "btnThemNSX";
             this.btnThemNSX.Size = new System.Drawing.Size(130, 40);
             this.btnThemNSX.Text = "Thêm mới";
+            this.btnLuuNSX.Kind = VPharma.GUI.ThemeManager.ButtonKind.Primary;
             this.btnLuuNSX.Location = new System.Drawing.Point(635, 195);
             this.btnLuuNSX.Name = "btnLuuNSX";
             this.btnLuuNSX.Size = new System.Drawing.Size(100, 40);
             this.btnLuuNSX.Text = "Lưu";
+            this.btnXoaNSX.Kind = VPharma.GUI.ThemeManager.ButtonKind.Danger;
             this.btnXoaNSX.Location = new System.Drawing.Point(750, 195);
             this.btnXoaNSX.Name = "btnXoaNSX";
             this.btnXoaNSX.Size = new System.Drawing.Size(100, 40);
             this.btnXoaNSX.Text = "Xóa";
 
             // ----- Tab Đơn vị tính -----
-            this.dgvDVT.AllowUserToAddRows = false;
             this.dgvDVT.AllowUserToDeleteRows = false;
             this.dgvDVT.AutoGenerateColumns = false;
             this.dgvDVT.Columns.AddRange(new System.Windows.Forms.DataGridViewColumn[] {
@@ -228,10 +230,12 @@
             this.btnThemDVT.Name = "btnThemDVT";
             this.btnThemDVT.Size = new System.Drawing.Size(130, 40);
             this.btnThemDVT.Text = "Thêm mới";
+            this.btnLuuDVT.Kind = VPharma.GUI.ThemeManager.ButtonKind.Primary;
             this.btnLuuDVT.Location = new System.Drawing.Point(635, 125);
             this.btnLuuDVT.Name = "btnLuuDVT";
             this.btnLuuDVT.Size = new System.Drawing.Size(100, 40);
             this.btnLuuDVT.Text = "Lưu";
+            this.btnXoaDVT.Kind = VPharma.GUI.ThemeManager.ButtonKind.Danger;
             this.btnXoaDVT.Location = new System.Drawing.Point(750, 125);
             this.btnXoaDVT.Name = "btnXoaDVT";
             this.btnXoaDVT.Size = new System.Drawing.Size(100, 40);
@@ -272,11 +276,11 @@
         private System.Windows.Forms.Label lblNhomCha;
         private System.Windows.Forms.ComboBox cboNhomCha;
         private System.Windows.Forms.Label lblSoSanPham;
-        private System.Windows.Forms.Button btnThemNhom;
-        private System.Windows.Forms.Button btnLuuNhom;
-        private System.Windows.Forms.Button btnXoaNhom;
+        private VPharma.GUI.VButton btnThemNhom;
+        private VPharma.GUI.VButton btnLuuNhom;
+        private VPharma.GUI.VButton btnXoaNhom;
 
-        private System.Windows.Forms.DataGridView dgvNSX;
+        private VPharma.GUI.VGrid dgvNSX;
         private System.Windows.Forms.DataGridViewTextBoxColumn colTenNSX;
         private System.Windows.Forms.DataGridViewTextBoxColumn colQuocGia;
         private System.Windows.Forms.Label lblTenNSX;
@@ -284,17 +288,17 @@
         private System.Windows.Forms.Label lblQuocGia;
         private System.Windows.Forms.TextBox txtQuocGia;
         private System.Windows.Forms.Label lblSoSanPhamNSX;
-        private System.Windows.Forms.Button btnThemNSX;
-        private System.Windows.Forms.Button btnLuuNSX;
-        private System.Windows.Forms.Button btnXoaNSX;
+        private VPharma.GUI.VButton btnThemNSX;
+        private VPharma.GUI.VButton btnLuuNSX;
+        private VPharma.GUI.VButton btnXoaNSX;
 
-        private System.Windows.Forms.DataGridView dgvDVT;
+        private VPharma.GUI.VGrid dgvDVT;
         private System.Windows.Forms.DataGridViewTextBoxColumn colTenDVT;
         private System.Windows.Forms.Label lblTenDVT;
         private System.Windows.Forms.TextBox txtTenDVT;
         private System.Windows.Forms.Label lblSoSanPhamDVT;
-        private System.Windows.Forms.Button btnThemDVT;
-        private System.Windows.Forms.Button btnLuuDVT;
-        private System.Windows.Forms.Button btnXoaDVT;
+        private VPharma.GUI.VButton btnThemDVT;
+        private VPharma.GUI.VButton btnLuuDVT;
+        private VPharma.GUI.VButton btnXoaDVT;
     }
 }
