@@ -1,28 +1,34 @@
-﻿using System;
-using System.Configuration;
+﻿// Lớp truy cập dữ liệu KhuyenMaiDAL
+// Chức năng:
+// - Đọc danh sách chương trình khuyến mãi, voucher và sản phẩm áp dụng cho màn hình Khuyến mãi.
+// - Thêm, sửa, bật/tắt chương trình khuyến mãi.
+// - Cung cấp khuyến mãi đang chạy và voucher hợp lệ cho màn hình Bán hàng.
+// - Mọi lệnh SQL chạy qua DataProvider.
+
+using System;
 using System.Data;
 using System.Data.SqlClient;
 using VPharma.DTO.KhuyenMai;
 
 namespace VPharma.DAL.KhuyenMai
 {
+    // Lớp truy cập dữ liệu bảng KhuyenMai, KhuyenMaiSanPham và Voucher.
     public class KhuyenMaiDAL
     {
-        private readonly string _connStr = ConfigurationManager.ConnectionStrings["VPharmaConn"].ConnectionString;
-
+        // Lấy toàn bộ chương trình khuyến mãi kèm các cột hiển thị sẵn cho lưới, mới kết thúc xếp trước.
         public DataTable LayTatCaKhuyenMai()
         {
-            string sql = @"
-                SELECT 
+            const string sql = @"
+                SELECT
                     MaKhuyenMai,
                     TenKhuyenMai AS [Tên chương trình],
                     LoaiApDung AS [Loại],
-                    CASE 
+                    CASE
                         WHEN HinhThucGiam = N'Phần trăm' THEN CAST(CAST(GiaTriGiam AS INT) AS NVARCHAR(20)) + N'%'
                         ELSE FORMAT(GiaTriGiam, 'N0') + N'₫'
                     END AS [Giảm],
                     FORMAT(TuNgay, 'dd/MM') + N' – ' + FORMAT(DenNgay, 'dd/MM') AS [Thời gian],
-                    CASE 
+                    CASE
                         WHEN DangBat = 0 THEN N'Đã tắt'
                         WHEN GETDATE() < TuNgay THEN N'Sắp diễn ra'
                         WHEN GETDATE() > DenNgay THEN N'Đã kết thúc'
@@ -32,37 +38,32 @@ namespace VPharma.DAL.KhuyenMai
                 FROM dbo.KhuyenMai
                 ORDER BY DenNgay DESC";
 
-            using (var da = new SqlDataAdapter(sql, _connStr))
-            {
-                var dt = new DataTable();
-                da.Fill(dt);
-                return dt;
-            }
+            return DataProvider.Instance.ExecuteQuery(sql);
         }
 
+        // Lấy toàn bộ voucher, mới kết thúc xếp trước.
         public DataTable LayTatCaVoucher()
         {
-            string sql = "SELECT * FROM dbo.Voucher ORDER BY DenNgay DESC";
-            using (var da = new SqlDataAdapter(sql, _connStr))
-            {
-                var dt = new DataTable();
-                da.Fill(dt);
-                return dt;
-            }
+            const string sql = @"
+                SELECT MaVoucher, MaCode, HinhThucGiam, GiaTriGiam, GiamToiDa, DonToiThieu,
+                       SoLuotToiDa, SoLuotDaDung, TuNgay, DenNgay, DangBat
+                FROM dbo.Voucher
+                ORDER BY DenNgay DESC";
+
+            return DataProvider.Instance.ExecuteQuery(sql);
         }
 
+        // Bật hoặc tắt một chương trình khuyến mãi.
         public void BatTatKhuyenMai(int maKM, bool dangBat)
         {
-            using (var conn = new SqlConnection(_connStr))
-            using (var cmd = new SqlCommand("UPDATE dbo.KhuyenMai SET DangBat = @Bat WHERE MaKhuyenMai = @Ma", conn))
-            {
-                cmd.Parameters.AddWithValue("@Bat", dangBat);
-                cmd.Parameters.AddWithValue("@Ma", maKM);
-                conn.Open();
-                cmd.ExecuteNonQuery();
-            }
+            const string sql = "UPDATE dbo.KhuyenMai SET DangBat = @Bat WHERE MaKhuyenMai = @Ma";
+
+            DataProvider.Instance.ExecuteNonQuery(sql,
+                new SqlParameter("@Bat", dangBat),
+                new SqlParameter("@Ma", maKM));
         }
 
+        // Thêm mới (MaKhuyenMai = 0) hoặc cập nhật một chương trình khuyến mãi.
         public void LuuKhuyenMai(KhuyenMaiDTO km)
         {
             string sql = km.MaKhuyenMai == 0
@@ -71,49 +72,39 @@ namespace VPharma.DAL.KhuyenMai
                 : @"UPDATE dbo.KhuyenMai SET TenKhuyenMai=@Ten, LoaiApDung=@Loai, HinhThucGiam=@HinhThuc,
                     GiaTriGiam=@GiaTri, GiamToiDa=@ToiDa, DonToiThieu=@DonMin, TuNgay=@Tu, DenNgay=@Den, DangBat=@Bat
                     WHERE MaKhuyenMai=@Ma";
-            using (var conn = new SqlConnection(_connStr))
-            using (var cmd = new SqlCommand(sql, conn))
-            {
-                if (km.MaKhuyenMai != 0) cmd.Parameters.AddWithValue("@Ma", km.MaKhuyenMai);
-                cmd.Parameters.AddWithValue("@Ten", km.TenKhuyenMai);
-                cmd.Parameters.AddWithValue("@Loai", km.LoaiApDung);
-                cmd.Parameters.AddWithValue("@HinhThuc", km.HinhThucGiam);
-                cmd.Parameters.AddWithValue("@GiaTri", km.GiaTriGiam);
-                cmd.Parameters.AddWithValue("@ToiDa", (object)km.GiamToiDa ?? DBNull.Value);
-                cmd.Parameters.AddWithValue("@DonMin", (object)km.DonToiThieu ?? DBNull.Value);
-                cmd.Parameters.AddWithValue("@Tu", km.TuNgay.Date);
-                cmd.Parameters.AddWithValue("@Den", km.DenNgay.Date);
-                cmd.Parameters.AddWithValue("@Bat", km.DangBat);
-                conn.Open();
-                cmd.ExecuteNonQuery();
-            }
+
+            DataProvider.Instance.ExecuteNonQuery(sql,
+                new SqlParameter("@Ma", km.MaKhuyenMai),
+                new SqlParameter("@Ten", km.TenKhuyenMai),
+                new SqlParameter("@Loai", km.LoaiApDung),
+                new SqlParameter("@HinhThuc", km.HinhThucGiam),
+                new SqlParameter("@GiaTri", km.GiaTriGiam),
+                new SqlParameter("@ToiDa", km.GiamToiDa),
+                new SqlParameter("@DonMin", km.DonToiThieu),
+                new SqlParameter("@Tu", km.TuNgay.Date),
+                new SqlParameter("@Den", km.DenNgay.Date),
+                new SqlParameter("@Bat", km.DangBat));
         }
+
+        // Lấy tên các sản phẩm thuộc một chương trình khuyến mãi, xếp theo tên.
         public DataTable LaySanPhamTheoKhuyenMai(int maKhuyenMai)
         {
-            string sql = @"
-        SELECT sp.TenSanPham
-        FROM dbo.KhuyenMaiSanPham kmsp
-        INNER JOIN dbo.SanPham sp ON kmsp.MaSanPham = sp.MaSanPham
-        WHERE kmsp.MaKhuyenMai = @MaKM
-        ORDER BY sp.TenSanPham";
+            const string sql = @"
+                SELECT sp.TenSanPham
+                FROM dbo.KhuyenMaiSanPham kmsp
+                INNER JOIN dbo.SanPham sp ON kmsp.MaSanPham = sp.MaSanPham
+                WHERE kmsp.MaKhuyenMai = @MaKM
+                ORDER BY sp.TenSanPham";
 
-            using (var conn = new SqlConnection(_connStr))
-            using (var cmd = new SqlCommand(sql, conn))
-            {
-                cmd.Parameters.AddWithValue("@MaKM", maKhuyenMai);
-                var da = new SqlDataAdapter(cmd);
-                var dt = new DataTable();
-                da.Fill(dt);
-                return dt;
-            }
+            return DataProvider.Instance.ExecuteQuery(sql, new SqlParameter("@MaKM", maKhuyenMai));
         }
 
         // ===== Dùng cho Bán hàng =====
 
-        // Các KM "Sản phẩm" đang bật, còn hiệu lực hôm nay và áp dụng cho sản phẩm này
+        // Các KM "Sản phẩm" đang bật, còn hiệu lực hôm nay và áp dụng cho sản phẩm này.
         public DataTable LayKMSanPhamDangChay(int maSanPham)
         {
-            string sql = @"
+            const string sql = @"
                 SELECT km.MaKhuyenMai, km.TenKhuyenMai, km.HinhThucGiam, km.GiaTriGiam, km.GiamToiDa
                 FROM dbo.KhuyenMai km
                 INNER JOIN dbo.KhuyenMaiSanPham kmsp ON kmsp.MaKhuyenMai = km.MaKhuyenMai
@@ -122,33 +113,20 @@ namespace VPharma.DAL.KhuyenMai
                   AND km.DangBat = 1
                   AND CAST(GETDATE() AS DATE) BETWEEN km.TuNgay AND km.DenNgay";
 
-            using (var conn = new SqlConnection(_connStr))
-            using (var cmd = new SqlCommand(sql, conn))
-            using (var da = new SqlDataAdapter(cmd))
-            {
-                cmd.Parameters.AddWithValue("@MaSP", maSanPham);
-                var dt = new DataTable();
-                da.Fill(dt);
-                return dt;
-            }
+            return DataProvider.Instance.ExecuteQuery(sql, new SqlParameter("@MaSP", maSanPham));
         }
 
-        // Các KM "Đơn hàng" đang bật và còn hiệu lực hôm nay
+        // Các KM "Đơn hàng" đang bật và còn hiệu lực hôm nay.
         public DataTable LayKMDonHangDangChay()
         {
-            string sql = @"
+            const string sql = @"
                 SELECT MaKhuyenMai, TenKhuyenMai, HinhThucGiam, GiaTriGiam, GiamToiDa, DonToiThieu
                 FROM dbo.KhuyenMai
                 WHERE LoaiApDung = N'Đơn hàng'
                   AND DangBat = 1
                   AND CAST(GETDATE() AS DATE) BETWEEN TuNgay AND DenNgay";
 
-            using (var da = new SqlDataAdapter(sql, _connStr))
-            {
-                var dt = new DataTable();
-                da.Fill(dt);
-                return dt;
-            }
+            return DataProvider.Instance.ExecuteQuery(sql);
         }
 
         // Voucher dùng được: đúng mã, đang bật, còn hạn, còn lượt. Không có thì trả về null.
@@ -156,7 +134,7 @@ namespace VPharma.DAL.KhuyenMai
         {
             if (string.IsNullOrWhiteSpace(maCode)) return null;
 
-            string sql = @"
+            const string sql = @"
                 SELECT MaVoucher, MaCode, HinhThucGiam, GiaTriGiam, GiamToiDa, DonToiThieu,
                        SoLuotToiDa, SoLuotDaDung, TuNgay, DenNgay, DangBat
                 FROM dbo.Voucher
@@ -165,30 +143,30 @@ namespace VPharma.DAL.KhuyenMai
                   AND CAST(GETDATE() AS DATE) BETWEEN TuNgay AND DenNgay
                   AND SoLuotDaDung < SoLuotToiDa";
 
-            using (var conn = new SqlConnection(_connStr))
-            using (var cmd = new SqlCommand(sql, conn))
+            DataTable dt = DataProvider.Instance.ExecuteQuery(sql,
+                new SqlParameter("@Code", SqlDbType.VarChar, 20) { Value = maCode.Trim() });
+
+            if (dt.Rows.Count == 0) return null;
+            return MapVoucher(dt.Rows[0]);
+        }
+
+        // Chuyển một dòng bảng Voucher thành VoucherDTO.
+        private static VoucherDTO MapVoucher(DataRow row)
+        {
+            return new VoucherDTO
             {
-                cmd.Parameters.Add("@Code", SqlDbType.VarChar, 20).Value = maCode.Trim();
-                conn.Open();
-                using (var rd = cmd.ExecuteReader())
-                {
-                    if (!rd.Read()) return null;
-                    return new VoucherDTO
-                    {
-                        MaVoucher = (int)rd["MaVoucher"],
-                        MaCode = rd["MaCode"].ToString(),
-                        HinhThucGiam = rd["HinhThucGiam"].ToString(),
-                        GiaTriGiam = (decimal)rd["GiaTriGiam"],
-                        GiamToiDa = rd["GiamToiDa"] == DBNull.Value ? (decimal?)null : (decimal)rd["GiamToiDa"],
-                        DonToiThieu = (decimal)rd["DonToiThieu"],
-                        SoLuotToiDa = (int)rd["SoLuotToiDa"],
-                        SoLuotDaDung = (int)rd["SoLuotDaDung"],
-                        TuNgay = (DateTime)rd["TuNgay"],
-                        DenNgay = (DateTime)rd["DenNgay"],
-                        DangBat = (bool)rd["DangBat"]
-                    };
-                }
-            }
+                MaVoucher = Convert.ToInt32(row["MaVoucher"]),
+                MaCode = Convert.ToString(row["MaCode"]),
+                HinhThucGiam = Convert.ToString(row["HinhThucGiam"]),
+                GiaTriGiam = Convert.ToDecimal(row["GiaTriGiam"]),
+                GiamToiDa = row["GiamToiDa"] == DBNull.Value ? (decimal?)null : Convert.ToDecimal(row["GiamToiDa"]),
+                DonToiThieu = Convert.ToDecimal(row["DonToiThieu"]),
+                SoLuotToiDa = Convert.ToInt32(row["SoLuotToiDa"]),
+                SoLuotDaDung = Convert.ToInt32(row["SoLuotDaDung"]),
+                TuNgay = Convert.ToDateTime(row["TuNgay"]),
+                DenNgay = Convert.ToDateTime(row["DenNgay"]),
+                DangBat = Convert.ToBoolean(row["DangBat"])
+            };
         }
     }
 }
