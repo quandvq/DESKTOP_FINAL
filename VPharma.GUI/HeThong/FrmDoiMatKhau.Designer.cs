@@ -10,8 +10,8 @@
         private System.Windows.Forms.TextBox txtMatKhauMoi;
         private System.Windows.Forms.Label lblNhapLaiMatKhauMoi;
         private System.Windows.Forms.TextBox txtNhapLaiMatKhauMoi;
-        private System.Windows.Forms.Button btnLuu;
-        private System.Windows.Forms.Button btnHuy;
+        private VPharma.GUI.VButton btnLuu;
+        private VPharma.GUI.VButton btnHuy;
 
         protected override void Dispose(bool disposing)
         {
@@ -32,8 +32,8 @@
             this.txtMatKhauMoi = new System.Windows.Forms.TextBox();
             this.lblNhapLaiMatKhauMoi = new System.Windows.Forms.Label();
             this.txtNhapLaiMatKhauMoi = new System.Windows.Forms.TextBox();
-            this.btnLuu = new System.Windows.Forms.Button();
-            this.btnHuy = new System.Windows.Forms.Button();
+            this.btnLuu = new VPharma.GUI.VButton();
+            this.btnHuy = new VPharma.GUI.VButton();
             this.SuspendLayout();
             this.lblMatKhauHienTai.AutoSize = true;
             this.lblMatKhauHienTai.Location = new System.Drawing.Point(24, 20);
@@ -71,12 +71,12 @@
             this.txtNhapLaiMatKhauMoi.Size = new System.Drawing.Size(372, 25);
             this.txtNhapLaiMatKhauMoi.TabIndex = 5;
             this.txtNhapLaiMatKhauMoi.UseSystemPasswordChar = true;
+            this.btnLuu.Kind = VPharma.GUI.ThemeManager.ButtonKind.Primary;
             this.btnLuu.Location = new System.Drawing.Point(184, 224);
             this.btnLuu.Name = "btnLuu";
             this.btnLuu.Size = new System.Drawing.Size(100, 40);
             this.btnLuu.TabIndex = 6;
             this.btnLuu.Text = "Lưu";
-            this.btnLuu.UseVisualStyleBackColor = true;
             this.btnLuu.Click += new System.EventHandler(this.btnLuu_Click);
             this.btnHuy.DialogResult = System.Windows.Forms.DialogResult.Cancel;
             this.btnHuy.Location = new System.Drawing.Point(296, 224);
@@ -84,7 +84,6 @@
             this.btnHuy.Size = new System.Drawing.Size(100, 40);
             this.btnHuy.TabIndex = 7;
             this.btnHuy.Text = "Hủy";
-            this.btnHuy.UseVisualStyleBackColor = true;
             this.btnHuy.Click += new System.EventHandler(this.btnHuy_Click);
             this.AcceptButton = this.btnLuu;
             this.AutoScaleDimensions = new System.Drawing.SizeF(7F, 17F);

@@ -18,8 +18,6 @@ namespace VPharma.GUI.HeThong
         private void ApDungGiaoDien()
         {
             ThemeManager.ApplyForm(this);
-            ThemeManager.StyleButton(btnLuu, ThemeManager.ButtonKind.Primary);
-            ThemeManager.StyleButton(btnHuy, ThemeManager.ButtonKind.Secondary);
         }
 
         private void btnLuu_Click(object nguonPhatSinh, EventArgs suKien)
