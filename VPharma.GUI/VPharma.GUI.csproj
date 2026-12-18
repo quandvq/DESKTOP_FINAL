@@ -64,7 +64,9 @@
     <Reference Include="System.Xml" />
   </ItemGroup>
   <ItemGroup>
-    <Compile Include="BanHang\frmTraHang.cs" />
+    <Compile Include="BanHang\frmTraHang.cs">
+      <SubType>Form</SubType>
+    </Compile>
     <Compile Include="BanHang\frmTraHang.Designer.cs">
       <DependentUpon>frmTraHang.cs</DependentUpon>
     </Compile>
