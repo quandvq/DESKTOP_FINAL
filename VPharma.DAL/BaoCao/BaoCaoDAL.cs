@@ -1,142 +1,230 @@
-﻿using System;
+﻿// Lớp truy cập dữ liệu BaoCaoDAL
+// Chức năng:
+// - Tổng hợp số liệu cho 5 báo cáo: doanh thu theo ngày (kèm tiền trả hàng), doanh số theo nhân viên,
+//   sản phẩm bán chạy, tồn kho theo lô, nhập hàng theo nhà cung cấp.
+// - Đọc tham số hệ thống dùng khi lập báo cáo.
+// - Mọi lệnh SQL chạy qua DataProvider. Khoảng thời gian luôn là [tu, truocNgay).
+
+using System;
 using System.Collections.Generic;
-using System.Configuration;
-using System.Linq;
+using System.Data;
+using System.Data.SqlClient;
 using VPharma.DTO;
 
 namespace VPharma.DAL
 {
+    // Lớp truy cập dữ liệu cho màn hình Báo cáo.
     public class BaoCaoDAL
     {
-        private static VPharmaDataContext TaoContext()
-        {
-            return new VPharmaDataContext(
-                ConfigurationManager.ConnectionStrings["VPharmaConn"].ConnectionString);
-        }
-
-       
+        // Số hóa đơn và doanh thu theo từng ngày, chỉ tính hóa đơn có trạng thái cho trước.
         public List<DoanhThuDTO> LayBanHang(DateTime tu, DateTime truocNgay, string trangThai)
         {
-            using (VPharmaDataContext db = TaoContext())
-            {
-                var query = from h in db.HoaDons
-                            where h.NgayLap >= tu && h.NgayLap < truocNgay && h.TrangThai == trangThai
-                            group h by h.NgayLap.Date into g
-                            select new DoanhThuDTO
-                            {
-                                Ngay = g.Key,
-                                SoHoaDon = g.Count(),
-                                DoanhThu = g.Sum(x => x.TongThanhToan)
-                            };
-                return query.ToList();
-            }
+            const string sql = @"
+                SELECT CAST(h.NgayLap AS DATE) AS Ngay,
+                       COUNT(*) AS SoHoaDon,
+                       SUM(h.TongThanhToan) AS DoanhThu
+                FROM dbo.HoaDon h
+                WHERE h.NgayLap >= @Tu AND h.NgayLap < @TruocNgay AND h.TrangThai = @TrangThai
+                GROUP BY CAST(h.NgayLap AS DATE)";
+
+            DataTable dt = DataProvider.Instance.ExecuteQuery(sql,
+                new SqlParameter("@Tu", tu),
+                new SqlParameter("@TruocNgay", truocNgay),
+                new SqlParameter("@TrangThai", trangThai));
+
+            List<DoanhThuDTO> danhSach = new List<DoanhThuDTO>();
+            foreach (DataRow row in dt.Rows)
+                danhSach.Add(MapDoanhThuBan(row));
+            return danhSach;
         }
 
-     
+        // Tổng tiền hoàn cho khách theo từng ngày trả hàng.
         public List<DoanhThuDTO> LayTraHang(DateTime tu, DateTime truocNgay)
         {
-            using (VPharmaDataContext db = TaoContext())
-            {
-                var query = from p in db.PhieuTraHangs
-                            where p.NgayTra >= tu && p.NgayTra < truocNgay
-                            group p by p.NgayTra.Date into g
-                            select new DoanhThuDTO
-                            {
-                                Ngay = g.Key,
-                                TraHang = g.Sum(x => x.TongTienHoan)
-                            };
-                return query.ToList();
-            }
+            const string sql = @"
+                SELECT CAST(p.NgayTra AS DATE) AS Ngay,
+                       SUM(p.TongTienHoan) AS TraHang
+                FROM dbo.PhieuTraHang p
+                WHERE p.NgayTra >= @Tu AND p.NgayTra < @TruocNgay
+                GROUP BY CAST(p.NgayTra AS DATE)";
+
+            DataTable dt = DataProvider.Instance.ExecuteQuery(sql,
+                new SqlParameter("@Tu", tu),
+                new SqlParameter("@TruocNgay", truocNgay));
+
+            List<DoanhThuDTO> danhSach = new List<DoanhThuDTO>();
+            foreach (DataRow row in dt.Rows)
+                danhSach.Add(MapDoanhThuTra(row));
+            return danhSach;
         }
 
+        // Số hóa đơn và doanh thu theo nhân viên, doanh thu cao xếp trước.
         public List<BaoCaoNhanVienDTO> LayTheoNhanVien(DateTime tu, DateTime truocNgay, string trangThai)
         {
-            using (VPharmaDataContext db = TaoContext())
-            {
-                var query = from h in db.HoaDons
-                            join nv in db.NhanViens on h.MaNhanVien equals nv.MaNhanVien
-                            where h.NgayLap >= tu && h.NgayLap < truocNgay && h.TrangThai == trangThai
-                            group h by new { nv.MaNhanVien, nv.HoTen } into g
-                            orderby g.Sum(x => x.TongThanhToan) descending
-                            select new BaoCaoNhanVienDTO
-                            {
-                                TenNhanVien = g.Key.HoTen,
-                                SoHoaDon = g.Count(),
-                                DoanhThu = g.Sum(x => x.TongThanhToan)
-                            };
-                return query.ToList();
-            }
+            const string sql = @"
+                SELECT nv.HoTen AS TenNhanVien,
+                       COUNT(*) AS SoHoaDon,
+                       SUM(h.TongThanhToan) AS DoanhThu
+                FROM dbo.HoaDon h
+                INNER JOIN dbo.NhanVien nv ON h.MaNhanVien = nv.MaNhanVien
+                WHERE h.NgayLap >= @Tu AND h.NgayLap < @TruocNgay AND h.TrangThai = @TrangThai
+                GROUP BY nv.MaNhanVien, nv.HoTen
+                ORDER BY SUM(h.TongThanhToan) DESC";
+
+            DataTable dt = DataProvider.Instance.ExecuteQuery(sql,
+                new SqlParameter("@Tu", tu),
+                new SqlParameter("@TruocNgay", truocNgay),
+                new SqlParameter("@TrangThai", trangThai));
+
+            List<BaoCaoNhanVienDTO> danhSach = new List<BaoCaoNhanVienDTO>();
+            foreach (DataRow row in dt.Rows)
+                danhSach.Add(MapNhanVien(row));
+            return danhSach;
         }
 
-        
+        // 20 sản phẩm bán chạy nhất (đã trừ số lượng khách trả), số lượng cao xếp trước.
         public List<BaoCaoBanChayDTO> LayBanChay(DateTime tu, DateTime truocNgay, string trangThai)
         {
-            using (VPharmaDataContext db = TaoContext())
-            {
-                var query = from ct in db.ChiTietHoaDons
-                            join h in db.HoaDons on ct.MaHoaDon equals h.MaHoaDon
-                            join l in db.LoHangs on ct.MaLo equals l.MaLo
-                            join s in db.SanPhams on l.MaSanPham equals s.MaSanPham
-                            where h.NgayLap >= tu && h.NgayLap < truocNgay && h.TrangThai == trangThai
-                            group ct by new { s.MaSanPham, s.TenSanPham } into g
-                            orderby g.Sum(x => x.SoLuong - x.SoLuongDaTra) descending
-                            select new BaoCaoBanChayDTO
-                            {
-                                TenSanPham = g.Key.TenSanPham,
-                                SoLuongBan = g.Sum(x => x.SoLuong - x.SoLuongDaTra),
-                                DoanhThu = g.Sum(x => (x.SoLuong - x.SoLuongDaTra) * x.DonGia)
-                            };
-                return query.Take(20).ToList();
-            }
+            const string sql = @"
+                SELECT TOP 20
+                       s.TenSanPham,
+                       SUM(ct.SoLuong - ct.SoLuongDaTra) AS SoLuongBan,
+                       SUM((ct.SoLuong - ct.SoLuongDaTra) * ct.DonGia) AS DoanhThu
+                FROM dbo.ChiTietHoaDon ct
+                INNER JOIN dbo.HoaDon h ON ct.MaHoaDon = h.MaHoaDon
+                INNER JOIN dbo.LoHang l ON ct.MaLo = l.MaLo
+                INNER JOIN dbo.SanPham s ON l.MaSanPham = s.MaSanPham
+                WHERE h.NgayLap >= @Tu AND h.NgayLap < @TruocNgay AND h.TrangThai = @TrangThai
+                GROUP BY s.MaSanPham, s.TenSanPham
+                ORDER BY SUM(ct.SoLuong - ct.SoLuongDaTra) DESC";
+
+            DataTable dt = DataProvider.Instance.ExecuteQuery(sql,
+                new SqlParameter("@Tu", tu),
+                new SqlParameter("@TruocNgay", truocNgay),
+                new SqlParameter("@TrangThai", trangThai));
+
+            List<BaoCaoBanChayDTO> danhSach = new List<BaoCaoBanChayDTO>();
+            foreach (DataRow row in dt.Rows)
+                danhSach.Add(MapBanChay(row));
+            return danhSach;
         }
 
+        // Tồn kho theo lô còn hàng, hạn sử dụng gần nhất xếp trước.
         public List<BaoCaoTonKhoDTO> LayTonKho()
         {
-            using (VPharmaDataContext db = TaoContext())
-            {
-                var query = from l in db.LoHangs
-                            join s in db.SanPhams on l.MaSanPham equals s.MaSanPham
-                            where l.SoLuongTon > 0
-                            orderby l.HanSuDung
-                            select new BaoCaoTonKhoDTO
-                            {
-                                TenSanPham = s.TenSanPham,
-                                SoLo = l.SoLo,
-                                HanSuDung = l.HanSuDung,
-                                SoLuongTon = l.SoLuongTon,
-                                GiaTri = l.SoLuongTon * l.GiaNhap
-                            };
-                return query.ToList();
-            }
+            const string sql = @"
+                SELECT s.TenSanPham, l.SoLo, l.HanSuDung, l.SoLuongTon,
+                       l.SoLuongTon * l.GiaNhap AS GiaTri
+                FROM dbo.LoHang l
+                INNER JOIN dbo.SanPham s ON l.MaSanPham = s.MaSanPham
+                WHERE l.SoLuongTon > 0
+                ORDER BY l.HanSuDung";
+
+            DataTable dt = DataProvider.Instance.ExecuteQuery(sql);
+            List<BaoCaoTonKhoDTO> danhSach = new List<BaoCaoTonKhoDTO>();
+            foreach (DataRow row in dt.Rows)
+                danhSach.Add(MapTonKho(row));
+            return danhSach;
         }
 
+        // Số phiếu nhập và tổng tiền nhập theo nhà cung cấp, tổng tiền cao xếp trước.
         public List<BaoCaoNhapHangDTO> LayNhapHang(DateTime tu, DateTime truocNgay)
         {
-            using (VPharmaDataContext db = TaoContext())
-            {
-                var query = from p in db.PhieuNhaps
-                            join n in db.NhaCungCaps on p.MaNCC equals n.MaNCC
-                            where p.NgayNhap >= tu && p.NgayNhap < truocNgay
-                            group p by new { n.MaNCC, n.TenNCC } into g
-                            orderby g.Sum(x => x.TongTien) descending
-                            select new BaoCaoNhapHangDTO
-                            {
-                                TenNCC = g.Key.TenNCC,
-                                SoPhieu = g.Count(),
-                                TongTien = g.Sum(x => x.TongTien)
-                            };
-                return query.ToList();
-            }
+            const string sql = @"
+                SELECT n.TenNCC,
+                       COUNT(*) AS SoPhieu,
+                       SUM(p.TongTien) AS TongTien
+                FROM dbo.PhieuNhap p
+                INNER JOIN dbo.NhaCungCap n ON p.MaNCC = n.MaNCC
+                WHERE p.NgayNhap >= @Tu AND p.NgayNhap < @TruocNgay
+                GROUP BY n.MaNCC, n.TenNCC
+                ORDER BY SUM(p.TongTien) DESC";
+
+            DataTable dt = DataProvider.Instance.ExecuteQuery(sql,
+                new SqlParameter("@Tu", tu),
+                new SqlParameter("@TruocNgay", truocNgay));
+
+            List<BaoCaoNhapHangDTO> danhSach = new List<BaoCaoNhapHangDTO>();
+            foreach (DataRow row in dt.Rows)
+                danhSach.Add(MapNhapHang(row));
+            return danhSach;
         }
 
+        // Đọc giá trị một tham số hệ thống; không có thì trả về null.
         public string LayThamSo(string maThamSo)
         {
-            using (VPharmaDataContext db = TaoContext())
+            const string sql = "SELECT GiaTri FROM dbo.ThamSoHeThong WHERE MaThamSo = @MaThamSo";
+
+            object giaTri = DataProvider.Instance.ExecuteScalar(sql, new SqlParameter("@MaThamSo", maThamSo));
+            if (giaTri == null || giaTri == DBNull.Value) return null;
+            return Convert.ToString(giaTri);
+        }
+
+        // Chuyển một dòng doanh thu bán hàng theo ngày thành DoanhThuDTO.
+        private static DoanhThuDTO MapDoanhThuBan(DataRow row)
+        {
+            return new DoanhThuDTO
             {
-                return (from t in db.ThamSoHeThongs
-                        where t.MaThamSo == maThamSo
-                        select t.GiaTri).FirstOrDefault();
-            }
+                Ngay = Convert.ToDateTime(row["Ngay"]),
+                SoHoaDon = Convert.ToInt32(row["SoHoaDon"]),
+                DoanhThu = Convert.ToDecimal(row["DoanhThu"])
+            };
+        }
+
+        // Chuyển một dòng tiền trả hàng theo ngày thành DoanhThuDTO.
+        private static DoanhThuDTO MapDoanhThuTra(DataRow row)
+        {
+            return new DoanhThuDTO
+            {
+                Ngay = Convert.ToDateTime(row["Ngay"]),
+                TraHang = Convert.ToDecimal(row["TraHang"])
+            };
+        }
+
+        // Chuyển một dòng doanh số nhân viên thành BaoCaoNhanVienDTO.
+        private static BaoCaoNhanVienDTO MapNhanVien(DataRow row)
+        {
+            return new BaoCaoNhanVienDTO
+            {
+                TenNhanVien = Convert.ToString(row["TenNhanVien"]),
+                SoHoaDon = Convert.ToInt32(row["SoHoaDon"]),
+                DoanhThu = Convert.ToDecimal(row["DoanhThu"])
+            };
+        }
+
+        // Chuyển một dòng sản phẩm bán chạy thành BaoCaoBanChayDTO.
+        private static BaoCaoBanChayDTO MapBanChay(DataRow row)
+        {
+            return new BaoCaoBanChayDTO
+            {
+                TenSanPham = Convert.ToString(row["TenSanPham"]),
+                SoLuongBan = Convert.ToInt32(row["SoLuongBan"]),
+                DoanhThu = Convert.ToDecimal(row["DoanhThu"])
+            };
+        }
+
+        // Chuyển một dòng tồn kho theo lô thành BaoCaoTonKhoDTO.
+        private static BaoCaoTonKhoDTO MapTonKho(DataRow row)
+        {
+            return new BaoCaoTonKhoDTO
+            {
+                TenSanPham = Convert.ToString(row["TenSanPham"]),
+                SoLo = Convert.ToString(row["SoLo"]),
+                HanSuDung = Convert.ToDateTime(row["HanSuDung"]),
+                SoLuongTon = Convert.ToInt32(row["SoLuongTon"]),
+                GiaTri = Convert.ToDecimal(row["GiaTri"])
+            };
+        }
+
+        // Chuyển một dòng nhập hàng theo nhà cung cấp thành BaoCaoNhapHangDTO.
+        private static BaoCaoNhapHangDTO MapNhapHang(DataRow row)
+        {
+            return new BaoCaoNhapHangDTO
+            {
+                TenNCC = Convert.ToString(row["TenNCC"]),
+                SoPhieu = Convert.ToInt32(row["SoPhieu"]),
+                TongTien = Convert.ToDecimal(row["TongTien"])
+            };
         }
     }
 }
