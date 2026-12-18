@@ -7,6 +7,7 @@
 using System;
 using System.ComponentModel;
 using System.Windows.Forms;
+using VPharma.DTO;
 
 namespace VPharma.GUI
 {
@@ -15,8 +16,8 @@ namespace VPharma.GUI
     {
         private bool _runtimeLoaded;
 
-        // Người dùng đang đăng nhập; tạm khai báo object, đổi sang NhanVienDTO khi đối tượng truyền dữ liệu này được tạo.
-        protected object CurrentUser { get; private set; }
+        // Người dùng đang đăng nhập.
+        protected NhanVienDTO CurrentUser { get; private set; }
 
         // Khởi tạo biểu mẫu với font của theme để trình thiết kế và lúc chạy cùng cỡ chữ, tránh form bị co giãn khi áp theme.
         public ModuleFormBase()
@@ -25,7 +26,7 @@ namespace VPharma.GUI
         }
 
         // Gán người dùng đang đăng nhập cho biểu mẫu trước khi hiển thị.
-        public void SetRuntimeContext(object user)
+        public void SetRuntimeContext(NhanVienDTO user)
         {
             CurrentUser = user;
         }
