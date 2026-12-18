@@ -19,10 +19,6 @@ namespace VPharma.GUI.HeThong
 
         protected override void ApplyTheme()
         {
-            ThemeManager.StyleButton(btnLuuPhanQuyen, ThemeManager.ButtonKind.Primary);
-            ThemeManager.StyleButton(btnChonTatCa, ThemeManager.ButtonKind.Secondary);
-            ThemeManager.StyleButton(btnBoChonTatCa, ThemeManager.ButtonKind.Secondary);
-
             lblTieuDe.Font = ThemeManager.PageTitleFont;
             lblTieuDe.ForeColor = ThemeManager.TextMain;
 

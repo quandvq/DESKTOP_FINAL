@@ -10,12 +10,12 @@
         private System.Windows.Forms.ListBox lstVaiTro;
         private System.Windows.Forms.Label lblVaiTro;
         private System.Windows.Forms.Panel pnlQuyen;
-        private System.Windows.Forms.DataGridView dgvPhanQuyen;
+        private VPharma.GUI.VGrid dgvPhanQuyen;
         private System.Windows.Forms.FlowLayoutPanel flpNutTacVu;
         private System.Windows.Forms.Label lblChucNang;
-        private System.Windows.Forms.Button btnChonTatCa;
-        private System.Windows.Forms.Button btnBoChonTatCa;
-        private System.Windows.Forms.Button btnLuuPhanQuyen;
+        private VPharma.GUI.VButton btnChonTatCa;
+        private VPharma.GUI.VButton btnBoChonTatCa;
+        private VPharma.GUI.VButton btnLuuPhanQuyen;
         private System.Windows.Forms.DataGridViewTextBoxColumn colNhomChucNang;
         private System.Windows.Forms.DataGridViewTextBoxColumn colTenChucNang;
         private System.Windows.Forms.DataGridViewCheckBoxColumn colDuocPhep;
@@ -39,14 +39,14 @@
             this.lstVaiTro = new System.Windows.Forms.ListBox();
             this.lblVaiTro = new System.Windows.Forms.Label();
             this.pnlQuyen = new System.Windows.Forms.Panel();
-            this.dgvPhanQuyen = new System.Windows.Forms.DataGridView();
+            this.dgvPhanQuyen = new VPharma.GUI.VGrid();
             this.colNhomChucNang = new System.Windows.Forms.DataGridViewTextBoxColumn();
             this.colTenChucNang = new System.Windows.Forms.DataGridViewTextBoxColumn();
             this.colDuocPhep = new System.Windows.Forms.DataGridViewCheckBoxColumn();
             this.flpNutTacVu = new System.Windows.Forms.FlowLayoutPanel();
-            this.btnLuuPhanQuyen = new System.Windows.Forms.Button();
-            this.btnBoChonTatCa = new System.Windows.Forms.Button();
-            this.btnChonTatCa = new System.Windows.Forms.Button();
+            this.btnLuuPhanQuyen = new VPharma.GUI.VButton();
+            this.btnBoChonTatCa = new VPharma.GUI.VButton();
+            this.btnChonTatCa = new VPharma.GUI.VButton();
             this.lblChucNang = new System.Windows.Forms.Label();
             this.pnlVaiTro.SuspendLayout();
             this.pnlQuyen.SuspendLayout();
@@ -140,6 +140,7 @@
             this.flpNutTacVu.TabIndex = 2;
             this.flpNutTacVu.WrapContents = false;
             this.btnLuuPhanQuyen.AutoSize = true;
+            this.btnLuuPhanQuyen.Kind = VPharma.GUI.ThemeManager.ButtonKind.Primary;
             this.btnLuuPhanQuyen.Location = new System.Drawing.Point(463, 12);
             this.btnLuuPhanQuyen.Margin = new System.Windows.Forms.Padding(8, 0, 0, 0);
             this.btnLuuPhanQuyen.MinimumSize = new System.Drawing.Size(140, 40);
@@ -147,7 +148,6 @@
             this.btnLuuPhanQuyen.Size = new System.Drawing.Size(175, 40);
             this.btnLuuPhanQuyen.TabIndex = 2;
             this.btnLuuPhanQuyen.Text = "Lưu phân quyền";
-            this.btnLuuPhanQuyen.UseVisualStyleBackColor = true;
             this.btnBoChonTatCa.AutoSize = true;
             this.btnBoChonTatCa.Location = new System.Drawing.Point(295, 12);
             this.btnBoChonTatCa.Margin = new System.Windows.Forms.Padding(8, 0, 0, 0);
@@ -156,7 +156,6 @@
             this.btnBoChonTatCa.Size = new System.Drawing.Size(160, 40);
             this.btnBoChonTatCa.TabIndex = 1;
             this.btnBoChonTatCa.Text = "Bỏ chọn tất cả";
-            this.btnBoChonTatCa.UseVisualStyleBackColor = true;
             this.btnChonTatCa.AutoSize = true;
             this.btnChonTatCa.Location = new System.Drawing.Point(147, 12);
             this.btnChonTatCa.Margin = new System.Windows.Forms.Padding(8, 0, 0, 0);
@@ -165,7 +164,6 @@
             this.btnChonTatCa.Size = new System.Drawing.Size(140, 40);
             this.btnChonTatCa.TabIndex = 0;
             this.btnChonTatCa.Text = "Chọn tất cả";
-            this.btnChonTatCa.UseVisualStyleBackColor = true;
             this.lblChucNang.Dock = System.Windows.Forms.DockStyle.Top;
             this.lblChucNang.Location = new System.Drawing.Point(12, 12);
             this.lblChucNang.Name = "lblChucNang";
