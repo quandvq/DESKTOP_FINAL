@@ -5,7 +5,7 @@ using VPharma.DTO.KhuyenMai;
 
 namespace VPharma.GUI.KhuyenMai
 {
-    public partial class FrmKhuyenMai : Form
+    public partial class FrmKhuyenMai : ModuleFormBase
     {
         private readonly KhuyenMaiDAL _dal = new KhuyenMaiDAL();
         private readonly bool _laChuNhaThuoc;
@@ -16,6 +16,17 @@ namespace VPharma.GUI.KhuyenMai
             InitializeComponent();
             _laChuNhaThuoc = laChuNhaThuoc;
             btnThem.Enabled = btnLuu.Enabled = btnBatTat.Enabled = _laChuNhaThuoc;
+        }
+
+        // Form xếp điều khiển theo tọa độ cố định: giữ chiều cao và lề nút như Designer
+        protected override bool GiuBoCucNutTheoDesigner
+        {
+            get { return true; }
+        }
+
+        protected override void ApplyTheme()
+        {
+            ThemeManager.StyleButton(btnLuu, ThemeManager.ButtonKind.Primary);
         }
 
         private void FrmKhuyenMai_Load(object sender, EventArgs e)

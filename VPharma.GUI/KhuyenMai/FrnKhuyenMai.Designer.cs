@@ -54,20 +54,20 @@
             this.SuspendLayout();
 
             this.lblTitle.AutoSize = true;
-            this.lblTitle.Font = new System.Drawing.Font("Segoe UI", 16F, System.Drawing.FontStyle.Bold);
-            this.lblTitle.ForeColor = System.Drawing.Color.FromArgb(20, 45, 76);
+            this.lblTitle.Font = ThemeManager.PageTitleFont;
+            this.lblTitle.ForeColor = ThemeManager.TextMain;
             this.lblTitle.Location = new System.Drawing.Point(20, 12);
             this.lblTitle.Text = "Khuyến mãi và voucher";
 
             this.lblSubTitle.AutoSize = true;
-            this.lblSubTitle.Font = new System.Drawing.Font("Segoe UI", 8.5F);
-            this.lblSubTitle.ForeColor = System.Drawing.Color.SlateGray;
+            this.lblSubTitle.Font = ThemeManager.NoteFont;
+            this.lblSubTitle.ForeColor = ThemeManager.TextMuted;
             this.lblSubTitle.Location = new System.Drawing.Point(22, 42);
             this.lblSubTitle.Text = "FrmKhuyenMai trong pnlDesktop của FrmChinh";
 
-            this.lblRoleBadge.BackColor = System.Drawing.Color.FromArgb(232, 240, 254);
-            this.lblRoleBadge.Font = new System.Drawing.Font("Segoe UI", 8.5F);
-            this.lblRoleBadge.ForeColor = System.Drawing.Color.FromArgb(30, 78, 140);
+            this.lblRoleBadge.BackColor = ThemeManager.MenuActiveBackground;
+            this.lblRoleBadge.Font = ThemeManager.NoteFont;
+            this.lblRoleBadge.ForeColor = ThemeManager.MenuActiveText;
             this.lblRoleBadge.Location = new System.Drawing.Point(790, 18);
             this.lblRoleBadge.Size = new System.Drawing.Size(250, 26);
             this.lblRoleBadge.Text = "Chủ nhà thuốc: sửa  •  Nhân viên: chỉ xem";
@@ -75,11 +75,11 @@
 
             this.tabMain.Controls.Add(this.tpKhuyenMai);
             this.tabMain.Controls.Add(this.tpVoucher);
-            this.tabMain.Font = new System.Drawing.Font("Segoe UI", 9.5F);
+            this.tabMain.Font = ThemeManager.NoteFont;
             this.tabMain.Location = new System.Drawing.Point(20, 68);
             this.tabMain.Size = new System.Drawing.Size(1020, 540);
 
-            this.tpKhuyenMai.BackColor = System.Drawing.Color.FromArgb(245, 247, 250);
+            this.tpKhuyenMai.BackColor = ThemeManager.PageBackground;
             this.tpKhuyenMai.Controls.Add(this.dgvKhuyenMai);
             this.tpKhuyenMai.Controls.Add(this.pnlChiTiet);
             this.tpKhuyenMai.Padding = new System.Windows.Forms.Padding(8);
@@ -91,9 +91,9 @@
             this.dgvKhuyenMai.BorderStyle = System.Windows.Forms.BorderStyle.FixedSingle;
             this.dgvKhuyenMai.ColumnHeadersHeight = 34;
             this.dgvKhuyenMai.EnableHeadersVisualStyles = false;
-            this.dgvKhuyenMai.ColumnHeadersDefaultCellStyle.BackColor = System.Drawing.Color.FromArgb(241, 245, 249);
-            this.dgvKhuyenMai.ColumnHeadersDefaultCellStyle.Font = new System.Drawing.Font("Segoe UI", 9F, System.Drawing.FontStyle.Bold);
-            this.dgvKhuyenMai.ColumnHeadersDefaultCellStyle.ForeColor = System.Drawing.Color.FromArgb(30, 41, 59);
+            this.dgvKhuyenMai.ColumnHeadersDefaultCellStyle.BackColor = ThemeManager.HeaderBackground;
+            this.dgvKhuyenMai.ColumnHeadersDefaultCellStyle.Font = ThemeManager.NoteBoldFont;
+            this.dgvKhuyenMai.ColumnHeadersDefaultCellStyle.ForeColor = ThemeManager.TextMain;
             this.dgvKhuyenMai.Location = new System.Drawing.Point(10, 10);
             this.dgvKhuyenMai.ReadOnly = true;
             this.dgvKhuyenMai.RowHeadersVisible = false;
@@ -102,7 +102,7 @@
             this.dgvKhuyenMai.Size = new System.Drawing.Size(634, 488);
             this.dgvKhuyenMai.CellClick += new System.Windows.Forms.DataGridViewCellEventHandler(this.dgvKhuyenMai_CellClick);
 
-            this.pnlChiTiet.BackColor = System.Drawing.Color.White;
+            this.pnlChiTiet.BackColor = ThemeManager.Surface;
             this.pnlChiTiet.BorderStyle = System.Windows.Forms.BorderStyle.FixedSingle;
             this.pnlChiTiet.Controls.Add(this.lblCTTitle);
             this.pnlChiTiet.Controls.Add(this.lbl1);
@@ -129,39 +129,39 @@
             this.pnlChiTiet.Size = new System.Drawing.Size(344, 488);
 
             this.lblCTTitle.AutoSize = true;
-            this.lblCTTitle.Font = new System.Drawing.Font("Segoe UI", 11F, System.Drawing.FontStyle.Bold);
-            this.lblCTTitle.ForeColor = System.Drawing.Color.FromArgb(20, 45, 76);
+            this.lblCTTitle.Font = ThemeManager.SectionTitleFont;
+            this.lblCTTitle.ForeColor = ThemeManager.TextMain;
             this.lblCTTitle.Location = new System.Drawing.Point(16, 12);
             this.lblCTTitle.Text = "Chi tiết chương trình";
 
-            this.lbl1.AutoSize = true; this.lbl1.ForeColor = System.Drawing.Color.DimGray;
+            this.lbl1.AutoSize = true; this.lbl1.ForeColor = ThemeManager.TextMuted;
             this.lbl1.Location = new System.Drawing.Point(16, 44); this.lbl1.Text = "Tên chương trình";
             this.txtTenKM.Location = new System.Drawing.Point(16, 63); this.txtTenKM.Size = new System.Drawing.Size(308, 24);
 
-            this.lbl2.AutoSize = true; this.lbl2.ForeColor = System.Drawing.Color.DimGray;
+            this.lbl2.AutoSize = true; this.lbl2.ForeColor = ThemeManager.TextMuted;
             this.lbl2.Location = new System.Drawing.Point(16, 96); this.lbl2.Text = "Loại áp dụng";
             this.cboLoai.DropDownStyle = System.Windows.Forms.ComboBoxStyle.DropDownList;
             this.cboLoai.Location = new System.Drawing.Point(16, 115); this.cboLoai.Size = new System.Drawing.Size(148, 24);
 
-            this.lbl3.AutoSize = true; this.lbl3.ForeColor = System.Drawing.Color.DimGray;
+            this.lbl3.AutoSize = true; this.lbl3.ForeColor = ThemeManager.TextMuted;
             this.lbl3.Location = new System.Drawing.Point(176, 96); this.lbl3.Text = "Hình thức giảm";
             this.cboHinhThuc.DropDownStyle = System.Windows.Forms.ComboBoxStyle.DropDownList;
             this.cboHinhThuc.Location = new System.Drawing.Point(176, 115); this.cboHinhThuc.Size = new System.Drawing.Size(148, 24);
 
-            this.lbl4.AutoSize = true; this.lbl4.ForeColor = System.Drawing.Color.DimGray;
+            this.lbl4.AutoSize = true; this.lbl4.ForeColor = ThemeManager.TextMuted;
             this.lbl4.Location = new System.Drawing.Point(16, 148); this.lbl4.Text = "Giá trị giảm";
             this.txtGiaTri.Location = new System.Drawing.Point(16, 167); this.txtGiaTri.Size = new System.Drawing.Size(148, 24);
 
-            this.lbl5.AutoSize = true; this.lbl5.ForeColor = System.Drawing.Color.DimGray;
+            this.lbl5.AutoSize = true; this.lbl5.ForeColor = ThemeManager.TextMuted;
             this.lbl5.Location = new System.Drawing.Point(176, 148); this.lbl5.Text = "Giảm tối đa (đ)";
             this.txtGiamToiDa.Location = new System.Drawing.Point(176, 167); this.txtGiamToiDa.Size = new System.Drawing.Size(148, 24);
 
-            this.lbl6.AutoSize = true; this.lbl6.ForeColor = System.Drawing.Color.DimGray;
+            this.lbl6.AutoSize = true; this.lbl6.ForeColor = ThemeManager.TextMuted;
             this.lbl6.Location = new System.Drawing.Point(16, 200); this.lbl6.Text = "Từ ngày";
             this.dtpTuNgay.Format = System.Windows.Forms.DateTimePickerFormat.Short;
             this.dtpTuNgay.Location = new System.Drawing.Point(16, 219); this.dtpTuNgay.Size = new System.Drawing.Size(148, 24);
 
-            this.lbl7.AutoSize = true; this.lbl7.ForeColor = System.Drawing.Color.DimGray;
+            this.lbl7.AutoSize = true; this.lbl7.ForeColor = ThemeManager.TextMuted;
             this.lbl7.Location = new System.Drawing.Point(176, 200); this.lbl7.Text = "Đến ngày";
             this.dtpDenNgay.Format = System.Windows.Forms.DateTimePickerFormat.Short;
             this.dtpDenNgay.Location = new System.Drawing.Point(176, 219); this.dtpDenNgay.Size = new System.Drawing.Size(148, 24);
@@ -172,28 +172,28 @@
             this.chkDangBat.Text = "Đang bật";
 
             this.lblSanPhamApDung.AutoSize = true;
-            this.lblSanPhamApDung.Font = new System.Drawing.Font("Segoe UI", 9F, System.Drawing.FontStyle.Bold);
-            this.lblSanPhamApDung.ForeColor = System.Drawing.Color.FromArgb(20, 45, 76);
+            this.lblSanPhamApDung.Font = ThemeManager.NoteBoldFont;
+            this.lblSanPhamApDung.ForeColor = ThemeManager.TextMain;
             this.lblSanPhamApDung.Location = new System.Drawing.Point(16, 286);
             this.lblSanPhamApDung.Text = "Sản phẩm áp dụng (0 sản phẩm)";
 
             this.lstSanPhamApDung.BorderStyle = System.Windows.Forms.BorderStyle.FixedSingle;
-            this.lstSanPhamApDung.Font = new System.Drawing.Font("Segoe UI", 9F);
+            this.lstSanPhamApDung.Font = ThemeManager.NoteFont;
             this.lstSanPhamApDung.FormattingEnabled = true;
             this.lstSanPhamApDung.ItemHeight = 16;
             this.lstSanPhamApDung.Location = new System.Drawing.Point(16, 308);
             this.lstSanPhamApDung.Size = new System.Drawing.Size(308, 114);
 
-            this.btnThem.BackColor = System.Drawing.Color.White;
+            this.btnThem.BackColor = ThemeManager.Surface;
             this.btnThem.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
             this.btnThem.Location = new System.Drawing.Point(16, 438);
             this.btnThem.Size = new System.Drawing.Size(96, 34);
             this.btnThem.Text = "Thêm mới";
             this.btnThem.Click += new System.EventHandler(this.btnThem_Click);
 
-            this.btnLuu.BackColor = System.Drawing.Color.FromArgb(26, 79, 139);
+            this.btnLuu.BackColor = ThemeManager.Primary;
             this.btnLuu.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
-            this.btnLuu.Font = new System.Drawing.Font("Segoe UI", 9F, System.Drawing.FontStyle.Bold);
+            this.btnLuu.Font = ThemeManager.NoteBoldFont;
             this.btnLuu.ForeColor = System.Drawing.Color.White;
             this.btnLuu.Location = new System.Drawing.Point(122, 438);
             this.btnLuu.Size = new System.Drawing.Size(96, 34);
@@ -201,14 +201,14 @@
             this.btnLuu.UseVisualStyleBackColor = false;
             this.btnLuu.Click += new System.EventHandler(this.btnLuu_Click);
 
-            this.btnBatTat.BackColor = System.Drawing.Color.White;
+            this.btnBatTat.BackColor = ThemeManager.Surface;
             this.btnBatTat.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
             this.btnBatTat.Location = new System.Drawing.Point(228, 438);
             this.btnBatTat.Size = new System.Drawing.Size(96, 34);
             this.btnBatTat.Text = "Bật / Tắt";
             this.btnBatTat.Click += new System.EventHandler(this.btnBatTat_Click);
 
-            this.tpVoucher.BackColor = System.Drawing.Color.White;
+            this.tpVoucher.BackColor = ThemeManager.Surface;
             this.tpVoucher.Controls.Add(this.dgvVoucher);
             this.tpVoucher.Padding = new System.Windows.Forms.Padding(10);
             this.tpVoucher.Text = "Voucher";
@@ -219,9 +219,9 @@
             this.dgvVoucher.BorderStyle = System.Windows.Forms.BorderStyle.FixedSingle;
             this.dgvVoucher.ColumnHeadersHeight = 34;
             this.dgvVoucher.EnableHeadersVisualStyles = false;
-            this.dgvVoucher.ColumnHeadersDefaultCellStyle.BackColor = System.Drawing.Color.FromArgb(241, 245, 249);
-            this.dgvVoucher.ColumnHeadersDefaultCellStyle.Font = new System.Drawing.Font("Segoe UI", 9F, System.Drawing.FontStyle.Bold);
-            this.dgvVoucher.ColumnHeadersDefaultCellStyle.ForeColor = System.Drawing.Color.FromArgb(30, 41, 59);
+            this.dgvVoucher.ColumnHeadersDefaultCellStyle.BackColor = ThemeManager.HeaderBackground;
+            this.dgvVoucher.ColumnHeadersDefaultCellStyle.Font = ThemeManager.NoteBoldFont;
+            this.dgvVoucher.ColumnHeadersDefaultCellStyle.ForeColor = ThemeManager.TextMain;
             this.dgvVoucher.Location = new System.Drawing.Point(10, 10);
             this.dgvVoucher.ReadOnly = true;
             this.dgvVoucher.RowHeadersVisible = false;
@@ -229,13 +229,13 @@
             this.dgvVoucher.SelectionMode = System.Windows.Forms.DataGridViewSelectionMode.FullRowSelect;
             this.dgvVoucher.Size = new System.Drawing.Size(990, 488);
 
-            this.BackColor = System.Drawing.Color.FromArgb(245, 247, 250);
+            this.BackColor = ThemeManager.PageBackground;
             this.ClientSize = new System.Drawing.Size(1060, 628);
             this.Controls.Add(this.lblTitle);
             this.Controls.Add(this.lblSubTitle);
             this.Controls.Add(this.lblRoleBadge);
             this.Controls.Add(this.tabMain);
-            this.Font = new System.Drawing.Font("Segoe UI", 9F);
+            this.Font = ThemeManager.NoteFont;
             this.Name = "FrmKhuyenMai";
             this.StartPosition = System.Windows.Forms.FormStartPosition.CenterScreen;
             this.Text = "Khuyến mãi và voucher - V-Pharma";

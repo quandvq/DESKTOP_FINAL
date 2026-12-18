@@ -54,6 +54,13 @@ namespace VPharma.GUI.BaoCao
         protected override void ApplyTheme()
         {
             ThemeManager.StyleButton(btnXemBaoCao, ThemeManager.ButtonKind.Primary);
+
+            ThemeManager.StylePageTitle(label1);
+            ThemeManager.StyleSectionTitle(label2);
+            ThemeManager.StyleSectionTitle(label3);
+            foreach (var lbl in new[] { label4, label5, label6 })
+                ThemeManager.StyleCaption(lbl);
+            lstLoaiBaoCao.Font = ThemeManager.NoteBoldFont;
         }
 
         private void lstLoaiBaoCao_DrawItem(object sender, DrawItemEventArgs e)
@@ -61,8 +68,9 @@ namespace VPharma.GUI.BaoCao
             if (e.Index < 0) return;
             bool chon = (e.State & DrawItemState.Selected) != 0;
 
-            Color mauNen = chon ? Color.FromArgb(234, 241, 252) : Color.White;
-            Color mauChu = chon ? Color.FromArgb(27, 80, 163) : Color.FromArgb(30, 50, 80);
+            // Cùng màu với dòng đang chọn của menu bên trái
+            Color mauNen = chon ? ThemeManager.MenuActiveBackground : ThemeManager.Surface;
+            Color mauChu = chon ? ThemeManager.MenuActiveText : ThemeManager.TextMain;
 
             using (SolidBrush co = new SolidBrush(mauNen))
                 e.Graphics.FillRectangle(co, e.Bounds);

@@ -68,8 +68,6 @@
             // label1
             // 
             this.label1.AutoSize = true;
-            this.label1.Font = new System.Drawing.Font("Segoe UI", 13.8F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.label1.ForeColor = System.Drawing.Color.SteelBlue;
             this.label1.Location = new System.Drawing.Point(14, 13);
             this.label1.Name = "label1";
             this.label1.Size = new System.Drawing.Size(219, 31);
@@ -96,7 +94,6 @@
             // 
             // dtpNgayLap
             // 
-            this.dtpNgayLap.Font = new System.Drawing.Font("Segoe UI", 9F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
             this.dtpNgayLap.Format = System.Windows.Forms.DateTimePickerFormat.Custom;
             this.dtpNgayLap.Location = new System.Drawing.Point(362, 106);
             this.dtpNgayLap.Margin = new System.Windows.Forms.Padding(3, 4, 3, 4);
@@ -126,8 +123,6 @@
             // label5
             // 
             this.label5.AutoSize = true;
-            this.label5.Font = new System.Drawing.Font("Segoe UI", 7.8F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.label5.ForeColor = System.Drawing.SystemColors.ControlDarkDark;
             this.label5.Location = new System.Drawing.Point(735, 75);
             this.label5.Name = "label5";
             this.label5.RightToLeft = System.Windows.Forms.RightToLeft.Yes;
@@ -139,8 +134,6 @@
             // label4
             // 
             this.label4.AutoSize = true;
-            this.label4.Font = new System.Drawing.Font("Segoe UI", 7.8F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.label4.ForeColor = System.Drawing.SystemColors.ControlDarkDark;
             this.label4.Location = new System.Drawing.Point(362, 75);
             this.label4.Name = "label4";
             this.label4.RightToLeft = System.Windows.Forms.RightToLeft.Yes;
@@ -152,8 +145,6 @@
             // label3
             // 
             this.label3.AutoSize = true;
-            this.label3.Font = new System.Drawing.Font("Segoe UI", 7.8F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.label3.ForeColor = System.Drawing.SystemColors.ControlDarkDark;
             this.label3.Location = new System.Drawing.Point(11, 75);
             this.label3.Name = "label3";
             this.label3.RightToLeft = System.Windows.Forms.RightToLeft.Yes;
@@ -165,8 +156,6 @@
             // label2
             // 
             this.label2.AutoSize = true;
-            this.label2.Font = new System.Drawing.Font("Segoe UI", 10.8F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.label2.ForeColor = System.Drawing.Color.SteelBlue;
             this.label2.Location = new System.Drawing.Point(7, 26);
             this.label2.Name = "label2";
             this.label2.Size = new System.Drawing.Size(99, 25);
@@ -194,8 +183,6 @@
             // 
             // btnLayLoHetHan
             // 
-            this.btnLayLoHetHan.Font = new System.Drawing.Font("Segoe UI", 9F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.btnLayLoHetHan.ForeColor = System.Drawing.Color.SteelBlue;
             this.btnLayLoHetHan.Location = new System.Drawing.Point(1096, 104);
             this.btnLayLoHetHan.Margin = new System.Windows.Forms.Padding(3, 4, 3, 4);
             this.btnLayLoHetHan.Name = "btnLayLoHetHan";
@@ -206,8 +193,6 @@
             // 
             // btnThemDong
             // 
-            this.btnThemDong.Font = new System.Drawing.Font("Segoe UI", 9F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.btnThemDong.ForeColor = System.Drawing.Color.SteelBlue;
             this.btnThemDong.Location = new System.Drawing.Point(927, 104);
             this.btnThemDong.Margin = new System.Windows.Forms.Padding(3, 4, 3, 4);
             this.btnThemDong.Name = "btnThemDong";
@@ -218,7 +203,6 @@
             // 
             // nudSoLuong
             // 
-            this.nudSoLuong.Font = new System.Drawing.Font("Microsoft Sans Serif", 10.2F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
             this.nudSoLuong.Location = new System.Drawing.Point(412, 124);
             this.nudSoLuong.Margin = new System.Windows.Forms.Padding(3, 4, 3, 4);
             this.nudSoLuong.Name = "nudSoLuong";
@@ -227,7 +211,6 @@
             // 
             // cboLyDo
             // 
-            this.cboLyDo.Font = new System.Drawing.Font("Microsoft Sans Serif", 10.2F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
             this.cboLyDo.FormattingEnabled = true;
             this.cboLyDo.Location = new System.Drawing.Point(628, 122);
             this.cboLyDo.Margin = new System.Windows.Forms.Padding(3, 4, 3, 4);
@@ -237,7 +220,6 @@
             // 
             // cboLoHang
             // 
-            this.cboLoHang.Font = new System.Drawing.Font("Microsoft Sans Serif", 10.2F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
             this.cboLoHang.FormattingEnabled = true;
             this.cboLoHang.Location = new System.Drawing.Point(11, 124);
             this.cboLoHang.Margin = new System.Windows.Forms.Padding(3, 4, 3, 4);
@@ -248,8 +230,6 @@
             // label9
             // 
             this.label9.AutoSize = true;
-            this.label9.Font = new System.Drawing.Font("Segoe UI", 7.8F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.label9.ForeColor = System.Drawing.SystemColors.ControlDarkDark;
             this.label9.Location = new System.Drawing.Point(628, 82);
             this.label9.Name = "label9";
             this.label9.RightToLeft = System.Windows.Forms.RightToLeft.Yes;
@@ -261,8 +241,6 @@
             // label8
             // 
             this.label8.AutoSize = true;
-            this.label8.Font = new System.Drawing.Font("Segoe UI", 7.8F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.label8.ForeColor = System.Drawing.SystemColors.ControlDarkDark;
             this.label8.Location = new System.Drawing.Point(412, 83);
             this.label8.Name = "label8";
             this.label8.RightToLeft = System.Windows.Forms.RightToLeft.Yes;
@@ -274,8 +252,6 @@
             // label7
             // 
             this.label7.AutoSize = true;
-            this.label7.Font = new System.Drawing.Font("Segoe UI", 7.8F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.label7.ForeColor = System.Drawing.SystemColors.ControlDarkDark;
             this.label7.Location = new System.Drawing.Point(11, 82);
             this.label7.Name = "label7";
             this.label7.RightToLeft = System.Windows.Forms.RightToLeft.Yes;
@@ -287,8 +263,6 @@
             // pnlThemDong
             // 
             this.pnlThemDong.AutoSize = true;
-            this.pnlThemDong.Font = new System.Drawing.Font("Segoe UI", 10.8F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.pnlThemDong.ForeColor = System.Drawing.Color.SteelBlue;
             this.pnlThemDong.Location = new System.Drawing.Point(7, 26);
             this.pnlThemDong.Name = "pnlThemDong";
             this.pnlThemDong.Size = new System.Drawing.Size(146, 25);
@@ -365,8 +339,6 @@
             // 
             // btnPhieuMoi
             // 
-            this.btnPhieuMoi.Font = new System.Drawing.Font("Segoe UI", 10.2F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.btnPhieuMoi.ForeColor = System.Drawing.Color.SteelBlue;
             this.btnPhieuMoi.Location = new System.Drawing.Point(1008, 723);
             this.btnPhieuMoi.Margin = new System.Windows.Forms.Padding(3, 4, 3, 4);
             this.btnPhieuMoi.Name = "btnPhieuMoi";
@@ -377,9 +349,6 @@
             // 
             // btnLuuPhieu
             // 
-            this.btnLuuPhieu.BackColor = System.Drawing.Color.SteelBlue;
-            this.btnLuuPhieu.Font = new System.Drawing.Font("Segoe UI", 10.2F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.btnLuuPhieu.ForeColor = System.Drawing.Color.Transparent;
             this.btnLuuPhieu.Location = new System.Drawing.Point(1173, 723);
             this.btnLuuPhieu.Margin = new System.Windows.Forms.Padding(3, 4, 3, 4);
             this.btnLuuPhieu.Name = "btnLuuPhieu";
@@ -391,8 +360,6 @@
             // label10
             // 
             this.label10.AutoSize = true;
-            this.label10.Font = new System.Drawing.Font("Segoe UI", 7.8F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.label10.ForeColor = System.Drawing.Color.SteelBlue;
             this.label10.Location = new System.Drawing.Point(688, 739);
             this.label10.Name = "label10";
             this.label10.RightToLeft = System.Windows.Forms.RightToLeft.Yes;
@@ -404,8 +371,6 @@
             // lblTongGiaTri
             // 
             this.lblTongGiaTri.AutoSize = true;
-            this.lblTongGiaTri.Font = new System.Drawing.Font("Segoe UI", 13.8F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.lblTongGiaTri.ForeColor = System.Drawing.Color.SteelBlue;
             this.lblTongGiaTri.Location = new System.Drawing.Point(847, 731);
             this.lblTongGiaTri.Name = "lblTongGiaTri";
             this.lblTongGiaTri.RightToLeft = System.Windows.Forms.RightToLeft.No;
@@ -419,7 +384,6 @@
             // 
             this.AutoScaleDimensions = new System.Drawing.SizeF(9F, 23F);
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
-            this.BackColor = System.Drawing.SystemColors.ButtonFace;
             this.ClientSize = new System.Drawing.Size(1352, 1054);
             this.Controls.Add(this.lblTongGiaTri);
             this.Controls.Add(this.label10);

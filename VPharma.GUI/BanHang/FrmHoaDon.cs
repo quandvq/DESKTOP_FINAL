@@ -4,7 +4,7 @@ using VPharma.DAL.BanHang;
 
 namespace VPharma.GUI.BanHang
 {
-    public partial class FrmHoaDon : Form
+    public partial class FrmHoaDon : ModuleFormBase
     {
         private readonly DALHoaDon _dal = new DALHoaDon();
         private readonly int _maNhanVien;
@@ -21,6 +21,19 @@ namespace VPharma.GUI.BanHang
             {
                 tabMain.TabPages.Remove(tpYeuCauHuy);
             }
+        }
+
+        // Form xếp điều khiển theo tọa độ cố định: giữ chiều cao và lề nút như Designer
+        protected override bool GiuBoCucNutTheoDesigner
+        {
+            get { return true; }
+        }
+
+        protected override void ApplyTheme()
+        {
+            ThemeManager.StyleButton(btnTim, ThemeManager.ButtonKind.Primary);
+            ThemeManager.StyleButton(btnGuiYeuCauHuy, ThemeManager.ButtonKind.Danger);
+            ThemeManager.StyleButton(btnDuyetHuy, ThemeManager.ButtonKind.Danger);
         }
 
         private void FrmHoaDon_Load(object sender, EventArgs e)

@@ -175,8 +175,8 @@ namespace VPharma.GUI
                     lbl.ForeColor = ThemeManager.Danger;
                     break;
                 case 2:
-                    lbl.BackColor = Color.FromArgb(255, 222, 190);
-                    lbl.ForeColor = Color.FromArgb(175, 70, 0);
+                    lbl.BackColor = ThemeManager.CautionBackground;
+                    lbl.ForeColor = ThemeManager.Caution;
                     break;
                 case 3:
                     lbl.BackColor = ThemeManager.WarningBackground;
@@ -406,8 +406,8 @@ namespace VPharma.GUI
                 }
                 else if (item.MauCanhBao == 2)
                 {
-                    nen = Color.FromArgb(255, 222, 190);
-                    chu = Color.FromArgb(175, 70, 0);
+                    nen = ThemeManager.CautionBackground;
+                    chu = ThemeManager.Caution;
                 }
                 else
                 {

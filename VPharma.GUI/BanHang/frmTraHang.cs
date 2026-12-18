@@ -23,6 +23,10 @@ namespace VPharma.GUI.BanHang
         public frmTraHang()
         {
             InitializeComponent();
+            colSanPham.AutoSizeMode = DataGridViewAutoSizeColumnMode.None;
+            colSanPham.MinimumWidth = 380;
+            colSanPham.AutoSizeMode = DataGridViewAutoSizeColumnMode.Fill;
+
             CaiDatLuoi();
             GanSuKien();
             LamLai();
@@ -50,6 +54,20 @@ namespace VPharma.GUI.BanHang
         {
             ThemeManager.StyleButton(btnLuuPhieu, ThemeManager.ButtonKind.Primary);
             ThemeManager.StyleButton(btnTraCuu, ThemeManager.ButtonKind.Primary);
+
+            ThemeManager.StylePageTitle(label1);
+            ThemeManager.StyleSectionTitle(label2);
+            ThemeManager.StyleSectionTitle(label6);
+            ThemeManager.StyleCaption(lblThongTinHoaDon);
+            ThemeManager.StyleCaption(label3);
+            ThemeManager.StyleCaption(label4);
+
+            label5.Font = ThemeManager.NoteBoldFont;
+            label5.ForeColor = ThemeManager.TextMuted;
+            lblGiaTriDiem.Font = ThemeManager.NoteBoldFont;
+            lblGiaTriDiem.ForeColor = ThemeManager.Accent;
+            lblGiaTriTien.Font = ThemeManager.AmountFont;
+            lblGiaTriTien.ForeColor = ThemeManager.Accent;
         }
 
       
@@ -171,8 +189,8 @@ namespace VPharma.GUI.BanHang
                 {
                     DataGridViewCell o = row.Cells["colSanPham"];
                     o.Value = ct.TenSanPham + "  [Kê đơn – không nhận trả]";
-                    o.Style.ForeColor = System.Drawing.Color.Firebrick;
-                    o.Style.SelectionForeColor = System.Drawing.Color.Firebrick;
+                    o.Style.ForeColor = ThemeManager.Danger;
+                    o.Style.SelectionForeColor = ThemeManager.Danger;
                 }
 
                 if (ct.ChoPhepTra)

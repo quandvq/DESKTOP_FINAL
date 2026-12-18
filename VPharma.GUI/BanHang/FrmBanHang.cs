@@ -8,7 +8,7 @@ using VPharma.DTO.KhuyenMai;
 
 namespace VPharma.GUI.BanHang
 {
-    public partial class FrmBanHang : Form
+    public partial class FrmBanHang : ModuleFormBase
     {
         private readonly BanHangBLL _bll = new BanHangBLL();
         private readonly List<GioHangItemDTO> _gioHang = new List<GioHangItemDTO>();
@@ -25,6 +25,29 @@ namespace VPharma.GUI.BanHang
             _maNhanVienHienTai = maNhanVien;
             this.KeyPreview = true;
             this.KeyDown += (s, e) => { if (e.KeyCode == Keys.F9) btnThanhToan.PerformClick(); };
+        }
+
+        // Form xếp điều khiển theo tọa độ cố định: giữ chiều cao và lề nút như Designer
+        protected override bool GiuBoCucNutTheoDesigner
+        {
+            get { return true; }
+        }
+
+        protected override void ApplyTheme()
+        {
+            ThemeManager.StyleButton(btnThemSP, ThemeManager.ButtonKind.Primary);
+            ThemeManager.StyleButton(btnThanhToan, ThemeManager.ButtonKind.Primary);
+            ThemeManager.StyleButton(btnHuyDon, ThemeManager.ButtonKind.Danger);
+
+            // Nút nhỏ (cao 26px) cạnh ô nhập: phông nhỏ hơn ButtonFont để không bị cắt chữ
+            foreach (var nut in new[] { btnTimKH, btnKhachMoi, btnApDungVoucher })
+                nut.Font = ThemeManager.NoteFont;
+
+            // Nút quét mã vạch tự vẽ icon: nền xám nhạt, viền mảnh, không chữ
+            btnScan.BackColor = ThemeManager.HeaderBackground;
+            btnScan.FlatAppearance.BorderColor = ThemeManager.Border;
+            btnScan.FlatAppearance.MouseOverBackColor = ThemeManager.MenuHover;
+            btnScan.Padding = Padding.Empty;
         }
 
         private void txtTimSP_KeyDown(object sender, KeyEventArgs e)

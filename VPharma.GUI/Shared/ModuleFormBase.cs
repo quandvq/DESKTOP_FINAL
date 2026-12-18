@@ -38,9 +38,40 @@ namespace VPharma.GUI
             if (_runtimeLoaded || IsInDesignMode()) return;
 
             _runtimeLoaded = true;
+            var chieuCaoNut = GiuBoCucNutTheoDesigner ? LayChieuCaoNut(Controls) : null;
             ThemeManager.ApplyForm(this);
             SafeRun(ApplyTheme);
+            if (chieuCaoNut != null)
+            {
+                foreach (var muc in chieuCaoNut)
+                {
+                    muc.Key.Height = muc.Value;
+                    muc.Key.Padding = Padding.Empty;
+                }
+            }
             SafeRun(OnRuntimeLoad);
+        }
+
+        // Form xếp điều khiển theo tọa độ cố định đặt true để nút giữ chiều cao như trong Designer và bỏ lề trái/phải
+        // (StyleButton mặc định đổi mọi nút thành cao 40px, lề 12px: nút hẹp bị cắt chữ hoặc đè lên điều khiển bên cạnh).
+        protected virtual bool GiuBoCucNutTheoDesigner
+        {
+            get { return false; }
+        }
+
+        private static System.Collections.Generic.Dictionary<Button, int> LayChieuCaoNut(Control.ControlCollection controls)
+        {
+            var ketQua = new System.Collections.Generic.Dictionary<Button, int>();
+            foreach (Control c in controls)
+            {
+                var nut = c as Button;
+                if (nut != null) ketQua[nut] = nut.Height;
+                if (c.HasChildren)
+                {
+                    foreach (var muc in LayChieuCaoNut(c.Controls)) ketQua[muc.Key] = muc.Value;
+                }
+            }
+            return ketQua;
         }
 
         // Chỉnh style riêng của biểu mẫu sau khi theme chung đã áp (ApplyForm đưa mọi nút về kiểu Secondary).
