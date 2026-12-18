@@ -42,6 +42,42 @@ namespace VPharma.GUI
             _nguoiDung = nguoiDung;
         }
 
+        // Constructor dùng sau khi đăng nhập: nhận nhân viên từ TaiKhoanBLL.NguoiDungHienTai
+        public FrmChinh(NhanVienDTO nhanVien) : this(new NguoiDungHienTaiDTO
+        {
+            MaNhanVien = nhanVien.MaNhanVien,
+            HoTen = nhanVien.HoTen,
+            MaVaiTro = nhanVien.MaVaiTro,
+            TenVaiTro = nhanVien.TenVaiTro,
+            TenDangNhap = nhanVien.TenDangNhap
+        })
+        {
+            _nhanVien = nhanVien;
+        }
+
+        // Nhân viên đầy đủ để truyền cho các form kế thừa ModuleFormBase
+        private readonly NhanVienDTO _nhanVien;
+
+        private bool LaChuNhaThuoc
+        {
+            get { return _nguoiDung.TenVaiTro == "Chủ nhà thuốc"; }
+        }
+
+        private NhanVienDTO NhanVienHienTai
+        {
+            get
+            {
+                return _nhanVien ?? new NhanVienDTO
+                {
+                    MaNhanVien = _nguoiDung.MaNhanVien,
+                    HoTen = _nguoiDung.HoTen,
+                    MaVaiTro = _nguoiDung.MaVaiTro,
+                    TenVaiTro = _nguoiDung.TenVaiTro,
+                    TenDangNhap = _nguoiDung.TenDangNhap
+                };
+            }
+        }
+
         private void FrmChinh_Load(object sender, EventArgs e)
         {
             // Nạp quyền thực tế từ bảng PhanQuyen nếu chưa có sẵn
@@ -188,21 +224,43 @@ namespace VPharma.GUI
                 default: return;
             }
 
-            // Khi thành viên nào hoàn thành form thật, chỉ cần thay TaoFormRong(...) thành new FrmXxx()
-            Form frmCon = TaoFormRong(tenForm, tieuDe, null);
+            // Mục chưa có form thật thì vẫn mở form rỗng giữ chỗ
+            Form frmCon = TaoFormThat(maCode) ?? TaoFormRong(tenForm, tieuDe, null);
             MoFormCon(frmCon, tieuDe, nutMenu);
         }
 
-        // Mở FrmTonKho kèm bộ lọc khi bấm vào cảnh báo trên Dashboard
+        // Tạo form thật theo mã chức năng; trả về null nếu module chưa làm xong
+        private Form TaoFormThat(string maCode)
+        {
+            Form frm;
+            switch (maCode)
+            {
+                case "BAN_HANG": frm = new BanHang.FrmBanHang(_nguoiDung.MaNhanVien); break;
+                case "HOA_DON": frm = new BanHang.FrmHoaDon(_nguoiDung.MaNhanVien, LaChuNhaThuoc); break;
+                case "TRA_HANG": frm = new BanHang.frmTraHang(); break;
+                case "KHACH_HANG": frm = new FrmKhachHang(); break;
+                case "TON_KHO": frm = new Form1(); break;
+                case "XUAT_HUY": frm = new Kho.FrmXuatHuy(); break;
+                case "DANH_MUC": frm = new FrmDanhMuc(); break;
+                case "KM_XEM": frm = new KhuyenMai.FrmKhuyenMai(LaChuNhaThuoc); break;
+                case "PHAN_QUYEN": frm = new HeThong.FrmPhanQuyen(); break;
+                case "BAO_CAO": frm = new BaoCao.frmBaoCao(); break;
+                // Chưa có form: NHAP_KHO, NHA_CUNG_CAP, SP_TRA_CUU, NHAN_VIEN
+                default: return null;
+            }
+
+            var frmModule = frm as ModuleFormBase;
+            if (frmModule != null)
+                frmModule.SetRuntimeContext(NhanVienHienTai);
+
+            return frm;
+        }
+
+        // Mở Tồn kho khi bấm vào cảnh báo trên Dashboard
+        // (Form1 chưa nhận bộ lọc nên chỉ mở màn hình tồn kho, chưa lọc sẵn)
         private void MoTonKhoDaLoc(string loaiCanhBao, string tuKhoa)
         {
-            // Khi tích hợp Form1 (hoặc đổi tên thành FrmTonKho), thay 2 dòng dưới thành:
-            // Form frm = new FrmTonKho(loaiCanhBao, tuKhoa);
-            string moTaLoc = string.Format("Bộ lọc truyền từ Dashboard: [{0}] | Từ khóa: [{1}]",
-                loaiCanhBao, string.IsNullOrEmpty(tuKhoa) ? "Tất cả" : tuKhoa);
-
-            Form frm = TaoFormRong("FrmTonKho", "Tồn kho và cảnh báo", moTaLoc);
-            MoFormCon(frm, "Tồn kho và cảnh báo", btnMenuTonKho);
+            MoChucNangTheoMa("TON_KHO", btnMenuTonKho);
         }
 
         private Form TaoFormRong(string tenFormCanThay, string tieuDe, string ghiChuThem)
@@ -401,12 +459,10 @@ namespace VPharma.GUI
 
         private void BtnDoiMatKhau_Click(object sender, EventArgs e)
         {
-            // Khi có FrmDoiMatKhau thật, thay bằng:
-            // using (var frm = new FrmDoiMatKhau(_nguoiDung)) { frm.ShowDialog(this); }
-            using (var frm = TaoFormRong("FrmDoiMatKhau", "Đổi mật khẩu", null))
+            // FrmDoiMatKhau tự lấy người dùng từ TaiKhoanBLL.NguoiDungHienTai
+            using (var frm = new HeThong.FrmDoiMatKhau())
             {
                 frm.StartPosition = FormStartPosition.CenterParent;
-                frm.Size = new Size(520, 420);
                 frm.ShowDialog(this);
             }
         }
