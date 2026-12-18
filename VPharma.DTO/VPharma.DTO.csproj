@@ -41,6 +41,9 @@
     <Reference Include="System.Xml" />
   </ItemGroup>
   <ItemGroup>
+    <Compile Include="KhachHang\KhachHangDTO.cs" />
+    <Compile Include="KhachHang\LichSuMuaDTO.cs" />
+    <Compile Include="NhanVien\NhanVienDTO.cs" />
     <Compile Include="BanHang\ChiTietTraDTO.cs" />
     <Compile Include="BanHang\HoaDonTraDTO.cs" />
     <Compile Include="BaoCao\BaoCaoDTO.cs" />
@@ -52,9 +55,7 @@
   </ItemGroup>
   <ItemGroup>
     <Folder Include="HeThong\" />
-    <Folder Include="KhachHang\" />
     <Folder Include="KhuyenMai\" />
-    <Folder Include="NhanVien\" />
     <Folder Include="SanPham\" />
   </ItemGroup>
   <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />

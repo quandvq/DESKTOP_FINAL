@@ -82,6 +82,17 @@
     <Compile Include="Form1.Designer.cs">
       <DependentUpon>Form1.cs</DependentUpon>
     </Compile>
+    <Compile Include="HeThong\FrmDangNhap.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="HeThong\FrmDangNhap.Designer.cs">
+      <DependentUpon>FrmDangNhap.cs</DependentUpon>
+    </Compile>
+    <Compile Include="KhachHang\FrmKhachHang.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="KhachHang\FrmKhachHang.Designer.cs">
+      <DependentUpon>FrmKhachHang.cs</DependentUpon></Compile>
     <Compile Include="Kho\FrmXuatHuy.cs">
       <SubType>Form</SubType>
     </Compile>
@@ -95,6 +106,9 @@
     </Compile>
     <Compile Include="Shared\Themes\ThemeManager.cs" />
     <Compile Include="Shared\UiHelpers.cs" />
+    <EmbeddedResource Include="HeThong\FrmDangNhap.resx">
+      <DependentUpon>FrmDangNhap.cs</DependentUpon>
+    </EmbeddedResource>
     <Compile Include="SqlServerTypes\Loader.cs" />
     <EmbeddedResource Include="BanHang\frmTraHang.resx">
       <DependentUpon>frmTraHang.cs</DependentUpon>
@@ -147,8 +161,6 @@
     <None Include="App.config.example" />
   </ItemGroup>
   <ItemGroup>
-    <Folder Include="HeThong\" />
-    <Folder Include="KhachHang\" />
     <Folder Include="KhuyenMai\" />
     <Folder Include="NhanVien\" />
     <Folder Include="SanPham\" />
