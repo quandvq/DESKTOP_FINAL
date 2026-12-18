@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="utf-8"?>
+﻿<?xml version="1.0" encoding="utf-8"?>
 <Project ToolsVersion="15.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
   <Import Project="$(MSBuildExtensionsPath)\$(MSBuildToolsVersion)\Microsoft.Common.props" Condition="Exists('$(MSBuildExtensionsPath)\$(MSBuildToolsVersion)\Microsoft.Common.props')" />
   <PropertyGroup>
@@ -12,6 +12,7 @@
     <TargetFrameworkVersion>v4.8</TargetFrameworkVersion>
     <FileAlignment>512</FileAlignment>
     <Deterministic>true</Deterministic>
+    
   </PropertyGroup>
   <PropertyGroup Condition=" '$(Configuration)|$(Platform)' == 'Debug|AnyCPU' ">
     <DebugSymbols>true</DebugSymbols>
@@ -32,6 +33,7 @@
   </PropertyGroup>
   <ItemGroup>
     <Reference Include="System" />
+    <Reference Include="System.ComponentModel.DataAnnotations" />
     <Reference Include="System.Core" />
     <Reference Include="System.Xml.Linq" />
     <Reference Include="System.Data.DataSetExtensions" />
@@ -43,6 +45,7 @@
   <ItemGroup>
     <Compile Include="BaseBLL.cs" />
     <Compile Include="Helpers\ValidationHelper.cs" />
+    <Compile Include="Kho\TonKhoBLL.cs" />
     <Compile Include="HeThong\PhanQuyenBLL.cs" />
     <Compile Include="HeThong\TaiKhoanBLL.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />
@@ -54,7 +57,6 @@
     <Folder Include="BanHang\" />
     <Folder Include="BaoCao\" />
     <Folder Include="KhachHang\" />
-    <Folder Include="Kho\" />
     <Folder Include="KhuyenMai\" />
     <Folder Include="NhanVien\" />
   </ItemGroup>
@@ -67,6 +69,8 @@
       <Project>{C8BBF6C2-D3AE-4B67-917C-E3F3558BCED0}</Project>
       <Name>VPharma.DTO</Name>
     </ProjectReference>
+  </ItemGroup>
+  <ItemGroup>
   </ItemGroup>
   <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
 </Project>
