@@ -45,10 +45,6 @@ namespace VPharma.GUI
 
         protected override void ApplyTheme()
         {
-            ThemeManager.StyleButton(btnTim, ThemeManager.ButtonKind.Primary);
-            ThemeManager.StyleButton(btnLuu, ThemeManager.ButtonKind.Primary);
-            ThemeManager.StyleButton(btnXoa, ThemeManager.ButtonKind.Danger);
-
             lblTieuDe.Font = ThemeManager.LargeTitleFont;
             lblHoSo.Font = ThemeManager.ButtonFont;
             lblLichSu.Font = ThemeManager.ButtonFont;

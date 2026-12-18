@@ -26,15 +26,15 @@
             // Khu tìm kiếm và danh sách
             this.lblTimKiem = new System.Windows.Forms.Label();
             this.txtTimKiem = new System.Windows.Forms.TextBox();
-            this.btnTim = new System.Windows.Forms.Button();
-            this.dgvKhachHang = new System.Windows.Forms.DataGridView();
+            this.btnTim = new VPharma.GUI.VButton();
+            this.dgvKhachHang = new VPharma.GUI.VGrid();
             this.colHoTen = new System.Windows.Forms.DataGridViewTextBoxColumn();
             this.colSDT = new System.Windows.Forms.DataGridViewTextBoxColumn();
             this.colDiem = new System.Windows.Forms.DataGridViewTextBoxColumn();
             this.colLanMua = new System.Windows.Forms.DataGridViewTextBoxColumn();
-            this.btnTrangTruoc = new System.Windows.Forms.Button();
+            this.btnTrangTruoc = new VPharma.GUI.VButton();
             this.lblTrang = new System.Windows.Forms.Label();
-            this.btnTrangSau = new System.Windows.Forms.Button();
+            this.btnTrangSau = new VPharma.GUI.VButton();
             // Khung hồ sơ
             this.pnlHoSo = new System.Windows.Forms.Panel();
             this.lblHoSo = new System.Windows.Forms.Label();
@@ -53,14 +53,14 @@
             // Khung lịch sử mua
             this.pnlLichSu = new System.Windows.Forms.Panel();
             this.lblLichSu = new System.Windows.Forms.Label();
-            this.dgvLichSu = new System.Windows.Forms.DataGridView();
+            this.dgvLichSu = new VPharma.GUI.VGrid();
             this.colSoHD = new System.Windows.Forms.DataGridViewTextBoxColumn();
             this.colNgay = new System.Windows.Forms.DataGridViewTextBoxColumn();
             this.colTongTien = new System.Windows.Forms.DataGridViewTextBoxColumn();
             // Nút thao tác
-            this.btnThem = new System.Windows.Forms.Button();
-            this.btnLuu = new System.Windows.Forms.Button();
-            this.btnXoa = new System.Windows.Forms.Button();
+            this.btnThem = new VPharma.GUI.VButton();
+            this.btnLuu = new VPharma.GUI.VButton();
+            this.btnXoa = new VPharma.GUI.VButton();
 
             ((System.ComponentModel.ISupportInitialize)(this.dgvKhachHang)).BeginInit();
             ((System.ComponentModel.ISupportInitialize)(this.dgvLichSu)).BeginInit();
@@ -82,13 +82,13 @@
             this.txtTimKiem.Location = new System.Drawing.Point(20, 92);
             this.txtTimKiem.Name = "txtTimKiem";
             this.txtTimKiem.Size = new System.Drawing.Size(300, 25);
+            this.btnTim.Kind = VPharma.GUI.ThemeManager.ButtonKind.Primary;
             this.btnTim.Location = new System.Drawing.Point(335, 85);
             this.btnTim.Name = "btnTim";
             this.btnTim.Size = new System.Drawing.Size(80, 40);
             this.btnTim.Text = "Tìm";
 
             // ----- Bảng danh sách khách hàng -----
-            this.dgvKhachHang.AllowUserToAddRows = false;
             this.dgvKhachHang.AllowUserToDeleteRows = false;
             this.dgvKhachHang.AutoGenerateColumns = false;
             this.dgvKhachHang.Columns.AddRange(new System.Windows.Forms.DataGridViewColumn[] {
@@ -222,7 +222,6 @@
             this.lblLichSu.Location = new System.Drawing.Point(15, 10);
             this.lblLichSu.Name = "lblLichSu";
             this.lblLichSu.Text = "Lịch sử mua";
-            this.dgvLichSu.AllowUserToAddRows = false;
             this.dgvLichSu.AllowUserToDeleteRows = false;
             this.dgvLichSu.AutoGenerateColumns = false;
             this.dgvLichSu.Columns.AddRange(new System.Windows.Forms.DataGridViewColumn[] {
@@ -254,10 +253,12 @@
             this.btnThem.Name = "btnThem";
             this.btnThem.Size = new System.Drawing.Size(120, 40);
             this.btnThem.Text = "Thêm mới";
+            this.btnLuu.Kind = VPharma.GUI.ThemeManager.ButtonKind.Primary;
             this.btnLuu.Location = new System.Drawing.Point(830, 548);
             this.btnLuu.Name = "btnLuu";
             this.btnLuu.Size = new System.Drawing.Size(100, 40);
             this.btnLuu.Text = "Lưu";
+            this.btnXoa.Kind = VPharma.GUI.ThemeManager.ButtonKind.Danger;
             this.btnXoa.Location = new System.Drawing.Point(940, 548);
             this.btnXoa.Name = "btnXoa";
             this.btnXoa.Size = new System.Drawing.Size(100, 40);
@@ -298,15 +299,15 @@
         private System.Windows.Forms.Label lblTieuDe;
         private System.Windows.Forms.Label lblTimKiem;
         private System.Windows.Forms.TextBox txtTimKiem;
-        private System.Windows.Forms.Button btnTim;
-        private System.Windows.Forms.DataGridView dgvKhachHang;
+        private VPharma.GUI.VButton btnTim;
+        private VPharma.GUI.VGrid dgvKhachHang;
         private System.Windows.Forms.DataGridViewTextBoxColumn colHoTen;
         private System.Windows.Forms.DataGridViewTextBoxColumn colSDT;
         private System.Windows.Forms.DataGridViewTextBoxColumn colDiem;
         private System.Windows.Forms.DataGridViewTextBoxColumn colLanMua;
-        private System.Windows.Forms.Button btnTrangTruoc;
+        private VPharma.GUI.VButton btnTrangTruoc;
         private System.Windows.Forms.Label lblTrang;
-        private System.Windows.Forms.Button btnTrangSau;
+        private VPharma.GUI.VButton btnTrangSau;
         private System.Windows.Forms.Panel pnlHoSo;
         private System.Windows.Forms.Label lblHoSo;
         private System.Windows.Forms.Label lblHoTen;
@@ -323,12 +324,12 @@
         private System.Windows.Forms.Label lblDiem;
         private System.Windows.Forms.Panel pnlLichSu;
         private System.Windows.Forms.Label lblLichSu;
-        private System.Windows.Forms.DataGridView dgvLichSu;
+        private VPharma.GUI.VGrid dgvLichSu;
         private System.Windows.Forms.DataGridViewTextBoxColumn colSoHD;
         private System.Windows.Forms.DataGridViewTextBoxColumn colNgay;
         private System.Windows.Forms.DataGridViewTextBoxColumn colTongTien;
-        private System.Windows.Forms.Button btnThem;
-        private System.Windows.Forms.Button btnLuu;
-        private System.Windows.Forms.Button btnXoa;
+        private VPharma.GUI.VButton btnThem;
+        private VPharma.GUI.VButton btnLuu;
+        private VPharma.GUI.VButton btnXoa;
     }
 }
