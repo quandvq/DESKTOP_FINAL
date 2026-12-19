@@ -50,9 +50,9 @@ namespace VPharma.BLL
                     sp.TrangThai = HET_HANG;
                     sp.MauCanhBao = MAU_DO;
                 }
-                else if (sp.TonBanDuoc < sp.MucTonToiThieu)
+                else if (sp.TonBanDuoc <= sp.MucTonToiThieu)
                 {
-                    sp.TrangThai = SAP_HET_HANG;   // dưới mức tồn tối thiểu
+                    sp.TrangThai = SAP_HET_HANG;   // tồn bán được <= mức tối thiểu (cùng quy tắc với Dashboard)
                     sp.MauCanhBao = MAU_CAM;
                 }
                 else
@@ -136,8 +136,11 @@ namespace VPharma.BLL
                 ketQua.Add(cb);
             }
 
-            // Đỏ trước, rồi cam, rồi vàng; cùng màu thì hạn dùng gần nhất lên trước
-            return ketQua.OrderBy(x => x.MauCanhBao).ThenBy(x => x.HanSuDung).ToList();
+            // Đỏ trước, rồi cam, rồi vàng; cùng màu thì hạn dùng gần nhất lên trước.
+            // Cảnh báo theo sản phẩm không có hạn dùng (null) xếp sau các lô: OrderBy mặc định đưa null lên đầu.
+            return ketQua.OrderBy(x => x.MauCanhBao)
+                         .ThenBy(x => x.HanSuDung ?? DateTime.MaxValue)
+                         .ToList();
         }
 
         // ===== Tab 4: Lịch sử nhập – xuất =====
