@@ -545,8 +545,17 @@ namespace VPharma.GUI
             e.CellStyle.Font = StatusFont;
         }
 
-        // Vẽ badge viên thuốc trong ô (gọi trong CellPainting của cột trạng thái).
+        // Vẽ badge viên thuốc trong ô (gọi trong CellPainting của cột trạng thái); màu theo chữ trong ô.
         public static void VeBadgeTrongO(DataGridViewCellPaintingEventArgs e)
+        {
+            if (e == null) return;
+            string status = e.FormattedValue == null ? null : Convert.ToString(e.FormattedValue);
+            VeBadgeTrongO(e, LayMucTrangThai(status));
+        }
+
+        // Vẽ badge viên thuốc trong ô với mức màu cho trước (khi chữ trong ô không phải tên trạng thái,
+        // ví dụ "Còn 20 ngày").
+        public static void VeBadgeTrongO(DataGridViewCellPaintingEventArgs e, MucTrangThai muc)
         {
             if (e == null || e.RowIndex < 0 || e.ColumnIndex < 0) return;
 
@@ -554,7 +563,7 @@ namespace VPharma.GUI
             e.PaintBackground(e.CellBounds, (e.State & DataGridViewElementStates.Selected) != 0);
             if (!string.IsNullOrEmpty(status))
             {
-                var mau = LayMauBadge(status);
+                var mau = LayMauBadge(muc);
                 VeVienThuoc(e.Graphics, e.CellBounds, status, StatusFont, mau.Nen, mau.Chu, ContentAlignment.MiddleLeft, 8);
             }
             e.Handled = true;

@@ -1,6 +1,9 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.Configuration;
+using System.Data.SqlClient;
 using System.Drawing;
+using System.Drawing.Drawing2D;
 using System.Linq;
 using System.Windows.Forms;
 using VPharma.BLL;
@@ -39,9 +42,12 @@ namespace VPharma.GUI
         public FrmChinh(NguoiDungHienTaiDTO nguoiDung)
         {
             InitializeComponent();
-            // Hai việc Designer không lưu được: tắt tự sinh cột của lưới cảnh báo và hiện giờ hiện tại.
+            // Những việc Designer không lưu được: tắt tự sinh cột của lưới cảnh báo, hiện giờ hiện tại,
+            // tên máy chủ thật và màu nền theo ThemeManager.
             dgvCanhBaoKho.AutoGenerateColumns = false;
             tsslThoiGian.Text = DateTime.Now.ToString("dd/MM/yyyy HH:mm");
+            tsslMayChu.Text = LayThongTinMayChu();
+            ApDungMauNen();
             _nguoiDung = nguoiDung;
         }
 
@@ -60,6 +66,52 @@ namespace VPharma.GUI
 
         // Nhân viên đầy đủ để truyền cho các form kế thừa ModuleFormBase
         private readonly NhanVienDTO _nhanVien;
+
+        // Màu nền các vùng (Designer không ghi mã màu; lấy từ ThemeManager lúc chạy).
+        private void ApDungMauNen()
+        {
+            BackColor = ThemeManager.PageBackground;
+            ForeColor = ThemeManager.TextMain;
+            pnlDesktop.BackColor = ThemeManager.PageBackground;
+            pnlDashboard.BackColor = ThemeManager.PageBackground;
+            tlpKpi.BackColor = ThemeManager.PageBackground;
+            tlpBottom.BackColor = ThemeManager.PageBackground;
+            pnlHeader.BackColor = ThemeManager.Surface;
+            statusStrip.BackColor = ThemeManager.Surface;
+            tsslKetNoi.ForeColor = ThemeManager.Success;
+            tsslMayChu.ForeColor = ThemeManager.TextMuted;
+            tsslThoiGian.ForeColor = ThemeManager.TextMuted;
+            lblChartNote.ForeColor = ThemeManager.TextMuted;
+        }
+
+        // "Máy chủ: <DataSource> · <InitialCatalog>" lấy từ chuỗi kết nối VPharmaConn trong App.config.
+        private static string LayThongTinMayChu()
+        {
+            try
+            {
+                var cauHinh = ConfigurationManager.ConnectionStrings["VPharmaConn"];
+                if (cauHinh == null) return "Máy chủ: (chưa cấu hình)";
+                var b = new SqlConnectionStringBuilder(cauHinh.ConnectionString);
+                return "Máy chủ: " + b.DataSource + " · " + b.InitialCatalog;
+            }
+            catch (ArgumentException)
+            {
+                return "Máy chủ: (chuỗi kết nối không hợp lệ)";
+            }
+        }
+
+        // Số ngày cảnh báo hạn sử dụng từ ThamSoHeThong (NGAY_CANH_BAO_HSD); TonKhoBLL tự trả 90 nếu chưa cấu hình.
+        private static int LaySoNgayCanhBaoHSD()
+        {
+            try
+            {
+                return new TonKhoBLL().LayNgayCanhBao();
+            }
+            catch (Exception)
+            {
+                return 90;
+            }
+        }
 
         private bool LaChuNhaThuoc
         {
@@ -105,11 +157,10 @@ namespace VPharma.GUI
         {
             foreach (Control ctrl in flpMenu.Controls)
             {
-                var btn = ctrl as Button;
-                if (btn == null || !(btn.Tag is string)) continue;
+                var btn = ctrl as VMenuButton;
+                if (btn == null || string.IsNullOrEmpty(btn.MaChucNang)) continue;
 
-                string maCode = (string)btn.Tag;
-                bool duocPhep = _nguoiDung.CoQuyen(maCode);
+                bool duocPhep = _nguoiDung.CoQuyen(btn.MaChucNang);
                 btn.Enabled = duocPhep;
                 btn.Visible = duocPhep;
             }
@@ -135,18 +186,18 @@ namespace VPharma.GUI
             cardDoanhThu.ChuThich = string.Format("{0}{1:0}% so với hôm qua", dau, tk.PhanTramSoVoiHomQua);
             cardDoanhThu.MucChuThich = tk.PhanTramSoVoiHomQua >= 0 ? MucTrangThai.Tot : MucTrangThai.Loi;
 
-            cardHoaDon.GiaTri = tk.SoHoaDonHomNay.ToString();
+            cardHoaDon.GiaTri = tk.SoHoaDonHomNay.ToString("N0");
             cardHoaDon.ChuThich = tk.SoKhachMoiHomNay + " khách mới";
             cardHoaDon.MucChuThich = MucTrangThai.ThongTin;
 
             cardSapHetHang.GiaTri = tk.SoSanPhamSapHetHang + " sản phẩm";
             cardSapHetHang.ChuThich = tk.SoSanPhamSapHetHang > 0
-                ? "Tồn ≤ mức tối thiểu (bấm để xem)"
+                ? "Dưới mức tối thiểu"
                 : "Đủ tồn kho an toàn";
             cardSapHetHang.MucChuThich = tk.SoSanPhamSapHetHang > 0 ? MucTrangThai.ChuY : MucTrangThai.Tot;
 
             cardSapHetHan.GiaTri = tk.SoLoSapHetHan + " lô";
-            cardSapHetHan.ChuThich = string.Format("≤ 90 ngày, {0} lô đã hết hạn", tk.SoLoDaHetHan);
+            cardSapHetHan.ChuThich = string.Format("≤ {0} ngày, {1} lô đã hết hạn", LaySoNgayCanhBaoHSD(), tk.SoLoDaHetHan);
             cardSapHetHan.MucChuThich = tk.SoLoDaHetHan > 0 ? MucTrangThai.Loi
                 : tk.SoLoSapHetHan > 0 ? MucTrangThai.ChuY : MucTrangThai.Tot;
 
@@ -306,6 +357,7 @@ namespace VPharma.GUI
         }
 
         // ================= VẼ BIỂU ĐỒ & TÔ MÀU CẢNH BÁO =================
+        // Cột doanh thu bo góc trên; cột hôm nay màu ChartToday, các ngày khác ChartNormal.
         private void PnlBieuDo_Paint(object sender, PaintEventArgs e)
         {
             if (_dsDoanhThu7Ngay == null || _dsDoanhThu7Ngay.Count == 0) return;
@@ -313,42 +365,71 @@ namespace VPharma.GUI
             Graphics g = e.Graphics;
             int w = pnlBieuDo.Width;
             int h = pnlBieuDo.Height;
-            int paddingBottom = 30;
-            int paddingTop = 20;
+            const int paddingBottom = 30;
+            const int paddingTop = 16;
             int chieuCaoToiDa = Math.Max(10, h - paddingBottom - paddingTop);
 
             decimal maxVal = _dsDoanhThu7Ngay.Max(x => x.DoanhThu);
             if (maxVal <= 0) maxVal = 1;
 
             int soCot = _dsDoanhThu7Ngay.Count;
-            int khoangRongMoiCot = w / soCot;
-            int rongCot = Math.Min(42, khoangRongMoiCot - 16);
+            int khoangRongMoiCot = Math.Max(1, w / soCot);
+            int rongCot = Math.Max(6, Math.Min(36, khoangRongMoiCot - 16));
+            int yDay = h - paddingBottom;
 
-            Font fontChu = ThemeManager.NoteFont; // KHÔNG bọc using vì là biến static dùng chung
-
-            using (var brushCot = new SolidBrush(ThemeManager.Primary))
-            using (var brushChu = new SolidBrush(ThemeManager.TextMuted))
             using (var penDuongKe = new Pen(ThemeManager.Border))
             {
-                int yDay = h - paddingBottom;
-                g.DrawLine(penDuongKe, 8, yDay, w - 8, yDay);
-
-                for (int i = 0; i < soCot; i++)
-                {
-                    var item = _dsDoanhThu7Ngay[i];
-                    int chieuCaoCot = (int)(item.DoanhThu / maxVal * chieuCaoToiDa);
-                    if (item.DoanhThu > 0 && chieuCaoCot < 4) chieuCaoCot = 4;
-
-                    int x = i * khoangRongMoiCot + (khoangRongMoiCot - rongCot) / 2;
-                    int y = yDay - chieuCaoCot;
-
-                    g.FillRectangle(brushCot, x, y, rongCot, chieuCaoCot);
-
-                    SizeF sz = g.MeasureString(item.ThuHienThi, fontChu);
-                    float xText = i * khoangRongMoiCot + (khoangRongMoiCot - sz.Width) / 2;
-                    g.DrawString(item.ThuHienThi, fontChu, brushChu, xText, yDay + 6);
-                }
+                g.DrawLine(penDuongKe, 0, yDay, w, yDay);
             }
+
+            g.SmoothingMode = SmoothingMode.AntiAlias;
+            for (int i = 0; i < soCot; i++)
+            {
+                var item = _dsDoanhThu7Ngay[i];
+                bool homNay = item.Ngay.Date == DateTime.Today;
+                int chieuCaoCot = (int)(item.DoanhThu / maxVal * chieuCaoToiDa);
+                if (item.DoanhThu > 0 && chieuCaoCot < 6) chieuCaoCot = 6;
+
+                int x = i * khoangRongMoiCot + (khoangRongMoiCot - rongCot) / 2;
+                if (chieuCaoCot > 0)
+                {
+                    var cot = new Rectangle(x, yDay - chieuCaoCot, rongCot, chieuCaoCot);
+                    using (GraphicsPath path = ThemeManager.TaoDuongBoGocTren(cot, 6))
+                    using (var brush = new SolidBrush(homNay ? ThemeManager.ChartToday : ThemeManager.ChartNormal))
+                    {
+                        g.FillPath(brush, path);
+                    }
+                }
+
+                var oChu = new Rectangle(i * khoangRongMoiCot, yDay + 6, khoangRongMoiCot, paddingBottom - 6);
+                TextRenderer.DrawText(g, item.ThuHienThi, homNay ? ThemeManager.NoteBoldFont : ThemeManager.NoteFont, oChu,
+                    homNay ? ThemeManager.Primary : ThemeManager.TextMuted,
+                    TextFormatFlags.HorizontalCenter | TextFormatFlags.Top | TextFormatFlags.SingleLine);
+            }
+            g.SmoothingMode = SmoothingMode.Default;
+        }
+
+        // Đổi kích thước thì vẽ lại cả biểu đồ (Panel thường chỉ vẽ lại phần mới lộ ra).
+        private void PnlBieuDo_Resize(object sender, EventArgs e)
+        {
+            pnlBieuDo.Invalidate();
+        }
+
+        // Mức badge của một dòng cảnh báo kho: 1 = đã hết hạn / hết hàng (Loi); 2, 3 = sắp hết hạn, dưới tối thiểu (ChuY).
+        private static MucTrangThai LayMucCanhBao(CanhBaoKhoDTO item)
+        {
+            return item.MauCanhBao == 1 ? MucTrangThai.Loi : MucTrangThai.ChuY;
+        }
+
+        // Cột Cảnh báo vẽ thành badge viên thuốc.
+        private void DgvCanhBaoKho_CellPainting(object sender, DataGridViewCellPaintingEventArgs e)
+        {
+            if (e.RowIndex < 0 || e.ColumnIndex < 0 || e.RowIndex >= dgvCanhBaoKho.Rows.Count) return;
+            if (dgvCanhBaoKho.Columns[e.ColumnIndex].Name != "colCanhBao") return;
+
+            var item = dgvCanhBaoKho.Rows[e.RowIndex].DataBoundItem as CanhBaoKhoDTO;
+            if (item == null) return;
+            ThemeManager.VeBadgeTrongO(e, LayMucCanhBao(item));
         }
 
         private void DgvCanhBaoKho_CellFormatting(object sender, DataGridViewCellFormattingEventArgs e)
@@ -366,14 +447,10 @@ namespace VPharma.GUI
             }
             else if (colName == "colCanhBao")
             {
-                // 1 = đã hết hạn / hết hàng (Loi); 2, 3 = sắp hết hạn, dưới mức tối thiểu (ChuY).
-                var mau = ThemeManager.LayMauBadge(item.MauCanhBao == 1 ? MucTrangThai.Loi : MucTrangThai.ChuY);
-                Color nen = mau.Nen, chu = mau.Chu;
-
-                e.CellStyle.BackColor = nen;
-                e.CellStyle.ForeColor = chu;
-                e.CellStyle.SelectionBackColor = nen;
-                e.CellStyle.SelectionForeColor = chu;
+                // Nền viên thuốc vẽ trong DgvCanhBaoKho_CellPainting; ở đây chỉ đặt chữ cho đúng màu badge.
+                var mau = ThemeManager.LayMauBadge(LayMucCanhBao(item));
+                e.CellStyle.ForeColor = mau.Chu;
+                e.CellStyle.SelectionForeColor = mau.Chu;
                 e.CellStyle.Font = ThemeManager.StatusFont;
             }
         }
@@ -407,9 +484,26 @@ namespace VPharma.GUI
 
         private void BtnMenuChucNang_Click(object sender, EventArgs e)
         {
-            var btn = sender as Button;
-            if (btn != null && btn.Tag is string)
-                MoChucNangTheoMa((string)btn.Tag, btn);
+            var btn = sender as VMenuButton;
+            if (btn != null && !string.IsNullOrEmpty(btn.MaChucNang))
+                MoChucNangTheoMa(btn.MaChucNang, btn);
+        }
+
+        // Menu đổi bề ngang (hiện/ẩn thanh cuộn dọc): các mục co theo để không sinh thanh cuộn ngang.
+        private void FlpMenu_ClientSizeChanged(object sender, EventArgs e)
+        {
+            int rong = flpMenu.ClientSize.Width;
+            if (rong <= 0) return;
+            foreach (Control c in flpMenu.Controls) c.Width = rong;
+        }
+
+        // Viền dưới 1px màu Border của thanh tiêu đề.
+        private void PnlHeader_Paint(object sender, PaintEventArgs e)
+        {
+            using (var pen = new Pen(ThemeManager.Border))
+            {
+                e.Graphics.DrawLine(pen, 0, pnlHeader.Height - 1, pnlHeader.Width, pnlHeader.Height - 1);
+            }
         }
 
         private void BtnDoiMatKhau_Click(object sender, EventArgs e)

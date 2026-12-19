@@ -58,6 +58,7 @@
     <Reference Include="System.Xml.Linq" />
     <Reference Include="System.Data.DataSetExtensions" />
     <Reference Include="Microsoft.CSharp" />
+    <Reference Include="System.Configuration" />
     <Reference Include="System.Data" />
     <Reference Include="System.Deployment" />
     <Reference Include="System.Drawing" />
@@ -192,7 +193,13 @@
     <Compile Include="Shared\Controls\VCard.cs">
       <SubType>Component</SubType>
     </Compile>
+    <Compile Include="Shared\Controls\VChip.cs">
+      <SubType>Component</SubType>
+    </Compile>
     <Compile Include="Shared\Controls\VGrid.cs">
+      <SubType>Component</SubType>
+    </Compile>
+    <Compile Include="Shared\Controls\VLogo.cs">
       <SubType>Component</SubType>
     </Compile>
     <Compile Include="Shared\Controls\VMenuButton.cs">

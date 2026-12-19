@@ -13,11 +13,12 @@
         private void InitializeComponent()
         {
             this.components = new System.ComponentModel.Container();
-            this.pnlSidebar = new System.Windows.Forms.Panel();
+            System.Windows.Forms.DataGridViewCellStyle dataGridViewCellStyle1 = new System.Windows.Forms.DataGridViewCellStyle();
+            System.Windows.Forms.DataGridViewCellStyle dataGridViewCellStyle2 = new System.Windows.Forms.DataGridViewCellStyle();
+            this.pnlSidebar = new VPharma.GUI.VSidebar();
             this.flpMenu = new System.Windows.Forms.FlowLayoutPanel();
             this.lblNhomTongQuan = new System.Windows.Forms.Label();
             this.btnMenuDashboard = new VPharma.GUI.VMenuButton();
-            this.btnMenuDoiMatKhau = new VPharma.GUI.VMenuButton();
             this.lblNhomBanHang = new System.Windows.Forms.Label();
             this.btnMenuBanHang = new VPharma.GUI.VMenuButton();
             this.btnMenuHoaDon = new VPharma.GUI.VMenuButton();
@@ -37,15 +38,16 @@
             this.btnMenuPhanQuyen = new VPharma.GUI.VMenuButton();
             this.btnMenuBaoCao = new VPharma.GUI.VMenuButton();
             this.pnlLogo = new System.Windows.Forms.Panel();
-            this.lblLogoBox = new System.Windows.Forms.Label();
+            this.lblLogoBox = new VPharma.GUI.VLogo();
             this.lblBrand = new System.Windows.Forms.Label();
             this.lblSubBrand = new System.Windows.Forms.Label();
-            this.btnDangXuat = new System.Windows.Forms.Button();
+            this.btnDangXuat = new VPharma.GUI.VMenuButton();
             this.pnlHeader = new System.Windows.Forms.Panel();
             this.lblTieuDeTrang = new VPharma.GUI.VTitle();
-            this.lblNguoiDung = new System.Windows.Forms.Label();
+            this.lblNguoiDung = new VPharma.GUI.VChip();
             this.btnDoiMatKhau = new VPharma.GUI.VButton();
             this.statusStrip = new System.Windows.Forms.StatusStrip();
+            this.tsslKetNoi = new System.Windows.Forms.ToolStripStatusLabel();
             this.tsslMayChu = new System.Windows.Forms.ToolStripStatusLabel();
             this.tsslKhoangTrong = new System.Windows.Forms.ToolStripStatusLabel();
             this.tsslThoiGian = new System.Windows.Forms.ToolStripStatusLabel();
@@ -53,18 +55,16 @@
             this.pnlDesktop = new System.Windows.Forms.Panel();
             this.pnlDashboard = new System.Windows.Forms.Panel();
             this.tlpBottom = new System.Windows.Forms.TableLayoutPanel();
-            this.pnlChartCard = new System.Windows.Forms.Panel();
+            this.pnlChartCard = new VPharma.GUI.VCard();
             this.pnlBieuDo = new System.Windows.Forms.Panel();
-            this.lblChartTitle = new System.Windows.Forms.Label();
             this.lblChartNote = new System.Windows.Forms.Label();
-            this.pnlCanhBaoCard = new System.Windows.Forms.Panel();
+            this.pnlCanhBaoCard = new VPharma.GUI.VCard();
             this.dgvCanhBaoKho = new VPharma.GUI.VGrid();
             this.colSanPham = new System.Windows.Forms.DataGridViewTextBoxColumn();
             this.colLo = new System.Windows.Forms.DataGridViewTextBoxColumn();
             this.colHanDung = new System.Windows.Forms.DataGridViewTextBoxColumn();
             this.colTon = new System.Windows.Forms.DataGridViewTextBoxColumn();
             this.colCanhBao = new System.Windows.Forms.DataGridViewTextBoxColumn();
-            this.lblCanhBaoTitle = new System.Windows.Forms.Label();
             this.tlpKpi = new System.Windows.Forms.TableLayoutPanel();
             this.cardDoanhThu = new VPharma.GUI.VStatCard();
             this.cardHoaDon = new VPharma.GUI.VStatCard();
@@ -86,21 +86,22 @@
             //
             // pnlSidebar
             //
-            this.pnlSidebar.BackColor = System.Drawing.Color.White;
             this.pnlSidebar.Controls.Add(this.flpMenu);
             this.pnlSidebar.Controls.Add(this.pnlLogo);
             this.pnlSidebar.Controls.Add(this.btnDangXuat);
             this.pnlSidebar.Dock = System.Windows.Forms.DockStyle.Left;
+            this.pnlSidebar.Location = new System.Drawing.Point(0, 0);
             this.pnlSidebar.Name = "pnlSidebar";
-            this.pnlSidebar.Padding = new System.Windows.Forms.Padding(0, 0, 1, 0);
+            this.pnlSidebar.Padding = new System.Windows.Forms.Padding(10, 0, 10, 10);
             this.pnlSidebar.Size = new System.Drawing.Size(228, 681);
+            this.pnlSidebar.TabIndex = 0;
             //
             // flpMenu
             //
             this.flpMenu.AutoScroll = true;
+            this.flpMenu.BackColor = System.Drawing.Color.Transparent;
             this.flpMenu.Controls.Add(this.lblNhomTongQuan);
             this.flpMenu.Controls.Add(this.btnMenuDashboard);
-            this.flpMenu.Controls.Add(this.btnMenuDoiMatKhau);
             this.flpMenu.Controls.Add(this.lblNhomBanHang);
             this.flpMenu.Controls.Add(this.btnMenuBanHang);
             this.flpMenu.Controls.Add(this.btnMenuHoaDon);
@@ -121,318 +122,386 @@
             this.flpMenu.Controls.Add(this.btnMenuBaoCao);
             this.flpMenu.Dock = System.Windows.Forms.DockStyle.Fill;
             this.flpMenu.FlowDirection = System.Windows.Forms.FlowDirection.TopDown;
+            this.flpMenu.Location = new System.Drawing.Point(10, 76);
             this.flpMenu.Name = "flpMenu";
-            this.flpMenu.Padding = new System.Windows.Forms.Padding(0, 4, 0, 10);
-            this.flpMenu.Size = new System.Drawing.Size(227, 569);
+            this.flpMenu.Padding = new System.Windows.Forms.Padding(0, 0, 0, 8);
+            this.flpMenu.Size = new System.Drawing.Size(208, 555);
+            this.flpMenu.TabIndex = 1;
             this.flpMenu.WrapContents = false;
+            this.flpMenu.ClientSizeChanged += new System.EventHandler(this.FlpMenu_ClientSizeChanged);
             //
             // lblNhomTongQuan
             //
-            this.lblNhomTongQuan.Font = new System.Drawing.Font("Segoe UI", 8F, System.Drawing.FontStyle.Bold);
-            this.lblNhomTongQuan.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(100)))), ((int)(((byte)(116)))), ((int)(((byte)(139)))));
-            this.lblNhomTongQuan.Margin = new System.Windows.Forms.Padding(0, 4, 0, 0);
+            this.lblNhomTongQuan.BackColor = System.Drawing.Color.Transparent;
+            this.lblNhomTongQuan.Font = new System.Drawing.Font("Segoe UI Semibold", 8F);
+            this.lblNhomTongQuan.Location = new System.Drawing.Point(0, 0);
+            this.lblNhomTongQuan.Margin = new System.Windows.Forms.Padding(0);
             this.lblNhomTongQuan.Name = "lblNhomTongQuan";
-            this.lblNhomTongQuan.Padding = new System.Windows.Forms.Padding(16, 6, 0, 0);
-            this.lblNhomTongQuan.Size = new System.Drawing.Size(210, 24);
+            this.lblNhomTongQuan.Padding = new System.Windows.Forms.Padding(12, 8, 0, 0);
+            this.lblNhomTongQuan.Size = new System.Drawing.Size(208, 26);
+            this.lblNhomTongQuan.TabIndex = 0;
             this.lblNhomTongQuan.Text = "TỔNG QUAN";
             //
             // btnMenuDashboard
             //
-            this.btnMenuDashboard.Margin = new System.Windows.Forms.Padding(0);
+            this.btnMenuDashboard.Icon = VPharma.GUI.VIcon.TongQuan;
+            this.btnMenuDashboard.Location = new System.Drawing.Point(0, 31);
+            this.btnMenuDashboard.MaChucNang = "DASHBOARD";
+            this.btnMenuDashboard.Margin = new System.Windows.Forms.Padding(0, 1, 0, 1);
             this.btnMenuDashboard.Name = "btnMenuDashboard";
-            this.btnMenuDashboard.Size = new System.Drawing.Size(224, 34);
-            this.btnMenuDashboard.Tag = "DASHBOARD";
+            this.btnMenuDashboard.Size = new System.Drawing.Size(208, 36);
+            this.btnMenuDashboard.TabIndex = 1;
             this.btnMenuDashboard.Text = "Dashboard";
             this.btnMenuDashboard.Click += new System.EventHandler(this.BtnMenuDashboard_Click);
             //
-            // btnMenuDoiMatKhau
-            //
-            this.btnMenuDoiMatKhau.Margin = new System.Windows.Forms.Padding(0);
-            this.btnMenuDoiMatKhau.Name = "btnMenuDoiMatKhau";
-            this.btnMenuDoiMatKhau.Size = new System.Drawing.Size(224, 34);
-            this.btnMenuDoiMatKhau.Tag = "DOI_MAT_KHAU";
-            this.btnMenuDoiMatKhau.Text = "Đổi mật khẩu";
-            this.btnMenuDoiMatKhau.Click += new System.EventHandler(this.BtnDoiMatKhau_Click);
-            //
             // lblNhomBanHang
             //
-            this.lblNhomBanHang.Font = new System.Drawing.Font("Segoe UI", 8F, System.Drawing.FontStyle.Bold);
-            this.lblNhomBanHang.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(100)))), ((int)(((byte)(116)))), ((int)(((byte)(139)))));
-            this.lblNhomBanHang.Margin = new System.Windows.Forms.Padding(0, 4, 0, 0);
+            this.lblNhomBanHang.BackColor = System.Drawing.Color.Transparent;
+            this.lblNhomBanHang.Font = new System.Drawing.Font("Segoe UI Semibold", 8F);
+            this.lblNhomBanHang.Location = new System.Drawing.Point(0, 70);
+            this.lblNhomBanHang.Margin = new System.Windows.Forms.Padding(0);
             this.lblNhomBanHang.Name = "lblNhomBanHang";
-            this.lblNhomBanHang.Padding = new System.Windows.Forms.Padding(16, 6, 0, 0);
-            this.lblNhomBanHang.Size = new System.Drawing.Size(210, 24);
+            this.lblNhomBanHang.Padding = new System.Windows.Forms.Padding(12, 8, 0, 0);
+            this.lblNhomBanHang.Size = new System.Drawing.Size(208, 26);
+            this.lblNhomBanHang.TabIndex = 2;
             this.lblNhomBanHang.Text = "BÁN HÀNG";
             //
             // btnMenuBanHang
             //
-            this.btnMenuBanHang.Margin = new System.Windows.Forms.Padding(0);
+            this.btnMenuBanHang.Icon = VPharma.GUI.VIcon.BanHang;
+            this.btnMenuBanHang.Location = new System.Drawing.Point(0, 101);
+            this.btnMenuBanHang.MaChucNang = "BAN_HANG";
+            this.btnMenuBanHang.Margin = new System.Windows.Forms.Padding(0, 1, 0, 1);
             this.btnMenuBanHang.Name = "btnMenuBanHang";
-            this.btnMenuBanHang.Size = new System.Drawing.Size(224, 34);
-            this.btnMenuBanHang.Tag = "BAN_HANG";
+            this.btnMenuBanHang.Size = new System.Drawing.Size(208, 36);
+            this.btnMenuBanHang.TabIndex = 3;
             this.btnMenuBanHang.Text = "Bán hàng";
             this.btnMenuBanHang.Click += new System.EventHandler(this.BtnMenuChucNang_Click);
             //
             // btnMenuHoaDon
             //
-            this.btnMenuHoaDon.Margin = new System.Windows.Forms.Padding(0);
+            this.btnMenuHoaDon.Icon = VPharma.GUI.VIcon.HoaDon;
+            this.btnMenuHoaDon.Location = new System.Drawing.Point(0, 141);
+            this.btnMenuHoaDon.MaChucNang = "HOA_DON";
+            this.btnMenuHoaDon.Margin = new System.Windows.Forms.Padding(0, 1, 0, 1);
             this.btnMenuHoaDon.Name = "btnMenuHoaDon";
-            this.btnMenuHoaDon.Size = new System.Drawing.Size(224, 34);
-            this.btnMenuHoaDon.Tag = "HOA_DON";
+            this.btnMenuHoaDon.Size = new System.Drawing.Size(208, 36);
+            this.btnMenuHoaDon.TabIndex = 4;
             this.btnMenuHoaDon.Text = "Hóa đơn";
             this.btnMenuHoaDon.Click += new System.EventHandler(this.BtnMenuChucNang_Click);
             //
             // btnMenuTraHang
             //
-            this.btnMenuTraHang.Margin = new System.Windows.Forms.Padding(0);
+            this.btnMenuTraHang.Icon = VPharma.GUI.VIcon.TraHang;
+            this.btnMenuTraHang.Location = new System.Drawing.Point(0, 181);
+            this.btnMenuTraHang.MaChucNang = "TRA_HANG";
+            this.btnMenuTraHang.Margin = new System.Windows.Forms.Padding(0, 1, 0, 1);
             this.btnMenuTraHang.Name = "btnMenuTraHang";
-            this.btnMenuTraHang.Size = new System.Drawing.Size(224, 34);
-            this.btnMenuTraHang.Tag = "TRA_HANG";
+            this.btnMenuTraHang.Size = new System.Drawing.Size(208, 36);
+            this.btnMenuTraHang.TabIndex = 5;
             this.btnMenuTraHang.Text = "Trả hàng";
             this.btnMenuTraHang.Click += new System.EventHandler(this.BtnMenuChucNang_Click);
             //
             // btnMenuKhachHang
             //
-            this.btnMenuKhachHang.Margin = new System.Windows.Forms.Padding(0);
+            this.btnMenuKhachHang.Icon = VPharma.GUI.VIcon.NhomNguoi;
+            this.btnMenuKhachHang.Location = new System.Drawing.Point(0, 221);
+            this.btnMenuKhachHang.MaChucNang = "KHACH_HANG";
+            this.btnMenuKhachHang.Margin = new System.Windows.Forms.Padding(0, 1, 0, 1);
             this.btnMenuKhachHang.Name = "btnMenuKhachHang";
-            this.btnMenuKhachHang.Size = new System.Drawing.Size(224, 34);
-            this.btnMenuKhachHang.Tag = "KHACH_HANG";
+            this.btnMenuKhachHang.Size = new System.Drawing.Size(208, 36);
+            this.btnMenuKhachHang.TabIndex = 6;
             this.btnMenuKhachHang.Text = "Khách hàng";
             this.btnMenuKhachHang.Click += new System.EventHandler(this.BtnMenuChucNang_Click);
             //
             // lblNhomKho
             //
-            this.lblNhomKho.Font = new System.Drawing.Font("Segoe UI", 8F, System.Drawing.FontStyle.Bold);
-            this.lblNhomKho.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(100)))), ((int)(((byte)(116)))), ((int)(((byte)(139)))));
-            this.lblNhomKho.Margin = new System.Windows.Forms.Padding(0, 4, 0, 0);
+            this.lblNhomKho.BackColor = System.Drawing.Color.Transparent;
+            this.lblNhomKho.Font = new System.Drawing.Font("Segoe UI Semibold", 8F);
+            this.lblNhomKho.Location = new System.Drawing.Point(0, 260);
+            this.lblNhomKho.Margin = new System.Windows.Forms.Padding(0);
             this.lblNhomKho.Name = "lblNhomKho";
-            this.lblNhomKho.Padding = new System.Windows.Forms.Padding(16, 6, 0, 0);
-            this.lblNhomKho.Size = new System.Drawing.Size(210, 24);
+            this.lblNhomKho.Padding = new System.Windows.Forms.Padding(12, 8, 0, 0);
+            this.lblNhomKho.Size = new System.Drawing.Size(208, 26);
+            this.lblNhomKho.TabIndex = 7;
             this.lblNhomKho.Text = "KHO";
             //
             // btnMenuNhapKho
             //
-            this.btnMenuNhapKho.Margin = new System.Windows.Forms.Padding(0);
+            this.btnMenuNhapKho.Icon = VPharma.GUI.VIcon.NhapKho;
+            this.btnMenuNhapKho.Location = new System.Drawing.Point(0, 291);
+            this.btnMenuNhapKho.MaChucNang = "NHAP_KHO";
+            this.btnMenuNhapKho.Margin = new System.Windows.Forms.Padding(0, 1, 0, 1);
             this.btnMenuNhapKho.Name = "btnMenuNhapKho";
-            this.btnMenuNhapKho.Size = new System.Drawing.Size(224, 34);
-            this.btnMenuNhapKho.Tag = "NHAP_KHO";
+            this.btnMenuNhapKho.Size = new System.Drawing.Size(208, 36);
+            this.btnMenuNhapKho.TabIndex = 8;
             this.btnMenuNhapKho.Text = "Nhập kho";
             this.btnMenuNhapKho.Click += new System.EventHandler(this.BtnMenuChucNang_Click);
             //
             // btnMenuTonKho
             //
-            this.btnMenuTonKho.Margin = new System.Windows.Forms.Padding(0);
+            this.btnMenuTonKho.Icon = VPharma.GUI.VIcon.TonKho;
+            this.btnMenuTonKho.Location = new System.Drawing.Point(0, 331);
+            this.btnMenuTonKho.MaChucNang = "TON_KHO";
+            this.btnMenuTonKho.Margin = new System.Windows.Forms.Padding(0, 1, 0, 1);
             this.btnMenuTonKho.Name = "btnMenuTonKho";
-            this.btnMenuTonKho.Size = new System.Drawing.Size(224, 34);
-            this.btnMenuTonKho.Tag = "TON_KHO";
+            this.btnMenuTonKho.Size = new System.Drawing.Size(208, 36);
+            this.btnMenuTonKho.TabIndex = 9;
             this.btnMenuTonKho.Text = "Tồn kho";
             this.btnMenuTonKho.Click += new System.EventHandler(this.BtnMenuChucNang_Click);
             //
             // btnMenuXuatHuy
             //
-            this.btnMenuXuatHuy.Margin = new System.Windows.Forms.Padding(0);
+            this.btnMenuXuatHuy.Icon = VPharma.GUI.VIcon.XuatHuy;
+            this.btnMenuXuatHuy.Location = new System.Drawing.Point(0, 371);
+            this.btnMenuXuatHuy.MaChucNang = "XUAT_HUY";
+            this.btnMenuXuatHuy.Margin = new System.Windows.Forms.Padding(0, 1, 0, 1);
             this.btnMenuXuatHuy.Name = "btnMenuXuatHuy";
-            this.btnMenuXuatHuy.Size = new System.Drawing.Size(224, 34);
-            this.btnMenuXuatHuy.Tag = "XUAT_HUY";
+            this.btnMenuXuatHuy.Size = new System.Drawing.Size(208, 36);
+            this.btnMenuXuatHuy.TabIndex = 10;
             this.btnMenuXuatHuy.Text = "Xuất hủy";
             this.btnMenuXuatHuy.Click += new System.EventHandler(this.BtnMenuChucNang_Click);
             //
             // btnMenuNhaCungCap
             //
-            this.btnMenuNhaCungCap.Margin = new System.Windows.Forms.Padding(0);
+            this.btnMenuNhaCungCap.Icon = VPharma.GUI.VIcon.NhaCungCap;
+            this.btnMenuNhaCungCap.Location = new System.Drawing.Point(0, 411);
+            this.btnMenuNhaCungCap.MaChucNang = "NHA_CUNG_CAP";
+            this.btnMenuNhaCungCap.Margin = new System.Windows.Forms.Padding(0, 1, 0, 1);
             this.btnMenuNhaCungCap.Name = "btnMenuNhaCungCap";
-            this.btnMenuNhaCungCap.Size = new System.Drawing.Size(224, 34);
-            this.btnMenuNhaCungCap.Tag = "NHA_CUNG_CAP";
+            this.btnMenuNhaCungCap.Size = new System.Drawing.Size(208, 36);
+            this.btnMenuNhaCungCap.TabIndex = 11;
             this.btnMenuNhaCungCap.Text = "Nhà cung cấp";
             this.btnMenuNhaCungCap.Click += new System.EventHandler(this.BtnMenuChucNang_Click);
             //
             // lblNhomDanhMuc
             //
-            this.lblNhomDanhMuc.Font = new System.Drawing.Font("Segoe UI", 8F, System.Drawing.FontStyle.Bold);
-            this.lblNhomDanhMuc.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(100)))), ((int)(((byte)(116)))), ((int)(((byte)(139)))));
-            this.lblNhomDanhMuc.Margin = new System.Windows.Forms.Padding(0, 4, 0, 0);
+            this.lblNhomDanhMuc.BackColor = System.Drawing.Color.Transparent;
+            this.lblNhomDanhMuc.Font = new System.Drawing.Font("Segoe UI Semibold", 8F);
+            this.lblNhomDanhMuc.Location = new System.Drawing.Point(0, 450);
+            this.lblNhomDanhMuc.Margin = new System.Windows.Forms.Padding(0);
             this.lblNhomDanhMuc.Name = "lblNhomDanhMuc";
-            this.lblNhomDanhMuc.Padding = new System.Windows.Forms.Padding(16, 6, 0, 0);
-            this.lblNhomDanhMuc.Size = new System.Drawing.Size(210, 24);
+            this.lblNhomDanhMuc.Padding = new System.Windows.Forms.Padding(12, 8, 0, 0);
+            this.lblNhomDanhMuc.Size = new System.Drawing.Size(208, 26);
+            this.lblNhomDanhMuc.TabIndex = 12;
             this.lblNhomDanhMuc.Text = "DANH MỤC";
             //
             // btnMenuSanPham
             //
-            this.btnMenuSanPham.Margin = new System.Windows.Forms.Padding(0);
+            this.btnMenuSanPham.Icon = VPharma.GUI.VIcon.SanPham;
+            this.btnMenuSanPham.Location = new System.Drawing.Point(0, 481);
+            this.btnMenuSanPham.MaChucNang = "SP_TRA_CUU";
+            this.btnMenuSanPham.Margin = new System.Windows.Forms.Padding(0, 1, 0, 1);
             this.btnMenuSanPham.Name = "btnMenuSanPham";
-            this.btnMenuSanPham.Size = new System.Drawing.Size(224, 34);
-            this.btnMenuSanPham.Tag = "SP_TRA_CUU";
+            this.btnMenuSanPham.Size = new System.Drawing.Size(208, 36);
+            this.btnMenuSanPham.TabIndex = 13;
             this.btnMenuSanPham.Text = "Sản phẩm";
             this.btnMenuSanPham.Click += new System.EventHandler(this.BtnMenuChucNang_Click);
             //
             // btnMenuDanhMuc
             //
-            this.btnMenuDanhMuc.Margin = new System.Windows.Forms.Padding(0);
+            this.btnMenuDanhMuc.Icon = VPharma.GUI.VIcon.DanhMuc;
+            this.btnMenuDanhMuc.Location = new System.Drawing.Point(0, 521);
+            this.btnMenuDanhMuc.MaChucNang = "DANH_MUC";
+            this.btnMenuDanhMuc.Margin = new System.Windows.Forms.Padding(0, 1, 0, 1);
             this.btnMenuDanhMuc.Name = "btnMenuDanhMuc";
-            this.btnMenuDanhMuc.Size = new System.Drawing.Size(224, 34);
-            this.btnMenuDanhMuc.Tag = "DANH_MUC";
+            this.btnMenuDanhMuc.Size = new System.Drawing.Size(208, 36);
+            this.btnMenuDanhMuc.TabIndex = 14;
             this.btnMenuDanhMuc.Text = "Danh mục";
             this.btnMenuDanhMuc.Click += new System.EventHandler(this.BtnMenuChucNang_Click);
             //
             // btnMenuKhuyenMai
             //
-            this.btnMenuKhuyenMai.Margin = new System.Windows.Forms.Padding(0);
+            this.btnMenuKhuyenMai.Icon = VPharma.GUI.VIcon.KhuyenMai;
+            this.btnMenuKhuyenMai.Location = new System.Drawing.Point(0, 561);
+            this.btnMenuKhuyenMai.MaChucNang = "KM_XEM";
+            this.btnMenuKhuyenMai.Margin = new System.Windows.Forms.Padding(0, 1, 0, 1);
             this.btnMenuKhuyenMai.Name = "btnMenuKhuyenMai";
-            this.btnMenuKhuyenMai.Size = new System.Drawing.Size(224, 34);
-            this.btnMenuKhuyenMai.Tag = "KM_XEM";
+            this.btnMenuKhuyenMai.Size = new System.Drawing.Size(208, 36);
+            this.btnMenuKhuyenMai.TabIndex = 15;
             this.btnMenuKhuyenMai.Text = "Khuyến mãi";
             this.btnMenuKhuyenMai.Click += new System.EventHandler(this.BtnMenuChucNang_Click);
             //
             // lblNhomQuanTri
             //
-            this.lblNhomQuanTri.Font = new System.Drawing.Font("Segoe UI", 8F, System.Drawing.FontStyle.Bold);
-            this.lblNhomQuanTri.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(100)))), ((int)(((byte)(116)))), ((int)(((byte)(139)))));
-            this.lblNhomQuanTri.Margin = new System.Windows.Forms.Padding(0, 4, 0, 0);
+            this.lblNhomQuanTri.BackColor = System.Drawing.Color.Transparent;
+            this.lblNhomQuanTri.Font = new System.Drawing.Font("Segoe UI Semibold", 8F);
+            this.lblNhomQuanTri.Location = new System.Drawing.Point(0, 600);
+            this.lblNhomQuanTri.Margin = new System.Windows.Forms.Padding(0);
             this.lblNhomQuanTri.Name = "lblNhomQuanTri";
-            this.lblNhomQuanTri.Padding = new System.Windows.Forms.Padding(16, 6, 0, 0);
-            this.lblNhomQuanTri.Size = new System.Drawing.Size(210, 24);
+            this.lblNhomQuanTri.Padding = new System.Windows.Forms.Padding(12, 8, 0, 0);
+            this.lblNhomQuanTri.Size = new System.Drawing.Size(208, 26);
+            this.lblNhomQuanTri.TabIndex = 16;
             this.lblNhomQuanTri.Text = "QUẢN TRỊ";
             //
             // btnMenuNhanVien
             //
-            this.btnMenuNhanVien.Margin = new System.Windows.Forms.Padding(0);
+            this.btnMenuNhanVien.Icon = VPharma.GUI.VIcon.NguoiDung;
+            this.btnMenuNhanVien.Location = new System.Drawing.Point(0, 631);
+            this.btnMenuNhanVien.MaChucNang = "NHAN_VIEN";
+            this.btnMenuNhanVien.Margin = new System.Windows.Forms.Padding(0, 1, 0, 1);
             this.btnMenuNhanVien.Name = "btnMenuNhanVien";
-            this.btnMenuNhanVien.Size = new System.Drawing.Size(224, 34);
-            this.btnMenuNhanVien.Tag = "NHAN_VIEN";
+            this.btnMenuNhanVien.Size = new System.Drawing.Size(208, 36);
+            this.btnMenuNhanVien.TabIndex = 17;
             this.btnMenuNhanVien.Text = "Nhân viên";
             this.btnMenuNhanVien.Click += new System.EventHandler(this.BtnMenuChucNang_Click);
             //
             // btnMenuPhanQuyen
             //
-            this.btnMenuPhanQuyen.Margin = new System.Windows.Forms.Padding(0);
+            this.btnMenuPhanQuyen.Icon = VPharma.GUI.VIcon.PhanQuyen;
+            this.btnMenuPhanQuyen.Location = new System.Drawing.Point(0, 671);
+            this.btnMenuPhanQuyen.MaChucNang = "PHAN_QUYEN";
+            this.btnMenuPhanQuyen.Margin = new System.Windows.Forms.Padding(0, 1, 0, 1);
             this.btnMenuPhanQuyen.Name = "btnMenuPhanQuyen";
-            this.btnMenuPhanQuyen.Size = new System.Drawing.Size(224, 34);
-            this.btnMenuPhanQuyen.Tag = "PHAN_QUYEN";
+            this.btnMenuPhanQuyen.Size = new System.Drawing.Size(208, 36);
+            this.btnMenuPhanQuyen.TabIndex = 18;
             this.btnMenuPhanQuyen.Text = "Phân quyền";
             this.btnMenuPhanQuyen.Click += new System.EventHandler(this.BtnMenuChucNang_Click);
             //
             // btnMenuBaoCao
             //
-            this.btnMenuBaoCao.Margin = new System.Windows.Forms.Padding(0);
+            this.btnMenuBaoCao.Icon = VPharma.GUI.VIcon.BaoCao;
+            this.btnMenuBaoCao.Location = new System.Drawing.Point(0, 711);
+            this.btnMenuBaoCao.MaChucNang = "BAO_CAO";
+            this.btnMenuBaoCao.Margin = new System.Windows.Forms.Padding(0, 1, 0, 1);
             this.btnMenuBaoCao.Name = "btnMenuBaoCao";
-            this.btnMenuBaoCao.Size = new System.Drawing.Size(224, 34);
-            this.btnMenuBaoCao.Tag = "BAO_CAO";
+            this.btnMenuBaoCao.Size = new System.Drawing.Size(208, 36);
+            this.btnMenuBaoCao.TabIndex = 19;
             this.btnMenuBaoCao.Text = "Báo cáo";
             this.btnMenuBaoCao.Click += new System.EventHandler(this.BtnMenuChucNang_Click);
             //
             // pnlLogo
             //
+            this.pnlLogo.BackColor = System.Drawing.Color.Transparent;
             this.pnlLogo.Controls.Add(this.lblLogoBox);
             this.pnlLogo.Controls.Add(this.lblBrand);
             this.pnlLogo.Controls.Add(this.lblSubBrand);
             this.pnlLogo.Dock = System.Windows.Forms.DockStyle.Top;
+            this.pnlLogo.Location = new System.Drawing.Point(10, 0);
             this.pnlLogo.Name = "pnlLogo";
-            this.pnlLogo.Size = new System.Drawing.Size(227, 68);
+            this.pnlLogo.Size = new System.Drawing.Size(208, 76);
+            this.pnlLogo.TabIndex = 0;
             //
             // lblLogoBox
             //
-            this.lblLogoBox.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(27)))), ((int)(((byte)(81)))), ((int)(((byte)(163)))));
-            this.lblLogoBox.Font = new System.Drawing.Font("Segoe UI", 14F, ((System.Drawing.FontStyle)((System.Drawing.FontStyle.Bold | System.Drawing.FontStyle.Italic))));
-            this.lblLogoBox.ForeColor = System.Drawing.Color.White;
-            this.lblLogoBox.Location = new System.Drawing.Point(16, 16);
+            this.lblLogoBox.Location = new System.Drawing.Point(6, 18);
             this.lblLogoBox.Name = "lblLogoBox";
-            this.lblLogoBox.Size = new System.Drawing.Size(34, 34);
-            this.lblLogoBox.Text = "V";
-            this.lblLogoBox.TextAlign = System.Drawing.ContentAlignment.MiddleCenter;
+            this.lblLogoBox.TabIndex = 0;
             //
             // lblBrand
             //
             this.lblBrand.AutoSize = true;
+            this.lblBrand.BackColor = System.Drawing.Color.Transparent;
             this.lblBrand.Font = new System.Drawing.Font("Segoe UI", 11.5F, System.Drawing.FontStyle.Bold);
-            this.lblBrand.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(27)))), ((int)(((byte)(81)))), ((int)(((byte)(163)))));
-            this.lblBrand.Location = new System.Drawing.Point(58, 13);
+            this.lblBrand.Location = new System.Drawing.Point(54, 16);
             this.lblBrand.Name = "lblBrand";
+            this.lblBrand.Size = new System.Drawing.Size(85, 21);
+            this.lblBrand.TabIndex = 1;
             this.lblBrand.Text = "V-PHARMA";
             //
             // lblSubBrand
             //
             this.lblSubBrand.AutoSize = true;
+            this.lblSubBrand.BackColor = System.Drawing.Color.Transparent;
             this.lblSubBrand.Font = new System.Drawing.Font("Segoe UI", 9F);
-            this.lblSubBrand.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(100)))), ((int)(((byte)(116)))), ((int)(((byte)(139)))));
-            this.lblSubBrand.Location = new System.Drawing.Point(58, 35);
+            this.lblSubBrand.Location = new System.Drawing.Point(55, 38);
             this.lblSubBrand.Name = "lblSubBrand";
+            this.lblSubBrand.Size = new System.Drawing.Size(115, 15);
+            this.lblSubBrand.TabIndex = 2;
             this.lblSubBrand.Text = "Nhà thuốc V-Pharma";
             //
             // btnDangXuat
             //
-            this.btnDangXuat.Cursor = System.Windows.Forms.Cursors.Hand;
             this.btnDangXuat.Dock = System.Windows.Forms.DockStyle.Bottom;
-            this.btnDangXuat.FlatAppearance.BorderSize = 0;
-            this.btnDangXuat.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
-            this.btnDangXuat.Font = new System.Drawing.Font("Segoe UI Semibold", 10F);
-            this.btnDangXuat.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(200)))), ((int)(((byte)(30)))), ((int)(((byte)(30)))));
+            this.btnDangXuat.Icon = VPharma.GUI.VIcon.DangXuat;
+            this.btnDangXuat.Location = new System.Drawing.Point(10, 631);
             this.btnDangXuat.Name = "btnDangXuat";
-            this.btnDangXuat.Padding = new System.Windows.Forms.Padding(18, 0, 0, 0);
-            this.btnDangXuat.Size = new System.Drawing.Size(227, 44);
+            this.btnDangXuat.Size = new System.Drawing.Size(208, 40);
+            this.btnDangXuat.TabIndex = 2;
             this.btnDangXuat.Text = "Đăng xuất";
-            this.btnDangXuat.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
             this.btnDangXuat.Click += new System.EventHandler(this.BtnDangXuat_Click);
             //
             // pnlHeader
             //
-            this.pnlHeader.BackColor = System.Drawing.Color.White;
             this.pnlHeader.Controls.Add(this.lblTieuDeTrang);
             this.pnlHeader.Controls.Add(this.lblNguoiDung);
             this.pnlHeader.Controls.Add(this.btnDoiMatKhau);
             this.pnlHeader.Dock = System.Windows.Forms.DockStyle.Top;
+            this.pnlHeader.Location = new System.Drawing.Point(228, 0);
             this.pnlHeader.Name = "pnlHeader";
             this.pnlHeader.Padding = new System.Windows.Forms.Padding(24, 10, 24, 10);
-            this.pnlHeader.Size = new System.Drawing.Size(956, 60);
+            this.pnlHeader.Size = new System.Drawing.Size(956, 56);
+            this.pnlHeader.TabIndex = 1;
+            this.pnlHeader.Paint += new System.Windows.Forms.PaintEventHandler(this.PnlHeader_Paint);
             //
             // lblTieuDeTrang
             //
             this.lblTieuDeTrang.Dock = System.Windows.Forms.DockStyle.Left;
+            this.lblTieuDeTrang.Location = new System.Drawing.Point(24, 10);
             this.lblTieuDeTrang.Name = "lblTieuDeTrang";
-            this.lblTieuDeTrang.Padding = new System.Windows.Forms.Padding(0, 6, 0, 0);
+            this.lblTieuDeTrang.Padding = new System.Windows.Forms.Padding(0, 5, 0, 0);
+            this.lblTieuDeTrang.Size = new System.Drawing.Size(99, 30);
+            this.lblTieuDeTrang.TabIndex = 0;
             this.lblTieuDeTrang.Text = "Tổng quan";
             //
             // lblNguoiDung
             //
-            this.lblNguoiDung.AutoSize = true;
             this.lblNguoiDung.Dock = System.Windows.Forms.DockStyle.Right;
-            this.lblNguoiDung.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(100)))), ((int)(((byte)(116)))), ((int)(((byte)(139)))));
+            this.lblNguoiDung.Icon = VPharma.GUI.VIcon.NguoiDung;
+            this.lblNguoiDung.Location = new System.Drawing.Point(560, 10);
             this.lblNguoiDung.Name = "lblNguoiDung";
-            this.lblNguoiDung.Padding = new System.Windows.Forms.Padding(0, 9, 16, 0);
-            this.lblNguoiDung.Text = "Trần Thị Thu Hà - Chủ nhà thuốc";
+            this.lblNguoiDung.Padding = new System.Windows.Forms.Padding(0, 8, 16, 8);
+            this.lblNguoiDung.Size = new System.Drawing.Size(240, 36);
+            this.lblNguoiDung.TabIndex = 1;
+            this.lblNguoiDung.Text = "Họ tên · Vai trò";
             //
             // btnDoiMatKhau
             //
             this.btnDoiMatKhau.Dock = System.Windows.Forms.DockStyle.Right;
+            this.btnDoiMatKhau.Location = new System.Drawing.Point(800, 10);
             this.btnDoiMatKhau.Name = "btnDoiMatKhau";
-            this.btnDoiMatKhau.Size = new System.Drawing.Size(150, 40);
+            this.btnDoiMatKhau.Size = new System.Drawing.Size(132, 36);
+            this.btnDoiMatKhau.TabIndex = 2;
             this.btnDoiMatKhau.Text = "Đổi mật khẩu";
             this.btnDoiMatKhau.Click += new System.EventHandler(this.BtnDoiMatKhau_Click);
             //
             // statusStrip
             //
-            this.statusStrip.BackColor = System.Drawing.Color.White;
             this.statusStrip.Items.AddRange(new System.Windows.Forms.ToolStripItem[] {
+            this.tsslKetNoi,
             this.tsslMayChu,
             this.tsslKhoangTrong,
             this.tsslThoiGian});
+            this.statusStrip.Location = new System.Drawing.Point(228, 659);
             this.statusStrip.Name = "statusStrip";
+            this.statusStrip.Padding = new System.Windows.Forms.Padding(16, 0, 16, 0);
+            this.statusStrip.Size = new System.Drawing.Size(956, 22);
             this.statusStrip.SizingGrip = false;
+            this.statusStrip.TabIndex = 3;
+            //
+            // tsslKetNoi
+            //
+            this.tsslKetNoi.Name = "tsslKetNoi";
+            this.tsslKetNoi.Size = new System.Drawing.Size(14, 17);
+            this.tsslKetNoi.Text = "●";
             //
             // tsslMayChu
             //
-            this.tsslMayChu.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(100)))), ((int)(((byte)(116)))), ((int)(((byte)(139)))));
+            this.tsslMayChu.Font = new System.Drawing.Font("Consolas", 8.5F);
             this.tsslMayChu.Name = "tsslMayChu";
-            this.tsslMayChu.Text = "Máy chủ: .\\SQLEXPRESS · VPharmaDB";
+            this.tsslMayChu.Size = new System.Drawing.Size(180, 17);
+            this.tsslMayChu.Text = "Máy chủ: · ";
             //
             // tsslKhoangTrong
             //
             this.tsslKhoangTrong.Name = "tsslKhoangTrong";
+            this.tsslKhoangTrong.Size = new System.Drawing.Size(600, 17);
             this.tsslKhoangTrong.Spring = true;
             //
             // tsslThoiGian
             //
-            this.tsslThoiGian.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(100)))), ((int)(((byte)(116)))), ((int)(((byte)(139)))));
             this.tsslThoiGian.Name = "tsslThoiGian";
+            this.tsslThoiGian.Size = new System.Drawing.Size(110, 17);
             this.tsslThoiGian.Text = "dd/MM/yyyy HH:mm";
             //
             // tmrDongHo
@@ -443,81 +512,86 @@
             //
             // pnlDesktop
             //
-            this.pnlDesktop.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(245)))), ((int)(((byte)(249)))), ((int)(((byte)(253)))));
             this.pnlDesktop.Controls.Add(this.pnlDashboard);
             this.pnlDesktop.Dock = System.Windows.Forms.DockStyle.Fill;
+            this.pnlDesktop.Location = new System.Drawing.Point(228, 56);
             this.pnlDesktop.Name = "pnlDesktop";
-            this.pnlDesktop.Padding = new System.Windows.Forms.Padding(22);
+            this.pnlDesktop.Padding = new System.Windows.Forms.Padding(24);
+            this.pnlDesktop.Size = new System.Drawing.Size(956, 603);
+            this.pnlDesktop.TabIndex = 2;
             //
             // pnlDashboard
             //
-            this.pnlDashboard.AutoScroll = true;
             this.pnlDashboard.Controls.Add(this.tlpBottom);
             this.pnlDashboard.Controls.Add(this.tlpKpi);
             this.pnlDashboard.Dock = System.Windows.Forms.DockStyle.Fill;
+            this.pnlDashboard.Location = new System.Drawing.Point(24, 24);
             this.pnlDashboard.Name = "pnlDashboard";
+            this.pnlDashboard.Size = new System.Drawing.Size(908, 555);
+            this.pnlDashboard.TabIndex = 0;
             //
             // tlpBottom
             //
             this.tlpBottom.ColumnCount = 2;
-            this.tlpBottom.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle(System.Windows.Forms.SizeType.Percent, 46F));
-            this.tlpBottom.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle(System.Windows.Forms.SizeType.Percent, 54F));
+            this.tlpBottom.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle(System.Windows.Forms.SizeType.Percent, 44F));
+            this.tlpBottom.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle(System.Windows.Forms.SizeType.Percent, 56F));
             this.tlpBottom.Controls.Add(this.pnlChartCard, 0, 0);
             this.tlpBottom.Controls.Add(this.pnlCanhBaoCard, 1, 0);
-            this.tlpBottom.Dock = System.Windows.Forms.DockStyle.Top;
+            this.tlpBottom.Dock = System.Windows.Forms.DockStyle.Fill;
+            this.tlpBottom.Location = new System.Drawing.Point(0, 140);
             this.tlpBottom.Name = "tlpBottom";
-            this.tlpBottom.Padding = new System.Windows.Forms.Padding(0, 14, 0, 0);
+            this.tlpBottom.Padding = new System.Windows.Forms.Padding(0, 16, 0, 0);
             this.tlpBottom.RowCount = 1;
             this.tlpBottom.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Percent, 100F));
-            this.tlpBottom.Size = new System.Drawing.Size(912, 365);
+            this.tlpBottom.Size = new System.Drawing.Size(908, 415);
+            this.tlpBottom.TabIndex = 1;
             //
             // pnlChartCard
             //
-            this.pnlChartCard.BackColor = System.Drawing.Color.White;
-            this.pnlChartCard.BorderStyle = System.Windows.Forms.BorderStyle.FixedSingle;
             this.pnlChartCard.Controls.Add(this.pnlBieuDo);
-            this.pnlChartCard.Controls.Add(this.lblChartTitle);
             this.pnlChartCard.Controls.Add(this.lblChartNote);
             this.pnlChartCard.Dock = System.Windows.Forms.DockStyle.Fill;
-            this.pnlChartCard.Margin = new System.Windows.Forms.Padding(0, 0, 10, 0);
+            this.pnlChartCard.Icon = VPharma.GUI.VIcon.BieuDo;
+            this.pnlChartCard.Location = new System.Drawing.Point(0, 16);
+            this.pnlChartCard.Margin = new System.Windows.Forms.Padding(0, 0, 8, 0);
             this.pnlChartCard.Name = "pnlChartCard";
-            this.pnlChartCard.Padding = new System.Windows.Forms.Padding(18);
+            this.pnlChartCard.Size = new System.Drawing.Size(391, 399);
+            this.pnlChartCard.TabIndex = 0;
+            this.pnlChartCard.TieuDe = "Doanh thu 7 ngày gần nhất";
             //
             // pnlBieuDo
             //
-            this.pnlBieuDo.BackColor = System.Drawing.Color.White;
             this.pnlBieuDo.Dock = System.Windows.Forms.DockStyle.Fill;
+            this.pnlBieuDo.Location = new System.Drawing.Point(16, 52);
             this.pnlBieuDo.Name = "pnlBieuDo";
+            this.pnlBieuDo.Size = new System.Drawing.Size(359, 309);
+            this.pnlBieuDo.TabIndex = 0;
             this.pnlBieuDo.Paint += new System.Windows.Forms.PaintEventHandler(this.PnlBieuDo_Paint);
-            //
-            // lblChartTitle
-            //
-            this.lblChartTitle.Dock = System.Windows.Forms.DockStyle.Top;
-            this.lblChartTitle.Font = new System.Drawing.Font("Segoe UI Semibold", 10F);
-            this.lblChartTitle.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(23)))), ((int)(((byte)(59)))), ((int)(((byte)(101)))));
-            this.lblChartTitle.Name = "lblChartTitle";
-            this.lblChartTitle.Size = new System.Drawing.Size(100, 30);
-            this.lblChartTitle.Text = "Doanh thu 7 ngày gần nhất";
+            this.pnlBieuDo.Resize += new System.EventHandler(this.PnlBieuDo_Resize);
             //
             // lblChartNote
             //
             this.lblChartNote.Dock = System.Windows.Forms.DockStyle.Bottom;
             this.lblChartNote.Font = new System.Drawing.Font("Segoe UI", 9F);
-            this.lblChartNote.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(100)))), ((int)(((byte)(116)))), ((int)(((byte)(139)))));
+            this.lblChartNote.Location = new System.Drawing.Point(16, 361);
             this.lblChartNote.Name = "lblChartNote";
-            this.lblChartNote.Size = new System.Drawing.Size(100, 22);
+            this.lblChartNote.Size = new System.Drawing.Size(359, 22);
+            this.lblChartNote.TabIndex = 1;
             this.lblChartNote.Text = "Dữ liệu từ CSDL VPharmaDB (hóa đơn đã thanh toán).";
+            this.lblChartNote.TextAlign = System.Drawing.ContentAlignment.BottomLeft;
             //
             // pnlCanhBaoCard
             //
-            this.pnlCanhBaoCard.BackColor = System.Drawing.Color.White;
-            this.pnlCanhBaoCard.BorderStyle = System.Windows.Forms.BorderStyle.FixedSingle;
             this.pnlCanhBaoCard.Controls.Add(this.dgvCanhBaoKho);
-            this.pnlCanhBaoCard.Controls.Add(this.lblCanhBaoTitle);
             this.pnlCanhBaoCard.Dock = System.Windows.Forms.DockStyle.Fill;
-            this.pnlCanhBaoCard.Margin = new System.Windows.Forms.Padding(10, 0, 0, 0);
+            this.pnlCanhBaoCard.Icon = VPharma.GUI.VIcon.CanhBao;
+            this.pnlCanhBaoCard.Location = new System.Drawing.Point(407, 16);
+            this.pnlCanhBaoCard.Margin = new System.Windows.Forms.Padding(8, 0, 0, 0);
+            this.pnlCanhBaoCard.MauIcon = VPharma.GUI.VMauIcon.Loi;
             this.pnlCanhBaoCard.Name = "pnlCanhBaoCard";
-            this.pnlCanhBaoCard.Padding = new System.Windows.Forms.Padding(18);
+            this.pnlCanhBaoCard.Size = new System.Drawing.Size(501, 399);
+            this.pnlCanhBaoCard.TabIndex = 1;
+            this.pnlCanhBaoCard.TieuDe = "Cảnh báo kho";
             //
             // dgvCanhBaoKho
             //
@@ -529,10 +603,14 @@
             this.colCanhBao});
             this.dgvCanhBaoKho.Cursor = System.Windows.Forms.Cursors.Hand;
             this.dgvCanhBaoKho.Dock = System.Windows.Forms.DockStyle.Fill;
+            this.dgvCanhBaoKho.Location = new System.Drawing.Point(16, 52);
             this.dgvCanhBaoKho.Name = "dgvCanhBaoKho";
             this.dgvCanhBaoKho.ReadOnly = true;
+            this.dgvCanhBaoKho.Size = new System.Drawing.Size(469, 331);
+            this.dgvCanhBaoKho.TabIndex = 0;
             this.dgvCanhBaoKho.CellClick += new System.Windows.Forms.DataGridViewCellEventHandler(this.DgvCanhBaoKho_CellClick);
             this.dgvCanhBaoKho.CellFormatting += new System.Windows.Forms.DataGridViewCellFormattingEventHandler(this.DgvCanhBaoKho_CellFormatting);
+            this.dgvCanhBaoKho.CellPainting += new System.Windows.Forms.DataGridViewCellPaintingEventHandler(this.DgvCanhBaoKho_CellPainting);
             //
             // colSanPham
             //
@@ -545,6 +623,8 @@
             // colLo
             //
             this.colLo.DataPropertyName = "SoLo";
+            dataGridViewCellStyle1.Font = new System.Drawing.Font("Consolas", 8.5F);
+            this.colLo.DefaultCellStyle = dataGridViewCellStyle1;
             this.colLo.FillWeight = 15F;
             this.colLo.HeaderText = "Lô";
             this.colLo.Name = "colLo";
@@ -561,6 +641,8 @@
             // colTon
             //
             this.colTon.DataPropertyName = "SoLuongTon";
+            dataGridViewCellStyle2.Alignment = System.Windows.Forms.DataGridViewContentAlignment.MiddleRight;
+            this.colTon.DefaultCellStyle = dataGridViewCellStyle2;
             this.colTon.FillWeight = 10F;
             this.colTon.HeaderText = "Tồn";
             this.colTon.Name = "colTon";
@@ -574,15 +656,6 @@
             this.colCanhBao.Name = "colCanhBao";
             this.colCanhBao.ReadOnly = true;
             //
-            // lblCanhBaoTitle
-            //
-            this.lblCanhBaoTitle.Dock = System.Windows.Forms.DockStyle.Top;
-            this.lblCanhBaoTitle.Font = new System.Drawing.Font("Segoe UI Semibold", 10F);
-            this.lblCanhBaoTitle.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(23)))), ((int)(((byte)(59)))), ((int)(((byte)(101)))));
-            this.lblCanhBaoTitle.Name = "lblCanhBaoTitle";
-            this.lblCanhBaoTitle.Size = new System.Drawing.Size(100, 30);
-            this.lblCanhBaoTitle.Text = "Cảnh báo kho (bấm vào dòng để xem tồn kho đã lọc)";
-            //
             // tlpKpi
             //
             this.tlpKpi.ColumnCount = 4;
@@ -595,18 +668,25 @@
             this.tlpKpi.Controls.Add(this.cardSapHetHang, 2, 0);
             this.tlpKpi.Controls.Add(this.cardSapHetHan, 3, 0);
             this.tlpKpi.Dock = System.Windows.Forms.DockStyle.Top;
+            this.tlpKpi.Location = new System.Drawing.Point(0, 0);
             this.tlpKpi.Name = "tlpKpi";
             this.tlpKpi.RowCount = 1;
             this.tlpKpi.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Percent, 100F));
-            this.tlpKpi.Size = new System.Drawing.Size(912, 148);
+            this.tlpKpi.Size = new System.Drawing.Size(908, 140);
+            this.tlpKpi.TabIndex = 0;
             //
             // cardDoanhThu
             //
             this.cardDoanhThu.ChuThich = "Đang tải...";
             this.cardDoanhThu.Dock = System.Windows.Forms.DockStyle.Fill;
             this.cardDoanhThu.GiaTri = "0 đ";
+            this.cardDoanhThu.Icon = VPharma.GUI.VIcon.Tien;
+            this.cardDoanhThu.Location = new System.Drawing.Point(0, 0);
             this.cardDoanhThu.Margin = new System.Windows.Forms.Padding(0, 0, 12, 0);
+            this.cardDoanhThu.MauIcon = VPharma.GUI.VMauIcon.Tot;
             this.cardDoanhThu.Name = "cardDoanhThu";
+            this.cardDoanhThu.Size = new System.Drawing.Size(215, 140);
+            this.cardDoanhThu.TabIndex = 0;
             this.cardDoanhThu.TieuDe = "Doanh thu hôm nay";
             //
             // cardHoaDon
@@ -614,18 +694,30 @@
             this.cardHoaDon.ChuThich = "0 khách mới";
             this.cardHoaDon.Dock = System.Windows.Forms.DockStyle.Fill;
             this.cardHoaDon.GiaTri = "0";
+            this.cardHoaDon.Icon = VPharma.GUI.VIcon.HoaDon;
+            this.cardHoaDon.Location = new System.Drawing.Point(227, 0);
             this.cardHoaDon.Margin = new System.Windows.Forms.Padding(0, 0, 12, 0);
+            this.cardHoaDon.MauIcon = VPharma.GUI.VMauIcon.ThongTin;
+            this.cardHoaDon.MucChuThich = VPharma.GUI.MucTrangThai.ThongTin;
             this.cardHoaDon.Name = "cardHoaDon";
+            this.cardHoaDon.Size = new System.Drawing.Size(215, 140);
+            this.cardHoaDon.TabIndex = 1;
             this.cardHoaDon.TieuDe = "Hóa đơn hôm nay";
             //
             // cardSapHetHang
             //
-            this.cardSapHetHang.ChuThich = "Tồn ≤ mức tối thiểu";
+            this.cardSapHetHang.ChuThich = "Dưới mức tối thiểu";
             this.cardSapHetHang.Cursor = System.Windows.Forms.Cursors.Hand;
             this.cardSapHetHang.Dock = System.Windows.Forms.DockStyle.Fill;
             this.cardSapHetHang.GiaTri = "0 sản phẩm";
+            this.cardSapHetHang.Icon = VPharma.GUI.VIcon.TonKho;
+            this.cardSapHetHang.Location = new System.Drawing.Point(454, 0);
             this.cardSapHetHang.Margin = new System.Windows.Forms.Padding(0, 0, 12, 0);
+            this.cardSapHetHang.MauIcon = VPharma.GUI.VMauIcon.ChuY;
+            this.cardSapHetHang.MucChuThich = VPharma.GUI.MucTrangThai.ChuY;
             this.cardSapHetHang.Name = "cardSapHetHang";
+            this.cardSapHetHang.Size = new System.Drawing.Size(215, 140);
+            this.cardSapHetHang.TabIndex = 2;
             this.cardSapHetHang.TieuDe = "Sắp hết hàng";
             this.cardSapHetHang.Click += new System.EventHandler(this.CardSapHetHang_Click);
             //
@@ -635,14 +727,19 @@
             this.cardSapHetHan.Cursor = System.Windows.Forms.Cursors.Hand;
             this.cardSapHetHan.Dock = System.Windows.Forms.DockStyle.Fill;
             this.cardSapHetHan.GiaTri = "0 lô";
-            this.cardSapHetHan.Margin = new System.Windows.Forms.Padding(0, 0, 12, 0);
+            this.cardSapHetHan.Icon = VPharma.GUI.VIcon.Lich;
+            this.cardSapHetHan.Location = new System.Drawing.Point(681, 0);
+            this.cardSapHetHan.Margin = new System.Windows.Forms.Padding(0);
+            this.cardSapHetHan.MauIcon = VPharma.GUI.VMauIcon.Loi;
+            this.cardSapHetHan.MucChuThich = VPharma.GUI.MucTrangThai.Loi;
             this.cardSapHetHan.Name = "cardSapHetHan";
+            this.cardSapHetHan.Size = new System.Drawing.Size(227, 140);
+            this.cardSapHetHan.TabIndex = 3;
             this.cardSapHetHan.TieuDe = "Sắp hết hạn";
             this.cardSapHetHan.Click += new System.EventHandler(this.CardSapHetHan_Click);
             //
             // FrmChinh
             //
-            this.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(245)))), ((int)(((byte)(249)))), ((int)(((byte)(253)))));
             this.ClientSize = new System.Drawing.Size(1184, 681);
             this.Controls.Add(this.pnlDesktop);
             this.Controls.Add(this.pnlHeader);
@@ -675,11 +772,10 @@
 
         }
 
-        private System.Windows.Forms.Panel pnlSidebar;
+        private VPharma.GUI.VSidebar pnlSidebar;
         private System.Windows.Forms.FlowLayoutPanel flpMenu;
         private System.Windows.Forms.Label lblNhomTongQuan;
         private VPharma.GUI.VMenuButton btnMenuDashboard;
-        private VPharma.GUI.VMenuButton btnMenuDoiMatKhau;
         private System.Windows.Forms.Label lblNhomBanHang;
         private VPharma.GUI.VMenuButton btnMenuBanHang;
         private VPharma.GUI.VMenuButton btnMenuHoaDon;
@@ -699,15 +795,16 @@
         private VPharma.GUI.VMenuButton btnMenuPhanQuyen;
         private VPharma.GUI.VMenuButton btnMenuBaoCao;
         private System.Windows.Forms.Panel pnlLogo;
-        private System.Windows.Forms.Label lblLogoBox;
+        private VPharma.GUI.VLogo lblLogoBox;
         private System.Windows.Forms.Label lblBrand;
         private System.Windows.Forms.Label lblSubBrand;
-        private System.Windows.Forms.Button btnDangXuat;
+        private VPharma.GUI.VMenuButton btnDangXuat;
         private System.Windows.Forms.Panel pnlHeader;
         private VPharma.GUI.VTitle lblTieuDeTrang;
-        private System.Windows.Forms.Label lblNguoiDung;
+        private VPharma.GUI.VChip lblNguoiDung;
         private VPharma.GUI.VButton btnDoiMatKhau;
         private System.Windows.Forms.StatusStrip statusStrip;
+        private System.Windows.Forms.ToolStripStatusLabel tsslKetNoi;
         private System.Windows.Forms.ToolStripStatusLabel tsslMayChu;
         private System.Windows.Forms.ToolStripStatusLabel tsslKhoangTrong;
         private System.Windows.Forms.ToolStripStatusLabel tsslThoiGian;
@@ -715,18 +812,16 @@
         private System.Windows.Forms.Panel pnlDesktop;
         private System.Windows.Forms.Panel pnlDashboard;
         private System.Windows.Forms.TableLayoutPanel tlpBottom;
-        private System.Windows.Forms.Panel pnlChartCard;
+        private VPharma.GUI.VCard pnlChartCard;
         private System.Windows.Forms.Panel pnlBieuDo;
-        private System.Windows.Forms.Label lblChartTitle;
         private System.Windows.Forms.Label lblChartNote;
-        private System.Windows.Forms.Panel pnlCanhBaoCard;
+        private VPharma.GUI.VCard pnlCanhBaoCard;
         private VPharma.GUI.VGrid dgvCanhBaoKho;
         private System.Windows.Forms.DataGridViewTextBoxColumn colSanPham;
         private System.Windows.Forms.DataGridViewTextBoxColumn colLo;
         private System.Windows.Forms.DataGridViewTextBoxColumn colHanDung;
         private System.Windows.Forms.DataGridViewTextBoxColumn colTon;
         private System.Windows.Forms.DataGridViewTextBoxColumn colCanhBao;
-        private System.Windows.Forms.Label lblCanhBaoTitle;
         private System.Windows.Forms.TableLayoutPanel tlpKpi;
         private VPharma.GUI.VStatCard cardDoanhThu;
         private VPharma.GUI.VStatCard cardHoaDon;
