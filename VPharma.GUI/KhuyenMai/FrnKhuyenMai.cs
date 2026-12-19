@@ -14,6 +14,7 @@ namespace VPharma.GUI.KhuyenMai
         public FrmKhuyenMai(bool laChuNhaThuoc)
         {
             InitializeComponent();
+            dgvKhuyenMai.CellFormatting += DgvKhuyenMai_CellFormatting;
             _laChuNhaThuoc = laChuNhaThuoc;
             btnThem.Enabled = btnLuu.Enabled = btnBatTat.Enabled = _laChuNhaThuoc;
         }
@@ -40,6 +41,13 @@ namespace VPharma.GUI.KhuyenMai
                 dgvKhuyenMai.Columns["Tên chương trình"].FillWeight = 220;
 
             dgvVoucher.DataSource = _dal.LayTatCaVoucher();
+        }
+
+        // Tô màu cột trạng thái chương trình (TT) theo nhóm trạng thái chung (ThemeManager.StyleStatusCell).
+        private void DgvKhuyenMai_CellFormatting(object sender, DataGridViewCellFormattingEventArgs e)
+        {
+            if (e.RowIndex < 0 || e.ColumnIndex < 0) return;
+            if (dgvKhuyenMai.Columns[e.ColumnIndex].Name == "TT") ThemeManager.StyleStatusCell(e);
         }
 
         private void dgvKhuyenMai_CellClick(object sender, DataGridViewCellEventArgs e)

@@ -26,23 +26,29 @@ namespace VPharma.DTO
         public const string TrangThaiHetHan = "Hết hạn";
         public const string TrangThaiDuoiMucToiThieu = "Dưới mức tối thiểu";
 
+        // Trạng thái chương trình khuyến mãi (KhuyenMaiDAL tính từ DangBat, TuNgay, DenNgay).
+        public const string TrangThaiKMDangChay = "Đang chạy";
+        public const string TrangThaiKMSapDienRa = "Sắp diễn ra";
+        public const string TrangThaiKMDaKetThuc = "Đã kết thúc";
+        public const string TrangThaiKMDaTat = "Đã tắt";
+
         // Nhóm trạng thái tô xanh (ổn).
         public static readonly string[] TrangThaiTot =
         {
-            TrangThaiDaThanhToan, TrangThaiHoatDong, TrangThaiDangKinhDoanh, TrangThaiDaDuyet
+            TrangThaiDaThanhToan, TrangThaiHoatDong, TrangThaiDangKinhDoanh, TrangThaiDaDuyet, TrangThaiKMDangChay
         };
 
         // Nhóm trạng thái tô vàng (cần chú ý).
         public static readonly string[] TrangThaiCanChuY =
         {
-            TrangThaiChoDuyet, TrangThaiSapHetHan, TrangThaiDuoiMucToiThieu
+            TrangThaiChoDuyet, TrangThaiSapHetHan, TrangThaiDuoiMucToiThieu, TrangThaiKMSapDienRa
         };
 
         // Nhóm trạng thái tô đỏ (lỗi, đã hủy, ngừng).
         public static readonly string[] TrangThaiXau =
         {
             TrangThaiDaHuy, TrangThaiNgungHoatDong, TrangThaiNgungKinhDoanh, TrangThaiTuChoi, TrangThaiHetHan,
-            TrangThaiKhoa, TrangThaiNghiViec
+            TrangThaiKhoa, TrangThaiNghiViec, TrangThaiKMDaKetThuc, TrangThaiKMDaTat
         };
     }
 }
