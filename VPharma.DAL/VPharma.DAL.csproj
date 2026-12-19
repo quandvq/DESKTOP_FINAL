@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="utf-8"?>
+﻿<?xml version="1.0" encoding="utf-8"?>
 <Project ToolsVersion="15.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
   <Import Project="$(MSBuildExtensionsPath)\$(MSBuildToolsVersion)\Microsoft.Common.props" Condition="Exists('$(MSBuildExtensionsPath)\$(MSBuildToolsVersion)\Microsoft.Common.props')" />
   <PropertyGroup>
@@ -12,6 +12,7 @@
     <TargetFrameworkVersion>v4.8</TargetFrameworkVersion>
     <FileAlignment>512</FileAlignment>
     <Deterministic>true</Deterministic>
+    
   </PropertyGroup>
   <PropertyGroup Condition=" '$(Configuration)|$(Platform)' == 'Debug|AnyCPU' ">
     <DebugSymbols>true</DebugSymbols>
@@ -32,8 +33,13 @@
   </PropertyGroup>
   <ItemGroup>
     <Reference Include="System" />
+    <Reference Include="System.ComponentModel.DataAnnotations" />
     <Reference Include="System.Configuration" />
     <Reference Include="System.Core" />
+    <Reference Include="System.Data.Linq" />
+    <Reference Include="System.Runtime.Serialization" />
+    <Reference Include="System.Security" />
+    <Reference Include="System.Data.Linq" />
     <Reference Include="System.Xml.Linq" />
     <Reference Include="System.Data.DataSetExtensions" />
     <Reference Include="Microsoft.CSharp" />
@@ -42,30 +48,75 @@
     <Reference Include="System.Xml" />
   </ItemGroup>
   <ItemGroup>
+    <Compile Include="DashboardDAL.cs" />
+    <Compile Include="BanHang\DALBanHang.cs" />
+    <Compile Include="BanHang\DALHoaDon.cs" />
+    <Compile Include="BanHang\TraHangDAL.cs" />
+    <Compile Include="BaoCao\BaoCaoDAL.cs" />
     <Compile Include="DataProvider.cs" />
     <Compile Include="Kho\NhapKhoDAL.cs" />
+    <Compile Include="KhuyenMai\DALKhuyenMai.cs" />
+    <Compile Include="Kho\TonKhoDAL.cs" />
+    <Compile Include="HeThong\PhanQuyenDAL.cs" />
+    <Compile Include="HeThong\TaiKhoanDAL.cs" />
+    <Compile Include="KhachHang\KhachHangDAL.cs" />
+    <Compile Include="Kho\XuatHuyDAL.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />
+    <Compile Include="Properties\Settings.Designer.cs">
+      <AutoGen>True</AutoGen>
+      <DesignTimeSharedInput>True</DesignTimeSharedInput>
+      <DependentUpon>Settings.settings</DependentUpon>
+    </Compile>
+    <Compile Include="VPharma.designer.cs">
+      <AutoGen>True</AutoGen>
+      <DesignTime>True</DesignTime>
+      <DependentUpon>VPharma.dbml</DependentUpon>
+    </Compile>
+    <Compile Include="SanPham\DonViTinhDAL.cs" />
+    <Compile Include="SanPham\NhaSanXuatDAL.cs" />
+    <Compile Include="SanPham\NhomSanPhamDAL.cs" />
+    <Compile Include="Properties\Settings.Designer.cs">
+      <AutoGen>True</AutoGen>
+      <DesignTimeSharedInput>True</DesignTimeSharedInput>
+      <DependentUpon>Settings.settings</DependentUpon>
+    </Compile>
+    <Compile Include="VPharma.designer.cs">
+      <AutoGen>True</AutoGen>
+      <DesignTime>True</DesignTime>
+      <DependentUpon>VPharma.dbml</DependentUpon>
+    </Compile>
   </ItemGroup>
   <ItemGroup>
+    <None Include="Properties\Settings.settings">
+      <Generator>SettingsSingleFileGenerator</Generator>
+      <LastGenOutput>Settings.Designer.cs</LastGenOutput>
+    </None>
     <None Include="SQL\00_ResetDatabase.sql" />
     <None Include="SQL\01_Schema.sql" />
     <None Include="SQL\02_SeedData.sql" />
     <None Include="SQL\03_TruyVanBaoCao.sql" />
+    <None Include="VPharma.dbml">
+      <Generator>MSLinqToSQLGenerator</Generator>
+      <LastGenOutput>VPharma.designer.cs</LastGenOutput>
+      <SubType>Designer</SubType>
+    </None>
+    <None Include="VPharma.dbml.layout">
+      <DependentUpon>VPharma.dbml</DependentUpon>
+    </None>
   </ItemGroup>
-  <ItemGroup>
-    <Folder Include="BanHang\" />
-    <Folder Include="BaoCao\" />
-    <Folder Include="HeThong\" />
-    <Folder Include="KhachHang\" />
-    <Folder Include="KhuyenMai\" />
+  <ItemGroup> 
     <Folder Include="NhanVien\" />
-    <Folder Include="SanPham\" />
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\VPharma.DTO\VPharma.DTO.csproj">
       <Project>{C8BBF6C2-D3AE-4B67-917C-E3F3558BCED0}</Project>
       <Name>VPharma.DTO</Name>
     </ProjectReference>
+  </ItemGroup>
+  <ItemGroup>
+    <Service Include="{3259AA49-8AA1-44D3-9025-A0B520596A8C}" />
+    <Service Include="{508349B6-6B84-4DF5-91F0-309BEEBAD82D}" />
+    <Service Include="{3259AA49-8AA1-44D3-9025-A0B520596A8C}" />
   </ItemGroup>
   <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
 </Project>

@@ -1,0 +1,60 @@
+﻿using System;
+using System.Collections.Generic;
+
+namespace VPharma.DTO.BanHang
+{
+    public class GioHangItemDTO
+    {
+        public int MaSanPham { get; set; }
+        public string MaVach { get; set; }
+        public string TenSanPham { get; set; }
+        public bool LaThuocKeDon { get; set; }
+        public int MaLo { get; set; }
+        public string SoLo { get; set; }
+        public DateTime HanSuDung { get; set; }
+        public int TonKhoLo { get; set; }
+        public int SoLuong { get; set; }
+        public decimal DonGia { get; set; }
+        public decimal GiamGiaDong { get; set; } // KM sản phẩm cao nhất
+        public int? MaKhuyenMaiSP { get; set; }
+        public decimal ThanhTien => (SoLuong * DonGia) - GiamGiaDong;
+    }
+
+    public class HoaDonDTO
+    {
+        public int MaHoaDon { get; set; }
+        public string SoHoaDon { get; set; }
+        public DateTime NgayLap { get; set; }
+        public int MaNhanVien { get; set; }
+        public string TenNhanVien { get; set; }
+        public int? MaKhachHang { get; set; }
+        public string TenKhachHang { get; set; }
+        public string SoDienThoaiKH { get; set; }
+        public int? MaKhuyenMai { get; set; }
+        public int? MaVoucher { get; set; }
+        public decimal TongTienHang { get; set; }
+        public decimal TienGiamKhuyenMai { get; set; }
+        public decimal TienGiamVoucher { get; set; }
+        public decimal TongThanhToan { get; set; }
+        public string PhuongThucTT { get; set; } // Tiền mặt / Chuyển khoản
+        public decimal TienKhachDua { get; set; }
+        public decimal TienThoi { get; set; }
+        public int DiemCong { get; set; }
+        public bool DaXacNhanKeDon { get; set; }
+        public DateTime? ThoiDiemXacNhan { get; set; }
+        public string TrangThai { get; set; } // Đã thanh toán / Chờ duyệt hủy / Đã hủy
+    }
+
+    public class ChiTietHoaDonDTO
+    {
+        public int MaHoaDon { get; set; }
+        public int MaLo { get; set; }
+        public string TenSanPham { get; set; }
+        public string SoLo { get; set; }
+        public int SoLuong { get; set; }
+        public decimal DonGia { get; set; }
+        public decimal TienGiam { get; set; }
+        public decimal ThanhTien { get; set; }
+        public int SoLuongDaTra { get; set; }
+    }
+}
