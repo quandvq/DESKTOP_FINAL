@@ -154,9 +154,10 @@ namespace VPharma.GUI
         {
             ThemCot(dgvTheoLo, "TenSanPham", "Sản phẩm", 26);
             ThemCot(dgvTheoLo, "SoLo", "Số lô", 11);
+            dgvTheoLo.Columns["SoLo"].DefaultCellStyle.Font = ThemeManager.MonoFont;
             ThemCot(dgvTheoLo, "NgayNhap", "Ngày nhập", 11, "dd/MM/yyyy");
             ThemCot(dgvTheoLo, "HanSuDung", "Hạn dùng", 11, "dd/MM/yyyy");
-            ThemCot(dgvTheoLo, "SoNgayCon", "Còn (ngày)", 9, "N0", true);
+            ThemCot(dgvTheoLo, "SoNgayCon", "Còn (ngày)", 12, "N0", true);
             ThemCot(dgvTheoLo, "SoLuongTon", "Tồn", 7, "N0", true);
             ThemCot(dgvTheoLo, "GiaNhap", "Giá nhập", 10, "N0", true);
             ThemCot(dgvTheoLo, "TrangThai", "Trạng thái", 14);
@@ -213,28 +214,36 @@ namespace VPharma.GUI
             dgv.ReadOnly = true;
             dgv.AllowUserToDeleteRows = false;
             dgv.CellFormatting += dgv_CellFormatting;
+            dgv.CellPainting += dgv_CellPainting;
         }
 
-        // Tô màu ô "Trạng thái" / "Cảnh báo" theo MauCanhBao do BLL tính
-        private void dgv_CellFormatting(object sender, DataGridViewCellFormattingEventArgs e)
+        // Ô "Trạng thái" / "Cảnh báo" vẽ thành badge viên thuốc theo MauCanhBao do BLL tính.
+        private void dgv_CellPainting(object sender, DataGridViewCellPaintingEventArgs e)
         {
             var dgv = (DataGridView)sender;
-            if (e.RowIndex < 0) return;
-
+            if (e.RowIndex < 0 || e.ColumnIndex < 0) return;
             string tenCot = dgv.Columns[e.ColumnIndex].Name;
             if (tenCot != "TrangThai" && tenCot != "CanhBao") return;
 
             var dong = dgv.Rows[e.RowIndex].DataBoundItem as ICoMauCanhBao;
             if (dong == null) return;
+            ThemeManager.VeBadgeTrongO(e, LayMucCanhBao(dong.MauCanhBao));
+        }
 
-            Color nen, chu;
-            LayMau(dong.MauCanhBao, out nen, out chu);
+        // Cột "Còn (ngày)": âm (đã hết hạn) chữ Danger; còn trong ngưỡng cảnh báo chữ OnWarning.
+        private void dgv_CellFormatting(object sender, DataGridViewCellFormattingEventArgs e)
+        {
+            var dgv = (DataGridView)sender;
+            if (e.RowIndex < 0 || e.ColumnIndex < 0) return;
+            if (dgv.Columns[e.ColumnIndex].Name != "SoNgayCon" || e.Value == null) return;
 
-            e.CellStyle.BackColor = nen;
-            e.CellStyle.ForeColor = chu;
-            // Giữ nguyên màu khi dòng đang được chọn
-            e.CellStyle.SelectionBackColor = nen;
-            e.CellStyle.SelectionForeColor = chu;
+            int soNgay;
+            if (!int.TryParse(Convert.ToString(e.Value), out soNgay)) return;
+            Color? mau = soNgay < 0 ? ThemeManager.Danger
+                : soNgay <= bll.LayNgayCanhBao() ? ThemeManager.OnWarning : (Color?)null;
+            if (mau == null) return;
+            e.CellStyle.ForeColor = mau.Value;
+            e.CellStyle.SelectionForeColor = mau.Value;
         }
 
         // Mức cảnh báo của TonKhoBLL -> mức trạng thái badge.
@@ -250,35 +259,12 @@ namespace VPharma.GUI
             }
         }
 
-        // Mức cảnh báo -> cặp màu nền/chữ của badge.
-        private static void LayMau(int mau, out Color nen, out Color chu)
-        {
-            var mauBadge = ThemeManager.LayMauBadge(LayMucCanhBao(mau));
-            nen = mauBadge.Nen;
-            chu = mauBadge.Chu;
-        }
-
         protected override void ApplyTheme()
         {
-            cboNhom.Font = ThemeManager.BodyFont;
+            // Ba badge đếm dưới tab "Theo lô" (VChip: hết hạn = Lỗi, còn gấp / sắp hết hạn = Chú ý) đặt màu trong Designer.
             lblGhiChu.ForeColor = ThemeManager.TextMuted;
-
-            foreach (TabPage tp in tabMain.TabPages)
-                tp.BackColor = ThemeManager.Surface;
-
-            // Ba nhãn đếm dưới tab "Theo lô" dùng cùng cặp màu với ô cảnh báo trong lưới
-            ToMauNhanDem(lblHetHan, TonKhoBLL.MAU_DO);
-            ToMauNhanDem(lblHanGap, TonKhoBLL.MAU_CAM);
-            ToMauNhanDem(lblSapHetHan, TonKhoBLL.MAU_VANG);
-        }
-
-        private static void ToMauNhanDem(Label lbl, int mau)
-        {
-            Color nen, chu;
-            LayMau(mau, out nen, out chu);
-            lbl.BackColor = nen;
-            lbl.ForeColor = chu;
-            lbl.Font = ThemeManager.NoteBoldFont;
+            lblGhiChu.Font = ThemeManager.NoteFont;
+            UiHelpers.DatGoiY(txtTimKiem, "Tìm sản phẩm");
         }
     }
 }
