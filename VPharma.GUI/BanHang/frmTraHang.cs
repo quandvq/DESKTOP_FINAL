@@ -10,6 +10,8 @@ namespace VPharma.GUI.BanHang
     {
         private static readonly CultureInfo VN = new CultureInfo("vi-VN");
         private const string GachNgang = "—";
+        // Đuôi đánh dấu thuốc kê đơn trong ô Sản phẩm; được vẽ thành badge mức Lỗi.
+        private const string DAU_KE_DON = "  [Kê đơn – không nhận trả]";
 
         private readonly TraHangBLL _bll = new TraHangBLL();
         private HoaDonTraDTO _hoaDon;  
@@ -23,10 +25,6 @@ namespace VPharma.GUI.BanHang
         public frmTraHang()
         {
             InitializeComponent();
-            colSanPham.AutoSizeMode = DataGridViewAutoSizeColumnMode.None;
-            colSanPham.MinimumWidth = 380;
-            colSanPham.AutoSizeMode = DataGridViewAutoSizeColumnMode.Fill;
-
             CaiDatLuoi();
             GanSuKien();
             LamLai();
@@ -52,12 +50,52 @@ namespace VPharma.GUI.BanHang
 
         protected override void ApplyTheme()
         {
-            label5.Font = ThemeManager.NoteBoldFont;
+            // Khối tổng: nền HeaderBackground; điểm thu hồi màu OnWarning, tổng tiền hoàn AmountFont màu Primary.
+            groupBox2.BackColor = ThemeManager.HeaderBackground;
+            groupBox2.Paint += (s, e) => ControlPaint.DrawBorder(e.Graphics, groupBox2.ClientRectangle, ThemeManager.Border, ButtonBorderStyle.Solid);
+            label5.Font = ThemeManager.CaptionFont;
             label5.ForeColor = ThemeManager.TextMuted;
-            lblGiaTriDiem.Font = ThemeManager.NoteBoldFont;
-            lblGiaTriDiem.ForeColor = ThemeManager.Primary;
+            lblGiaTriDiem.Font = ThemeManager.BodyBoldFont;
+            lblGiaTriDiem.ForeColor = ThemeManager.OnWarning;
             lblGiaTriTien.Font = ThemeManager.AmountFont;
             lblGiaTriTien.ForeColor = ThemeManager.Primary;
+            colTienHoan.DefaultCellStyle.Alignment = DataGridViewContentAlignment.MiddleRight;
+            colTienHoan.DefaultCellStyle.Font = ThemeManager.BodyBoldFont;
+            colDaMua.DefaultCellStyle.Alignment = DataGridViewContentAlignment.MiddleRight;
+            colDaTra.DefaultCellStyle.Alignment = DataGridViewContentAlignment.MiddleRight;
+            colSLTra.DefaultCellStyle.Alignment = DataGridViewContentAlignment.MiddleCenter;
+
+            UiHelpers.DatGoiY(txtSoHoaDon, "Nhập số hóa đơn (Enter để tra cứu)");
+            UiHelpers.DatGoiY(txtLyDo, "Nhập lý do khách trả hàng");
+        }
+
+        // Ô Sản phẩm của thuốc kê đơn: vẽ tên rồi badge "Kê đơn – không nhận trả" mức Lỗi.
+        private void dgvSanPham_CellPainting(object sender, DataGridViewCellPaintingEventArgs e)
+        {
+            if (e.RowIndex < 0 || e.ColumnIndex != colSanPham.Index) return;
+            string giaTri = Convert.ToString(e.Value);
+            if (!giaTri.EndsWith(DAU_KE_DON)) return;
+
+            string ten = giaTri.Substring(0, giaTri.Length - DAU_KE_DON.Length);
+            string nhan = DAU_KE_DON.Trim().Trim('[', ']');
+            e.PaintBackground(e.CellBounds, true);
+            bool dangChon = (e.State & DataGridViewElementStates.Selected) != 0;
+            var mauChu = dangChon ? e.CellStyle.SelectionForeColor : e.CellStyle.ForeColor;
+
+            int rongBadge = TextRenderer.MeasureText(nhan, ThemeManager.StatusFont).Width + 16;
+            int rongToiDa = Math.Max(20, e.CellBounds.Width - 6 - rongBadge - 8);
+            int rongTen = Math.Min(rongToiDa, TextRenderer.MeasureText(e.Graphics, ten, e.CellStyle.Font,
+                new System.Drawing.Size(int.MaxValue, e.CellBounds.Height), TextFormatFlags.NoPrefix).Width);
+            var khungChu = new System.Drawing.Rectangle(e.CellBounds.X + 6, e.CellBounds.Y, rongTen, e.CellBounds.Height);
+            TextRenderer.DrawText(e.Graphics, ten, e.CellStyle.Font, khungChu, mauChu,
+                TextFormatFlags.Left | TextFormatFlags.VerticalCenter | TextFormatFlags.EndEllipsis | TextFormatFlags.NoPrefix);
+
+            int xBadge = khungChu.Right + 6;
+            var khungBadge = new System.Drawing.Rectangle(xBadge, e.CellBounds.Y, e.CellBounds.Right - xBadge, e.CellBounds.Height);
+            var mau = ThemeManager.LayMauBadge(MucTrangThai.Loi);
+            ThemeManager.VeVienThuoc(e.Graphics, khungBadge, nhan, ThemeManager.StatusFont, mau.Nen, mau.Chu,
+                System.Drawing.ContentAlignment.MiddleLeft, 8);
+            e.Handled = true;
         }
 
       
@@ -160,6 +198,7 @@ namespace VPharma.GUI.BanHang
 
             lblThongTinHoaDon.Text = string.Format("Ngày mua {0:dd/MM/yyyy} · Khách: {1} · {2}",
                 _hoaDon.NgayLap, _hoaDon.TenKhachHang, hanTra);
+            lblThongTinHoaDon.Visible = true;
         }
 
         private void NapLuoi()
@@ -177,10 +216,8 @@ namespace VPharma.GUI.BanHang
 
                 if (ct.KeDon)
                 {
-                    DataGridViewCell o = row.Cells["colSanPham"];
-                    o.Value = ct.TenSanPham + "  [Kê đơn – không nhận trả]";
-                    o.Style.ForeColor = ThemeManager.Danger;
-                    o.Style.SelectionForeColor = ThemeManager.Danger;
+                    row.Cells["colSanPham"].Value = ct.TenSanPham + DAU_KE_DON;
+                    row.DefaultCellStyle.BackColor = ThemeManager.HeaderBackground;
                 }
 
                 if (ct.ChoPhepTra)
@@ -223,6 +260,7 @@ namespace VPharma.GUI.BanHang
             _hoaDon = null;
             dgvSanPham.Rows.Clear();
             lblThongTinHoaDon.Text = "";
+            lblThongTinHoaDon.Visible = false;
             CapNhatTong();
         }
 
