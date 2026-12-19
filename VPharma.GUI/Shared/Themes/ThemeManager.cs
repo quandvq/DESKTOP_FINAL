@@ -92,7 +92,38 @@ namespace VPharma.GUI
                 }
                 else if (c is ComboBox)
                 {
-                    ((ComboBox)c).FlatStyle = FlatStyle.Flat;
+                    StyleComboBox((ComboBox)c);
+                }
+                else if (c is DateTimePicker)
+                {
+                    StyleDateTimePicker((DateTimePicker)c);
+                }
+                else if (c is NumericUpDown)
+                {
+                    StyleNumericUpDown((NumericUpDown)c);
+                }
+                else if (c is CheckBox || c is RadioButton)
+                {
+                    ((ButtonBase)c).FlatStyle = FlatStyle.Flat;
+                    c.ForeColor = TextMain;
+                }
+                else if (c is ListBox)
+                {
+                    var list = (ListBox)c;
+                    list.BorderStyle = BorderStyle.FixedSingle;
+                    list.BackColor = Surface;
+                    list.ForeColor = TextMain;
+                }
+                else if (c is TreeView)
+                {
+                    var tree = (TreeView)c;
+                    tree.BorderStyle = BorderStyle.FixedSingle;
+                    tree.BackColor = Surface;
+                    tree.ForeColor = TextMain;
+                }
+                else if (c is TabControl)
+                {
+                    StyleTabControl((TabControl)c);
                 }
                 else if (c is DataGridView)
                 {
@@ -110,8 +141,9 @@ namespace VPharma.GUI
                     }
                 }
 
-                // Không duyệt vào bên trong bảng (thanh cuộn, ô đang sửa) vì StyleGrid đã lo phần này.
-                if (c.HasChildren && !(c is DataGridView)) ApplyChildren(c.Controls);
+                // Không duyệt vào bên trong bảng (thanh cuộn, ô đang sửa) vì StyleGrid đã lo phần này,
+                // và bên trong NumericUpDown (ô sửa bên trong là TextBox, áp StyleTextBox sẽ thành hai lớp viền).
+                if (c.HasChildren && !(c is DataGridView) && !(c is NumericUpDown)) ApplyChildren(c.Controls);
             }
         }
 
@@ -211,6 +243,52 @@ namespace VPharma.GUI
             textBox.BackColor = textBox.ReadOnly ? HeaderBackground : Surface;
             textBox.ForeColor = TextMain;
             textBox.Font = BodyFont;
+        }
+
+        // Áp style cho ô chọn: phẳng, nền trắng, chữ màu chính.
+        public static void StyleComboBox(ComboBox comboBox)
+        {
+            if (comboBox == null) return;
+
+            comboBox.FlatStyle = FlatStyle.Flat;
+            comboBox.BackColor = Surface;
+            comboBox.ForeColor = TextMain;
+        }
+
+        // Áp style cho ô chọn ngày: phông nội dung, lịch thả xuống cùng màu với ô nhập.
+        // Phần ô hiển thị ngày do Windows tự vẽ nên không đổi được màu nền.
+        public static void StyleDateTimePicker(DateTimePicker picker)
+        {
+            if (picker == null) return;
+
+            picker.Font = BodyFont;
+            picker.CalendarMonthBackground = Surface;
+            picker.CalendarForeColor = TextMain;
+        }
+
+        // Áp style cho ô nhập số: giống ô nhập chữ (viền mảnh, nền trắng, phông nội dung).
+        public static void StyleNumericUpDown(NumericUpDown numeric)
+        {
+            if (numeric == null) return;
+
+            numeric.BorderStyle = BorderStyle.FixedSingle;
+            numeric.BackColor = numeric.ReadOnly ? HeaderBackground : Surface;
+            numeric.ForeColor = TextMain;
+            numeric.Font = BodyFont;
+        }
+
+        // Áp style cho thẻ tab: tiêu đề tab dùng phông nút, trang con nền như nền trang.
+        // Trang con đặt lại phông nội dung để điều khiển bên trong không kế thừa phông đậm của tiêu đề tab.
+        public static void StyleTabControl(TabControl tabControl)
+        {
+            if (tabControl == null) return;
+
+            tabControl.Font = ButtonFont;
+            foreach (TabPage page in tabControl.TabPages)
+            {
+                page.BackColor = PageBackground;
+                page.Font = BodyFont;
+            }
         }
 
         // Áp style cho bảng: tiêu đề nền nhạt, dòng cao 36px, chỉ kẻ ngang, chọn cả dòng.
