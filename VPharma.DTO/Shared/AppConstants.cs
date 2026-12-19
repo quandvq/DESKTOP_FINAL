@@ -32,23 +32,41 @@ namespace VPharma.DTO
         public const string TrangThaiKMDaKetThuc = "Đã kết thúc";
         public const string TrangThaiKMDaTat = "Đã tắt";
 
-        // Nhóm trạng thái tô xanh (ổn).
+        // Trạng thái hóa đơn đang chờ chủ nhà thuốc duyệt yêu cầu hủy.
+        public const string TrangThaiChoDuyetHuy = "Chờ duyệt hủy";
+
+        // Các nhóm dưới đây không được trùng phần tử: ThemeManager.LayMucTrangThai trả về nhóm đầu tiên chứa trạng thái.
+        // Trạng thái không thuộc nhóm nào hiện màu trung tính (xám).
+
+        // Nhóm Tốt: badge xanh.
         public static readonly string[] TrangThaiTot =
         {
             TrangThaiDaThanhToan, TrangThaiHoatDong, TrangThaiDangKinhDoanh, TrangThaiDaDuyet, TrangThaiKMDangChay
         };
 
-        // Nhóm trạng thái tô vàng (cần chú ý).
+        // Nhóm Chú ý: badge vàng (sắp hết, cần xử lý).
         public static readonly string[] TrangThaiCanChuY =
         {
-            TrangThaiChoDuyet, TrangThaiSapHetHan, TrangThaiDuoiMucToiThieu, TrangThaiKMSapDienRa
+            TrangThaiSapHetHan, TrangThaiDuoiMucToiThieu, TrangThaiChoDuyetHuy
         };
 
-        // Nhóm trạng thái tô đỏ (lỗi, đã hủy, ngừng).
+        // Nhóm Lỗi: badge đỏ (đã hủy, ngừng, hết hạn, bị khóa).
         public static readonly string[] TrangThaiXau =
         {
             TrangThaiDaHuy, TrangThaiNgungHoatDong, TrangThaiNgungKinhDoanh, TrangThaiTuChoi, TrangThaiHetHan,
-            TrangThaiKhoa, TrangThaiNghiViec, TrangThaiKMDaKetThuc, TrangThaiKMDaTat
+            TrangThaiKhoa, TrangThaiKMDaTat
+        };
+
+        // Nhóm Thông tin: badge tím (sắp diễn ra, đang chờ).
+        public static readonly string[] TrangThaiThongTin =
+        {
+            TrangThaiKMSapDienRa, TrangThaiChoDuyet
+        };
+
+        // Nhóm Trung tính: badge xám (đã xong, không còn hiệu lực nhưng không phải lỗi).
+        public static readonly string[] TrangThaiTrungTinh =
+        {
+            TrangThaiNghiViec, TrangThaiKMDaKetThuc
         };
     }
 }

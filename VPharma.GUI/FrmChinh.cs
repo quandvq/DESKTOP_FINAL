@@ -164,32 +164,16 @@ namespace VPharma.GUI
             }
         }
 
-        // 0 = xanh lá, 1 = đỏ, 2 = cam, 3 = vàng, -1 = xanh dương nhạt
+        // 0 = Tot, 1 = Loi, 2 và 3 = ChuY, -1 = ThongTin
         private void ToMauTagKpi(Label lbl, int mucDo)
         {
-            switch (mucDo)
-            {
-                case 0:
-                    lbl.BackColor = ThemeManager.SuccessBackground;
-                    lbl.ForeColor = ThemeManager.Success;
-                    break;
-                case 1:
-                    lbl.BackColor = ThemeManager.DangerBackground;
-                    lbl.ForeColor = ThemeManager.Danger;
-                    break;
-                case 2:
-                    lbl.BackColor = ThemeManager.CautionBackground;
-                    lbl.ForeColor = ThemeManager.Caution;
-                    break;
-                case 3:
-                    lbl.BackColor = ThemeManager.WarningBackground;
-                    lbl.ForeColor = ThemeManager.Warning;
-                    break;
-                default:
-                    lbl.BackColor = ThemeManager.MenuActiveBackground;
-                    lbl.ForeColor = ThemeManager.MenuActiveText;
-                    break;
-            }
+            MucTrangThai muc = mucDo == 0 ? MucTrangThai.Tot
+                : mucDo == 1 ? MucTrangThai.Loi
+                : mucDo == 2 || mucDo == 3 ? MucTrangThai.ChuY
+                : MucTrangThai.ThongTin;
+            var mau = ThemeManager.LayMauBadge(muc);
+            lbl.BackColor = mau.Nen;
+            lbl.ForeColor = mau.Chu;
         }
 
         private void HienThiDashboard()
@@ -394,22 +378,9 @@ namespace VPharma.GUI
             }
             else if (colName == "colCanhBao")
             {
-                Color nen, chu;
-                if (item.MauCanhBao == 1)
-                {
-                    nen = ThemeManager.DangerBackground;
-                    chu = ThemeManager.Danger;
-                }
-                else if (item.MauCanhBao == 2)
-                {
-                    nen = ThemeManager.CautionBackground;
-                    chu = ThemeManager.Caution;
-                }
-                else
-                {
-                    nen = ThemeManager.WarningBackground;
-                    chu = ThemeManager.Warning;
-                }
+                // 1 = đã hết hạn / hết hàng (Loi); 2, 3 = sắp hết hạn, dưới mức tối thiểu (ChuY).
+                var mau = ThemeManager.LayMauBadge(item.MauCanhBao == 1 ? MucTrangThai.Loi : MucTrangThai.ChuY);
+                Color nen = mau.Nen, chu = mau.Chu;
 
                 e.CellStyle.BackColor = nen;
                 e.CellStyle.ForeColor = chu;

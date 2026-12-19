@@ -237,20 +237,25 @@ namespace VPharma.GUI
             e.CellStyle.SelectionForeColor = chu;
         }
 
-        // Mức cảnh báo -> cặp màu nền/chữ của ThemeManager
-        private static void LayMau(int mau, out Color nen, out Color chu)
+        // Mức cảnh báo của TonKhoBLL -> mức trạng thái badge.
+        // Đỏ (đã hết hạn) = Loi; cam (còn <= 30 ngày) và vàng (sắp hết hạn) = ChuY; còn hạn = Tot.
+        private static MucTrangThai LayMucCanhBao(int mau)
         {
             switch (mau)
             {
-                case TonKhoBLL.MAU_DO:      // đỏ
-                    nen = ThemeManager.DangerBackground; chu = ThemeManager.Danger; break;
-                case TonKhoBLL.MAU_CAM:     // cam
-                    nen = ThemeManager.CautionBackground; chu = ThemeManager.Caution; break;
-                case TonKhoBLL.MAU_VANG:    // vàng
-                    nen = ThemeManager.WarningBackground; chu = ThemeManager.Warning; break;
-                default:                    // xanh lá
-                    nen = ThemeManager.SuccessBackground; chu = ThemeManager.Success; break;
+                case TonKhoBLL.MAU_DO: return MucTrangThai.Loi;
+                case TonKhoBLL.MAU_CAM:
+                case TonKhoBLL.MAU_VANG: return MucTrangThai.ChuY;
+                default: return MucTrangThai.Tot;
             }
+        }
+
+        // Mức cảnh báo -> cặp màu nền/chữ của badge.
+        private static void LayMau(int mau, out Color nen, out Color chu)
+        {
+            var mauBadge = ThemeManager.LayMauBadge(LayMucCanhBao(mau));
+            nen = mauBadge.Nen;
+            chu = mauBadge.Chu;
         }
 
         protected override void ApplyTheme()
