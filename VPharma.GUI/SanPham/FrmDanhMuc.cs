@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.Drawing;
 using System.Windows.Forms;
 using VPharma.BLL;
 using VPharma.DTO;
@@ -42,10 +43,46 @@ namespace VPharma.GUI
             tabNhom.BackColor = ThemeManager.PageBackground;
             tabNSX.BackColor = ThemeManager.PageBackground;
             tabDVT.BackColor = ThemeManager.PageBackground;
-            lblTieuDe.Font = ThemeManager.LargeTitleFont;
-            lblSoSanPham.ForeColor = ThemeManager.TextMuted;
-            lblSoSanPhamNSX.ForeColor = ThemeManager.TextMuted;
-            lblSoSanPhamDVT.ForeColor = ThemeManager.TextMuted;
+            tvNhom.BackColor = ThemeManager.Surface;
+        }
+
+        // Hộp ghi chú (VInfoBox Chú ý): chỉ hiện khi đang có sản phẩm, vì khi đó không xóa được.
+        private static void HienSoSanPham(VInfoBox hop, int soSanPham, string doiTuong)
+        {
+            hop.NoiDung = "Đang có " + soSanPham + " sản phẩm " + doiTuong + ", không thể xóa.";
+            hop.Visible = soSanPham > 0;
+        }
+
+        // Cây nhóm: nút cha nền HeaderBackground chữ đậm, nút đang chọn nền MenuActiveBackground.
+        private void tvNhom_DrawNode(object sender, DrawTreeNodeEventArgs e)
+        {
+            if (e.Node == null || e.Bounds.Height <= 0) return;
+            Graphics g = e.Graphics;
+            var dong = new Rectangle(0, e.Bounds.Y + 2, tvNhom.ClientSize.Width - 1, e.Bounds.Height - 4);
+            using (var nenO = new SolidBrush(ThemeManager.Surface)) g.FillRectangle(nenO, new Rectangle(0, e.Bounds.Y, tvNhom.ClientSize.Width, e.Bounds.Height));
+
+            bool laCha = e.Node.Nodes.Count > 0;
+            bool dangChon = (e.State & TreeNodeStates.Selected) != 0;
+            Color nen = dangChon ? ThemeManager.MenuActiveBackground : laCha ? ThemeManager.HeaderBackground : ThemeManager.Surface;
+            if (nen != ThemeManager.Surface)
+            {
+                g.SmoothingMode = System.Drawing.Drawing2D.SmoothingMode.AntiAlias;
+                using (var path = ThemeManager.TaoDuongBoGoc(dong, 8))
+                using (var b = new SolidBrush(nen)) g.FillPath(b, path);
+                g.SmoothingMode = System.Drawing.Drawing2D.SmoothingMode.Default;
+            }
+
+            int x = 12 + e.Node.Level * tvNhom.Indent;
+            Color chu = dangChon ? ThemeManager.MenuActiveText : ThemeManager.TextMain;
+            if (laCha)
+            {
+                string mui = e.Node.IsExpanded ? "▾" : "▸";
+                TextRenderer.DrawText(g, mui, ThemeManager.BodyFont, new Rectangle(x, dong.Y, 16, dong.Height), chu,
+                    TextFormatFlags.VerticalCenter | TextFormatFlags.Left | TextFormatFlags.NoPadding);
+            }
+            Font font = laCha || dangChon ? ThemeManager.BodyBoldFont : ThemeManager.BodyFont;
+            TextRenderer.DrawText(g, e.Node.Text, font, new Rectangle(x + 18, dong.Y, dong.Right - x - 18, dong.Height), chu,
+                TextFormatFlags.VerticalCenter | TextFormatFlags.Left | TextFormatFlags.EndEllipsis | TextFormatFlags.NoPadding);
         }
 
         protected override void OnRuntimeLoad()
@@ -101,7 +138,7 @@ namespace VPharma.GUI
             tvNhom.SelectedNode = null;
             txtTenNhom.Clear();
             cboNhomCha.SelectedIndex = 0;
-            lblSoSanPham.Text = "";
+            lblSoSanPham.Visible = false;
             btnXoaNhom.Enabled = false;
         }
 
@@ -114,7 +151,7 @@ namespace VPharma.GUI
             maNhomDangChon = nhom.MaNhom;
             txtTenNhom.Text = nhom.TenNhom;
             cboNhomCha.SelectedValue = nhom.MaNhomCha ?? 0;
-            lblSoSanPham.Text = "Số sản phẩm thuộc nhóm này: " + nhomBll.DemSanPham(nhom.MaNhom);
+            HienSoSanPham(lblSoSanPham, nhomBll.DemSanPham(nhom.MaNhom), "thuộc nhóm này");
             btnXoaNhom.Enabled = true;
         }
 
@@ -172,7 +209,7 @@ namespace VPharma.GUI
             dgvNSX.ClearSelection();
             txtTenNSX.Clear();
             txtQuocGia.Clear();
-            lblSoSanPhamNSX.Text = "";
+            lblSoSanPhamNSX.Visible = false;
             btnXoaNSX.Enabled = false;
         }
 
@@ -185,7 +222,7 @@ namespace VPharma.GUI
             maNSXDangChon = nsx.MaNSX;
             txtTenNSX.Text = nsx.TenNSX;
             txtQuocGia.Text = nsx.QuocGia;
-            lblSoSanPhamNSX.Text = "Số sản phẩm của nhà sản xuất này: " + nsxBll.DemSanPham(nsx.MaNSX);
+            HienSoSanPham(lblSoSanPhamNSX, nsxBll.DemSanPham(nsx.MaNSX), "của nhà sản xuất này");
             btnXoaNSX.Enabled = true;
         }
 
@@ -240,7 +277,7 @@ namespace VPharma.GUI
             maDVTDangChon = 0;
             dgvDVT.ClearSelection();
             txtTenDVT.Clear();
-            lblSoSanPhamDVT.Text = "";
+            lblSoSanPhamDVT.Visible = false;
             btnXoaDVT.Enabled = false;
         }
 
@@ -252,7 +289,7 @@ namespace VPharma.GUI
 
             maDVTDangChon = dvt.MaDVT;
             txtTenDVT.Text = dvt.TenDVT;
-            lblSoSanPhamDVT.Text = "Số sản phẩm dùng đơn vị này: " + dvtBll.DemSanPham(dvt.MaDVT);
+            HienSoSanPham(lblSoSanPhamDVT, dvtBll.DemSanPham(dvt.MaDVT), "dùng đơn vị này");
             btnXoaDVT.Enabled = true;
         }
 
