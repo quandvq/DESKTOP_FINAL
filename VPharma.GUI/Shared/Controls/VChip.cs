@@ -24,7 +24,9 @@ namespace VPharma.GUI
         ThongTin,
         TrungTinh,
         // Không nền, chữ trắng Semibold 11 (đặt trên dải màu Primary hoặc thanh bên).
-        TrenNenToi
+        TrenNenToi,
+        // Không nền, chữ NoteFont màu OnWarning (ghi chú quy định, ví dụ "Lô phải còn hạn ít nhất 180 ngày").
+        GhiChuChuY
     }
 
     // Chip thông tin V-Pharma.
@@ -79,6 +81,7 @@ namespace VPharma.GUI
         private void ApFont()
         {
             base.Font = _nen == VNenChip.KhongNen ? ThemeManager.BodyFont
+                : _nen == VNenChip.GhiChuChuY ? ThemeManager.NoteFont
                 : _nen == VNenChip.TrenNenToi ? ThemeManager.SectionTitleFont
                 : ThemeManager.NoteBoldFont;
         }
@@ -92,7 +95,13 @@ namespace VPharma.GUI
         // Lề ngang khi có nền.
         private int LeNgang
         {
-            get { return _nen == VNenChip.KhongNen || _nen == VNenChip.TrenNenToi ? 0 : 12; }
+            get { return KhongVeNen ? 0 : 12; }
+        }
+
+        // Các kiểu chỉ có chữ (không vẽ nền viên thuốc).
+        private bool KhongVeNen
+        {
+            get { return _nen == VNenChip.KhongNen || _nen == VNenChip.TrenNenToi || _nen == VNenChip.GhiChuChuY; }
         }
 
         public override Size GetPreferredSize(Size proposedSize)
@@ -113,10 +122,11 @@ namespace VPharma.GUI
         // Màu nền/chữ hiện tại.
         private void LayMau(out Color? nen, out Color chu)
         {
-            if (_nen == VNenChip.KhongNen || _nen == VNenChip.TrenNenToi)
+            if (KhongVeNen)
             {
                 nen = null;
-                chu = _nen == VNenChip.TrenNenToi ? ThemeManager.Surface : ThemeManager.TextMuted;
+                chu = _nen == VNenChip.TrenNenToi ? ThemeManager.Surface
+                    : _nen == VNenChip.GhiChuChuY ? ThemeManager.OnWarning : ThemeManager.TextMuted;
                 return;
             }
             MucTrangThai muc = _nen == VNenChip.Tot ? MucTrangThai.Tot
