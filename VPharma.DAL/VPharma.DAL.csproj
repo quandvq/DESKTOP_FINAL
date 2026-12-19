@@ -72,19 +72,10 @@
       <DesignTime>True</DesignTime>
       <DependentUpon>VPharma.dbml</DependentUpon>
     </Compile>
+    <Compile Include="SanPham\SanPhamDAL.cs" />
     <Compile Include="SanPham\DonViTinhDAL.cs" />
     <Compile Include="SanPham\NhaSanXuatDAL.cs" />
     <Compile Include="SanPham\NhomSanPhamDAL.cs" />
-    <Compile Include="Properties\Settings.Designer.cs">
-      <AutoGen>True</AutoGen>
-      <DesignTimeSharedInput>True</DesignTimeSharedInput>
-      <DependentUpon>Settings.settings</DependentUpon>
-    </Compile>
-    <Compile Include="VPharma.designer.cs">
-      <AutoGen>True</AutoGen>
-      <DesignTime>True</DesignTime>
-      <DependentUpon>VPharma.dbml</DependentUpon>
-    </Compile>
   </ItemGroup>
   <ItemGroup>
     <None Include="Properties\Settings.settings">

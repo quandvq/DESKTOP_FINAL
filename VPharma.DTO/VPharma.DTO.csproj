@@ -59,6 +59,7 @@
     <Compile Include="BaoCao\DoanhThuDTO.cs" />
     <Compile Include="Kho\XuatHuyDTO.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />
+    <Compile Include="SanPham\SanPhamDTO.cs" />
     <Compile Include="SanPham\DonViTinhDTO.cs" />
     <Compile Include="SanPham\NhaSanXuatDTO.cs" />
     <Compile Include="SanPham\NhomSanPhamDTO.cs" />
