@@ -33,6 +33,11 @@ namespace VPharma.GUI
         // Đỏ đậm để chữ đỏ trên nền trắng đủ tương phản (khoảng 5.7:1).
         public static readonly Color Danger = Color.FromArgb(200, 30, 30);
         public static readonly Color DangerBackground = Color.FromArgb(253, 232, 232);
+        // Cam: mức cảnh báo giữa vàng và đỏ (ví dụ lô sắp hết hạn gấp, sắp hết hàng).
+        public static readonly Color Caution = Color.FromArgb(175, 70, 0);
+        public static readonly Color CautionBackground = Color.FromArgb(255, 222, 190);
+        // Màu nhấn cho số tiền và giá trị cần nổi bật (thay cho Color.SteelBlue trước đây).
+        public static readonly Color Accent = Color.FromArgb(70, 130, 180);
 
         public static readonly Font BodyFont = new Font("Segoe UI", 10F, FontStyle.Regular);
         public static readonly Font NoteFont = new Font("Segoe UI", 9F, FontStyle.Regular);
@@ -41,6 +46,13 @@ namespace VPharma.GUI
         public static readonly Font LargeTitleFont = new Font("Segoe UI Semibold", 18F, FontStyle.Regular);
         public static readonly Font KpiFont = new Font("Segoe UI Semibold", 22F, FontStyle.Regular);
         public static readonly Font StatusFont = new Font("Segoe UI Semibold", 8.5F, FontStyle.Regular);
+        // Nhãn chú thích nhỏ phía trên ô nhập (ví dụ "Số hóa đơn gốc").
+        public static readonly Font CaptionFont = new Font("Segoe UI Semibold", 8F, FontStyle.Regular);
+        public static readonly Font NoteBoldFont = new Font("Segoe UI Semibold", 9F, FontStyle.Regular);
+        public static readonly Font BodyBoldFont = new Font("Segoe UI Semibold", 10F, FontStyle.Regular);
+        public static readonly Font SectionTitleFont = new Font("Segoe UI Semibold", 11F, FontStyle.Regular);
+        // Số tiền lớn (Khách phải trả, Tổng tiền hoàn).
+        public static readonly Font AmountFont = new Font("Segoe UI Semibold", 16F, FontStyle.Regular);
 
         // Áp nền, phông chữ cho biểu mẫu rồi duyệt toàn bộ điều khiển con để áp style theo loại.
         public static void ApplyForm(Form form)
@@ -200,6 +212,32 @@ namespace VPharma.GUI
             button.Cursor = Cursors.Hand;
             button.BackColor = active ? MenuActiveBackground : Surface;
             button.ForeColor = active ? MenuActiveText : Color.FromArgb(24, 24, 27);
+        }
+
+        // ===== Style nhãn theo vai trò =====
+
+        // Tiêu đề trang trong form con (ví dụ "Khách trả hàng").
+        public static void StylePageTitle(Label label)
+        {
+            if (label == null) return;
+            label.Font = PageTitleFont;
+            label.ForeColor = TextMain;
+        }
+
+        // Tiêu đề một mục trong form (ví dụ "Hóa đơn gốc", "Thanh toán").
+        public static void StyleSectionTitle(Control control)
+        {
+            if (control == null) return;
+            control.Font = SectionTitleFont;
+            control.ForeColor = TextMain;
+        }
+
+        // Nhãn chú thích nhỏ, màu nhạt, đặt phía trên ô nhập.
+        public static void StyleCaption(Label label)
+        {
+            if (label == null) return;
+            label.Font = CaptionFont;
+            label.ForeColor = TextMuted;
         }
 
         // Áp style cho thẻ KPI: nền trắng, viền mảnh, số liệu chữ lớn.
