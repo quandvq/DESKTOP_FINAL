@@ -6,12 +6,14 @@ namespace VPharma.DTO
     public class DashboardThongKeDTO
     {
         public decimal DoanhThuHomNay { get; set; }
-        public double PhanTramSoVoiHomQua { get; set; }
+        public decimal DoanhThuHomQua { get; set; }
+        public double PhanTramSoVoiHomQua { get; set; } // DashboardBLL tính từ hai số trên
         public int SoHoaDonHomNay { get; set; }
         public int SoKhachMoiHomNay { get; set; }
         public int SoSanPhamSapHetHang { get; set; } // Tồn bán được <= MucTonToiThieu
-        public int SoLoSapHetHan { get; set; }       // Còn hạn <= 90 ngày (theo ThamSoHeThong)
+        public int SoLoSapHetHan { get; set; }       // Còn hạn <= NgayCanhBao ngày
         public int SoLoDaHetHan { get; set; }        // Đã quá hạn, vẫn còn tồn
+        public int NgayCanhBao { get; set; }         // NGAY_CANH_BAO_HSD trong ThamSoHeThong (mặc định 90)
     }
 
     public class DoanhThuNgayDTO
@@ -27,9 +29,11 @@ namespace VPharma.DTO
         public string SoLo { get; set; }
         public DateTime? HanSuDung { get; set; }
         public int SoLuongTon { get; set; }
-        public string TrangThaiCanhBao { get; set; }
-        public string LoaiCanhBao { get; set; } // "HET_HAN" | "SAP_HET_HAN" | "SAP_HET_HANG"
-        public int MauCanhBao { get; set; }     // 1 = Đỏ, 2 = Cam, 3 = Vàng (khớp TonKhoBLL)
+        public int SoNgayConLai { get; set; }        // DAL: số ngày còn hạn của lô (âm = đã hết hạn)
+        public int MucTonToiThieu { get; set; }      // DAL: mức tồn tối thiểu của sản phẩm
+        public string LoaiCanhBao { get; set; }      // DAL: "HET_HAN" | "SAP_HET_HAN" | "SAP_HET_HANG"
+        public string TrangThaiCanhBao { get; set; } // BLL điền
+        public int MauCanhBao { get; set; }          // BLL điền: TonKhoBLL.MAU_DO / MAU_CAM / MAU_VANG
     }
 
     public class NguoiDungHienTaiDTO

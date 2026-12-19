@@ -101,19 +101,6 @@ namespace VPharma.GUI
             }
         }
 
-        // Số ngày cảnh báo hạn sử dụng từ ThamSoHeThong (NGAY_CANH_BAO_HSD); TonKhoBLL tự trả 90 nếu chưa cấu hình.
-        private static int LaySoNgayCanhBaoHSD()
-        {
-            try
-            {
-                return new TonKhoBLL().LayNgayCanhBao();
-            }
-            catch (Exception)
-            {
-                return 90;
-            }
-        }
-
         private bool LaChuNhaThuoc
         {
             get { return _nguoiDung.TenVaiTro == "Chủ nhà thuốc"; }
@@ -198,7 +185,7 @@ namespace VPharma.GUI
             cardSapHetHang.MucChuThich = tk.SoSanPhamSapHetHang > 0 ? MucTrangThai.ChuY : MucTrangThai.Tot;
 
             cardSapHetHan.GiaTri = tk.SoLoSapHetHan + " lô";
-            cardSapHetHan.ChuThich = string.Format("≤ {0} ngày, {1} lô đã hết hạn", LaySoNgayCanhBaoHSD(), tk.SoLoDaHetHan);
+            cardSapHetHan.ChuThich = string.Format("≤ {0} ngày, {1} lô đã hết hạn", tk.NgayCanhBao, tk.SoLoDaHetHan);
             cardSapHetHan.MucChuThich = tk.SoLoDaHetHan > 0 ? MucTrangThai.Loi
                 : tk.SoLoSapHetHan > 0 ? MucTrangThai.ChuY : MucTrangThai.Tot;
 
@@ -208,11 +195,19 @@ namespace VPharma.GUI
                 _dsDoanhThu7Ngay = kqBieuDo.Data;
                 pnlBieuDo.Invalidate();
             }
+            else
+            {
+                UiHelpers.ShowWarning("Không tải được biểu đồ doanh thu: " + kqBieuDo.Message);
+            }
 
             var kqCanhBao = _dashboardBLL.LayDanhSachCanhBaoKho();
             if (kqCanhBao.Success)
             {
                 dgvCanhBaoKho.DataSource = kqCanhBao.Data;
+            }
+            else
+            {
+                UiHelpers.ShowWarning("Không tải được cảnh báo kho: " + kqCanhBao.Message);
             }
         }
 
@@ -427,7 +422,7 @@ namespace VPharma.GUI
         // Mức badge của một dòng cảnh báo kho: 1 = đã hết hạn / hết hàng (Loi); 2, 3 = sắp hết hạn, dưới tối thiểu (ChuY).
         private static MucTrangThai LayMucCanhBao(CanhBaoKhoDTO item)
         {
-            return item.MauCanhBao == 1 ? MucTrangThai.Loi : MucTrangThai.ChuY;
+            return item.MauCanhBao == TonKhoBLL.MAU_DO ? MucTrangThai.Loi : MucTrangThai.ChuY;
         }
 
         // Cột Cảnh báo vẽ thành badge viên thuốc.
