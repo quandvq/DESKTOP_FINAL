@@ -294,7 +294,7 @@ namespace VPharma.GUI
             return Cursor != Cursors.Hand;
         }
 
-        private void ResetCursor()
+        public override void ResetCursor()
         {
             Cursor = Cursors.Hand;
         }
