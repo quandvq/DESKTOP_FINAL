@@ -27,12 +27,6 @@ namespace VPharma.GUI.BanHang
             this.KeyDown += (s, e) => { if (e.KeyCode == Keys.F9) btnThanhToan.PerformClick(); };
         }
 
-        // Form xếp điều khiển theo tọa độ cố định: giữ chiều cao và lề nút như Designer
-        protected override bool GiuBoCucNutTheoDesigner
-        {
-            get { return true; }
-        }
-
         protected override void ApplyTheme()
         {
             // Nút nhỏ (cao 26px) cạnh ô nhập: phông nhỏ hơn ButtonFont để không bị cắt chữ

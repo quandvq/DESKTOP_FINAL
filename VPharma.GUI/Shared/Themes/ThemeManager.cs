@@ -6,6 +6,7 @@
 
 using System;
 using System.Drawing;
+using System.Runtime.CompilerServices;
 using System.Windows.Forms;
 using VPharma.DTO;
 
@@ -122,18 +123,58 @@ namespace VPharma.GUI
             Danger
         }
 
+        // Kiểu đã áp cho từng nút, để bật lại (Enabled = true) thì tô lại đúng kiểu cũ.
+        // Dùng ConditionalWeakTable để nút bị hủy không bị giữ lại trong bộ nhớ.
+        private sealed class KieuNut
+        {
+            public ButtonKind Kind;
+        }
+
+        private static readonly ConditionalWeakTable<Button, KieuNut> _kieuNut = new ConditionalWeakTable<Button, KieuNut>();
+
         // Áp style cho nút theo kiểu chính, phụ hoặc nguy hiểm.
+        // Không đổi chiều cao hay lề: nút giữ kích thước đặt trong Designer, chỉ không thấp hơn 36px.
+        // Nút bị vô hiệu hóa (Enabled = false) hiện nền xám nhạt, viền xám; bật lại thì về đúng kiểu cũ.
         public static void StyleButton(Button button, ButtonKind kind)
         {
             if (button == null) return;
 
+            _kieuNut.GetValue(button, b => new KieuNut()).Kind = kind;
+
+            // Gỡ rồi gắn lại để mỗi nút chỉ có đúng một handler dù StyleButton được gọi nhiều lần.
+            button.EnabledChanged -= Nut_EnabledChanged;
+            button.EnabledChanged += Nut_EnabledChanged;
+
             button.UseVisualStyleBackColor = false;
             button.FlatStyle = FlatStyle.Flat;
             button.Font = ButtonFont;
-            button.Height = 40;
-            button.Padding = new Padding(12, 0, 12, 0);
+            button.MinimumSize = new Size(0, 36);
             button.Cursor = Cursors.Hand;
             button.FlatAppearance.BorderSize = 1;
+
+            ApMauNut(button, kind);
+        }
+
+        // Nút đổi trạng thái bật/tắt: tô lại theo kiểu đã lưu.
+        private static void Nut_EnabledChanged(object sender, EventArgs e)
+        {
+            var button = sender as Button;
+            KieuNut kieu;
+            if (button != null && _kieuNut.TryGetValue(button, out kieu)) ApMauNut(button, kieu.Kind);
+        }
+
+        // Tô màu nền, chữ, viền của nút theo kiểu và trạng thái Enabled.
+        private static void ApMauNut(Button button, ButtonKind kind)
+        {
+            if (!button.Enabled)
+            {
+                button.BackColor = HeaderBackground;
+                button.ForeColor = TextMuted;
+                button.FlatAppearance.BorderColor = Border;
+                button.FlatAppearance.MouseOverBackColor = HeaderBackground;
+                button.FlatAppearance.MouseDownBackColor = HeaderBackground;
+                return;
+            }
 
             if (kind == ButtonKind.Primary)
             {

@@ -17,12 +17,6 @@ namespace VPharma.GUI.Kho
             InitializeComponent();
         }
 
-        // Form xếp điều khiển theo tọa độ cố định: giữ chiều cao và lề nút như Designer
-        protected override bool GiuBoCucNutTheoDesigner
-        {
-            get { return true; }
-        }
-
         private void FrmNhapKho_Load(object sender, EventArgs e)
         {
             try

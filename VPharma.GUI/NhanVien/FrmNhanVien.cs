@@ -23,12 +23,6 @@ namespace VPharma.GUI.NhanVien
             InitializeComponent();
         }
 
-        // Form xếp điều khiển theo tọa độ cố định: giữ chiều cao và lề nút như Designer
-        protected override bool GiuBoCucNutTheoDesigner
-        {
-            get { return true; }
-        }
-
         // Nạp dữ liệu khi form mở lúc chạy (không chạy trong Designer)
         protected override void OnRuntimeLoad()
         {

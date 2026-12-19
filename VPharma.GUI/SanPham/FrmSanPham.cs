@@ -105,12 +105,6 @@ namespace VPharma.GUI.SanPham
             InitializeComponent();
         }
 
-        // Form xếp điều khiển theo tọa độ cố định: giữ chiều cao và lề nút như Designer
-        protected override bool GiuBoCucNutTheoDesigner
-        {
-            get { return true; }
-        }
-
         private void groupBox1_Enter(object sender, EventArgs e)
         {
 

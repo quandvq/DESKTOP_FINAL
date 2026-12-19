@@ -18,12 +18,6 @@ namespace VPharma.GUI.KhuyenMai
             btnThem.Enabled = btnLuu.Enabled = btnBatTat.Enabled = _laChuNhaThuoc;
         }
 
-        // Form xếp điều khiển theo tọa độ cố định: giữ chiều cao và lề nút như Designer
-        protected override bool GiuBoCucNutTheoDesigner
-        {
-            get { return true; }
-        }
-
         private void FrmKhuyenMai_Load(object sender, EventArgs e)
         {
             cboLoai.Items.AddRange(new object[] { "Sản phẩm", "Đơn hàng" });

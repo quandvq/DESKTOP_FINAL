@@ -23,12 +23,6 @@ namespace VPharma.GUI.BanHang
             }
         }
 
-        // Form xếp điều khiển theo tọa độ cố định: giữ chiều cao và lề nút như Designer
-        protected override bool GiuBoCucNutTheoDesigner
-        {
-            get { return true; }
-        }
-
         private void FrmHoaDon_Load(object sender, EventArgs e)
         {
             dtpTuNgay.Value = DateTime.Today.AddDays(-15);
