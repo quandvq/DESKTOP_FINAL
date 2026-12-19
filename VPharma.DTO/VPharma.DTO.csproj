@@ -43,6 +43,7 @@
     <Reference Include="System.Xml" />
   </ItemGroup>
   <ItemGroup>
+    <Compile Include="Kho\NhaCungCapDTO.cs" />
     <Compile Include="Kho\NhapKhoDTO.cs" />
     <Compile Include="DashboardDTO.cs" />
     <Compile Include="KhuyenMai\DTOKhuyenMai.cs" />

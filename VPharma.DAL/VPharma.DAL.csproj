@@ -54,6 +54,7 @@
     <Compile Include="BanHang\TraHangDAL.cs" />
     <Compile Include="BaoCao\BaoCaoDAL.cs" />
     <Compile Include="DataProvider.cs" />
+    <Compile Include="Kho\NhaCungCapDAL.cs" />
     <Compile Include="NhanVien\NhanVienDAL.cs" />
     <Compile Include="Kho\NhapKhoDAL.cs" />
     <Compile Include="KhuyenMai\DALKhuyenMai.cs" />
