@@ -53,13 +53,6 @@ namespace VPharma.GUI.BaoCao
 
         protected override void ApplyTheme()
         {
-            ThemeManager.StyleButton(btnXemBaoCao, ThemeManager.ButtonKind.Primary);
-
-            ThemeManager.StylePageTitle(label1);
-            ThemeManager.StyleSectionTitle(label2);
-            ThemeManager.StyleSectionTitle(label3);
-            foreach (var lbl in new[] { label4, label5, label6 })
-                ThemeManager.StyleCaption(lbl);
             lstLoaiBaoCao.Font = ThemeManager.NoteBoldFont;
         }
 

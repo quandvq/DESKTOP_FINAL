@@ -22,8 +22,6 @@ namespace VPharma.GUI.HeThong
         private void ApDungGiaoDien()
         {
             ThemeManager.ApplyForm(this);
-            ThemeManager.StyleButton(btnDangNhap, ThemeManager.ButtonKind.Primary);
-            ThemeManager.StyleButton(btnThoat, ThemeManager.ButtonKind.Secondary);
 
             pnlKhungDangNhap.BackColor = ThemeManager.Surface;
             pnlBieuTuong.BackColor = ThemeManager.Primary;

@@ -170,6 +170,21 @@
     <Compile Include="SanPham\FrmDanhMuc.Designer.cs">
       <DependentUpon>FrmDanhMuc.cs</DependentUpon>
     </Compile>
+    <Compile Include="Shared\Controls\VButton.cs">
+      <SubType>Component</SubType>
+    </Compile>
+    <Compile Include="Shared\Controls\VCard.cs">
+      <SubType>Component</SubType>
+    </Compile>
+    <Compile Include="Shared\Controls\VGrid.cs">
+      <SubType>Component</SubType>
+    </Compile>
+    <Compile Include="Shared\Controls\VMenuButton.cs">
+      <SubType>Component</SubType>
+    </Compile>
+    <Compile Include="Shared\Controls\VTitle.cs">
+      <SubType>Component</SubType>
+    </Compile>
     <Compile Include="Shared\ModuleFormBase.cs">
       <SubType>Form</SubType>
     </Compile>

@@ -39,6 +39,9 @@ namespace VPharma.GUI
         public FrmChinh(NguoiDungHienTaiDTO nguoiDung)
         {
             InitializeComponent();
+            // Hai việc Designer không lưu được: tắt tự sinh cột của lưới cảnh báo và hiện giờ hiện tại.
+            dgvCanhBaoKho.AutoGenerateColumns = false;
+            tsslThoiGian.Text = DateTime.Now.ToString("dd/MM/yyyy HH:mm");
             _nguoiDung = nguoiDung;
         }
 
@@ -127,25 +130,25 @@ namespace VPharma.GUI
             }
 
             DashboardThongKeDTO tk = kqThongKe.Data;
-            lblDoanhThuVal.Text = string.Format("{0:N0} đ", tk.DoanhThuHomNay);
+            cardDoanhThu.GiaTri = string.Format("{0:N0} đ", tk.DoanhThuHomNay);
             string dau = tk.PhanTramSoVoiHomQua >= 0 ? "+" : "";
-            lblDoanhThuSub.Text = string.Format("{0}{1:0}% so với hôm qua", dau, tk.PhanTramSoVoiHomQua);
-            ToMauTagKpi(lblDoanhThuSub, tk.PhanTramSoVoiHomQua >= 0 ? 0 : 3);
+            cardDoanhThu.ChuThich = string.Format("{0}{1:0}% so với hôm qua", dau, tk.PhanTramSoVoiHomQua);
+            ToMauTagKpi(cardDoanhThu.NhanChuThich, tk.PhanTramSoVoiHomQua >= 0 ? 0 : 3);
 
-            lblHoaDonVal.Text = tk.SoHoaDonHomNay.ToString();
-            lblHoaDonSub.Text = tk.SoKhachMoiHomNay + " khách mới";
-            ToMauTagKpi(lblHoaDonSub, -1); // Xanh dương nhạt
+            cardHoaDon.GiaTri = tk.SoHoaDonHomNay.ToString();
+            cardHoaDon.ChuThich = tk.SoKhachMoiHomNay + " khách mới";
+            ToMauTagKpi(cardHoaDon.NhanChuThich, -1); // Xanh dương nhạt
 
-            lblSapHetHangVal.Text = tk.SoSanPhamSapHetHang + " sản phẩm";
-            lblSapHetHangSub.Text = tk.SoSanPhamSapHetHang > 0
+            cardSapHetHang.GiaTri = tk.SoSanPhamSapHetHang + " sản phẩm";
+            cardSapHetHang.ChuThich = tk.SoSanPhamSapHetHang > 0
                 ? "Tồn ≤ mức tối thiểu (bấm để xem)"
                 : "Đủ tồn kho an toàn";
-            ToMauTagKpi(lblSapHetHangSub, tk.SoSanPhamSapHetHang > 0 ? 2 : 0);
+            ToMauTagKpi(cardSapHetHang.NhanChuThich, tk.SoSanPhamSapHetHang > 0 ? 2 : 0);
 
-            lblSapHetHanVal.Text = tk.SoLoSapHetHan + " lô";
-            lblSapHetHanSub.Text = string.Format("≤ 90 ngày, {0} lô đã hết hạn", tk.SoLoDaHetHan);
+            cardSapHetHan.GiaTri = tk.SoLoSapHetHan + " lô";
+            cardSapHetHan.ChuThich = string.Format("≤ 90 ngày, {0} lô đã hết hạn", tk.SoLoDaHetHan);
             int mauHan = tk.SoLoDaHetHan > 0 ? 1 : (tk.SoLoSapHetHan > 0 ? 3 : 0);
-            ToMauTagKpi(lblSapHetHanSub, mauHan);
+            ToMauTagKpi(cardSapHetHan.NhanChuThich, mauHan);
 
             var kqBieuDo = _dashboardBLL.LayDoanhThu7NgayGanNhat();
             if (kqBieuDo.Success)
@@ -322,22 +325,12 @@ namespace VPharma.GUI
 
         private void DanhDauMenuDangChon(Button btnMoi)
         {
-            if (_nutMenuDangChon != null)
-            {
-                ThemeManager.StyleMenuButton(_nutMenuDangChon, false);
-                _nutMenuDangChon.Dock = DockStyle.None;
-                _nutMenuDangChon.Width = 224;
-                _nutMenuDangChon.Height = 34;
-            }
+            var nutCu = _nutMenuDangChon as VMenuButton;
+            if (nutCu != null) nutCu.Active = false;
 
             _nutMenuDangChon = btnMoi;
-            if (_nutMenuDangChon != null)
-            {
-                ThemeManager.StyleMenuButton(_nutMenuDangChon, true);
-                _nutMenuDangChon.Dock = DockStyle.None;
-                _nutMenuDangChon.Width = 224;
-                _nutMenuDangChon.Height = 34;
-            }
+            var nutMoi = _nutMenuDangChon as VMenuButton;
+            if (nutMoi != null) nutMoi.Active = true;
         }
 
         // ================= VẼ BIỂU ĐỒ & TÔ MÀU CẢNH BÁO =================

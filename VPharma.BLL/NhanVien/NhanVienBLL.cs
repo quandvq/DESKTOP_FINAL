@@ -1,7 +1,6 @@
 ﻿using System;
 using System.Data;
-using System.Security.Cryptography;
-using System.Text;
+using VPharma.BLL.HeThong;
 using VPharma.DAL;
 using VPharma.DTO;
 
@@ -33,19 +32,17 @@ namespace VPharma.BLL.NhanVien
             if (_dal.KiemTraTrungSoDienThoai(nv.SoDienThoai.Trim()))
                 return "Số điện thoại đã được sử dụng.";
 
+            ChuanHoaCotKhongBatBuoc(nv);
             nv.HoTen = nv.HoTen.Trim();
             nv.SoDienThoai = nv.SoDienThoai.Trim();
             nv.TenDangNhap = nv.TenDangNhap.Trim();
             nv.TrangThai = string.IsNullOrEmpty(nv.TrangThai) ? "Hoạt động" : nv.TrangThai;
 
-            // Tạo Salt 16 byte và băm mật khẩu SHA-256 (32 byte)
-            byte[] salt = new byte[16];
-            using (var rng = new RNGCryptoServiceProvider())
-            {
-                rng.GetBytes(salt);
-            }
+            // Băm mật khẩu cùng thuật toán với màn hình đăng nhập (TaiKhoanBLL)
+            byte[] hash, salt;
+            TaiKhoanBLL.TaoMatKhauBam(matKhau, out hash, out salt);
+            nv.MatKhauHash = hash;
             nv.MatKhauSalt = salt;
-            nv.MatKhauHash = HashMatKhau(matKhau, salt);
 
             return _dal.ThemNhanVien(nv) > 0 ? string.Empty : "Không thể thêm nhân viên.";
         }
@@ -67,6 +64,7 @@ namespace VPharma.BLL.NhanVien
             if (!vanLaChu && _dal.DemChuNhaThuocHoatDong(nv.MaNhanVien) == 0)
                 return "Hệ thống phải luôn còn ít nhất 1 Chủ nhà thuốc đang hoạt động.";
 
+            ChuanHoaCotKhongBatBuoc(nv);
             nv.HoTen = nv.HoTen.Trim();
             nv.SoDienThoai = nv.SoDienThoai.Trim();
 
@@ -86,6 +84,13 @@ namespace VPharma.BLL.NhanVien
                 : "Không thể cập nhật trạng thái tài khoản.";
         }
 
+        // Email, địa chỉ để trống thì lưu NULL thay vì chuỗi rỗng
+        private static void ChuanHoaCotKhongBatBuoc(NhanVienDTO nv)
+        {
+            nv.Email = string.IsNullOrWhiteSpace(nv.Email) ? null : nv.Email.Trim();
+            nv.DiaChi = string.IsNullOrWhiteSpace(nv.DiaChi) ? null : nv.DiaChi.Trim();
+        }
+
         private string KiemTraDuLieuCoBan(NhanVienDTO nv, bool laSua)
         {
             if (laSua && nv.MaNhanVien <= 0)
@@ -97,18 +102,6 @@ namespace VPharma.BLL.NhanVien
             if (nv.MaVaiTro <= 0)
                 return "Vui lòng chọn vai trò.";
             return string.Empty;
-        }
-
-        private byte[] HashMatKhau(string matKhau, byte[] salt)
-        {
-            using (var sha = SHA256.Create())
-            {
-                byte[] pwdBytes = Encoding.UTF8.GetBytes(matKhau);
-                byte[] combined = new byte[salt.Length + pwdBytes.Length];
-                Buffer.BlockCopy(salt, 0, combined, 0, salt.Length);
-                Buffer.BlockCopy(pwdBytes, 0, combined, salt.Length, pwdBytes.Length);
-                return sha.ComputeHash(combined);
-            }
         }
     }
 }

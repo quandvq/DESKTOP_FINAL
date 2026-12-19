@@ -16,8 +16,8 @@
         private System.Windows.Forms.CheckBox chkHienMatKhau;
         private System.Windows.Forms.Panel pnlThongBaoLoi;
         private System.Windows.Forms.Label lblThongBaoLoi;
-        private System.Windows.Forms.Button btnDangNhap;
-        private System.Windows.Forms.Button btnThoat;
+        private VPharma.GUI.VButton btnDangNhap;
+        private VPharma.GUI.VButton btnThoat;
 
         protected override void Dispose(bool disposing)
         {
@@ -33,8 +33,8 @@
         private void InitializeComponent()
         {
             this.pnlKhungDangNhap = new System.Windows.Forms.Panel();
-            this.btnThoat = new System.Windows.Forms.Button();
-            this.btnDangNhap = new System.Windows.Forms.Button();
+            this.btnThoat = new VPharma.GUI.VButton();
+            this.btnDangNhap = new VPharma.GUI.VButton();
             this.pnlThongBaoLoi = new System.Windows.Forms.Panel();
             this.lblThongBaoLoi = new System.Windows.Forms.Label();
             this.chkHienMatKhau = new System.Windows.Forms.CheckBox();
@@ -78,17 +78,16 @@
             this.btnThoat.Size = new System.Drawing.Size(140, 40);
             this.btnThoat.TabIndex = 10;
             this.btnThoat.Text = "Thoát (Esc)";
-            this.btnThoat.UseVisualStyleBackColor = true;
             this.btnThoat.Click += new System.EventHandler(this.btnThoat_Click);
             // 
             // btnDangNhap
             // 
+            this.btnDangNhap.Kind = VPharma.GUI.ThemeManager.ButtonKind.Primary;
             this.btnDangNhap.Location = new System.Drawing.Point(28, 366);
             this.btnDangNhap.Name = "btnDangNhap";
             this.btnDangNhap.Size = new System.Drawing.Size(186, 40);
             this.btnDangNhap.TabIndex = 9;
             this.btnDangNhap.Text = "Đăng nhập (Enter)";
-            this.btnDangNhap.UseVisualStyleBackColor = true;
             this.btnDangNhap.Click += new System.EventHandler(this.btnDangNhap_Click);
             // 
             // pnlThongBaoLoi

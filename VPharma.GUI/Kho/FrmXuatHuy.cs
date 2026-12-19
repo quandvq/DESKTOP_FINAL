@@ -71,16 +71,10 @@ namespace VPharma.GUI.Kho
 
         protected override void ApplyTheme()
         {
-            ThemeManager.StyleButton(btnLuuPhieu, ThemeManager.ButtonKind.Primary);
-
-            ThemeManager.StylePageTitle(label1);
-            ThemeManager.StyleSectionTitle(label2);
             // Khung "Thêm dòng hủy": tiêu đề dạng mục, các ô nhập bên trong dùng phông nội dung
             ThemeManager.StyleSectionTitle(pnlThemDong);
             foreach (var c in new Control[] { dtpNgayLap, nudSoLuong, cboLyDo, cboLoHang })
                 c.Font = ThemeManager.BodyFont;
-            foreach (var lbl in new[] { label3, label4, label5, label7, label8, label9, label10 })
-                ThemeManager.StyleCaption(lbl);
 
             lblTongGiaTri.Font = ThemeManager.PageTitleFont;
             lblTongGiaTri.ForeColor = ThemeManager.Accent;

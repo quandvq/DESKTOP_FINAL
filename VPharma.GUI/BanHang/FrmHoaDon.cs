@@ -29,13 +29,6 @@ namespace VPharma.GUI.BanHang
             get { return true; }
         }
 
-        protected override void ApplyTheme()
-        {
-            ThemeManager.StyleButton(btnTim, ThemeManager.ButtonKind.Primary);
-            ThemeManager.StyleButton(btnGuiYeuCauHuy, ThemeManager.ButtonKind.Danger);
-            ThemeManager.StyleButton(btnDuyetHuy, ThemeManager.ButtonKind.Danger);
-        }
-
         private void FrmHoaDon_Load(object sender, EventArgs e)
         {
             dtpTuNgay.Value = DateTime.Today.AddDays(-15);

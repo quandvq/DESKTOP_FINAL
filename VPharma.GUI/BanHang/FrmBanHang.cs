@@ -35,10 +35,6 @@ namespace VPharma.GUI.BanHang
 
         protected override void ApplyTheme()
         {
-            ThemeManager.StyleButton(btnThemSP, ThemeManager.ButtonKind.Primary);
-            ThemeManager.StyleButton(btnThanhToan, ThemeManager.ButtonKind.Primary);
-            ThemeManager.StyleButton(btnHuyDon, ThemeManager.ButtonKind.Danger);
-
             // Nút nhỏ (cao 26px) cạnh ô nhập: phông nhỏ hơn ButtonFont để không bị cắt chữ
             foreach (var nut in new[] { btnTimKH, btnKhachMoi, btnApDungVoucher })
                 nut.Font = ThemeManager.NoteFont;
@@ -48,6 +44,40 @@ namespace VPharma.GUI.BanHang
             btnScan.FlatAppearance.BorderColor = ThemeManager.Border;
             btnScan.FlatAppearance.MouseOverBackColor = ThemeManager.MenuHover;
             btnScan.Padding = Padding.Empty;
+        }
+
+        // Vẽ icon mã vạch trên nút quét: 4 góc khung, các vạch và đường laser đỏ ở giữa.
+        private void btnScan_Paint(object sender, PaintEventArgs e)
+        {
+            var g = e.Graphics;
+            using (var pen = new System.Drawing.Pen(ThemeManager.Primary, 2f))
+            {
+                // 4 góc khung scan
+                g.DrawLine(pen, 5, 10, 5, 5); g.DrawLine(pen, 5, 5, 10, 5);
+                g.DrawLine(pen, 26, 5, 31, 5); g.DrawLine(pen, 31, 5, 31, 10);
+                g.DrawLine(pen, 5, 20, 5, 25); g.DrawLine(pen, 5, 25, 10, 25);
+                g.DrawLine(pen, 26, 25, 31, 25); g.DrawLine(pen, 31, 25, 31, 20);
+            }
+            using (var brush = new System.Drawing.SolidBrush(ThemeManager.TextMain))
+            {
+                // Các vạch mã vạch
+                g.FillRectangle(brush, 10, 9, 2, 12);
+                g.FillRectangle(brush, 14, 9, 1, 12);
+                g.FillRectangle(brush, 17, 9, 3, 12);
+                g.FillRectangle(brush, 22, 9, 1, 12);
+                g.FillRectangle(brush, 25, 9, 2, 12);
+            }
+            // Đường laser đỏ giữa
+            using (var laser = new System.Drawing.Pen(ThemeManager.Danger, 1.5f))
+            {
+                g.DrawLine(laser, 8, 15, 28, 15);
+            }
+        }
+
+        // Bấm nút quét: đưa con trỏ về ô tìm sản phẩm để nhận mã từ máy quét.
+        private void btnScan_Click(object sender, EventArgs e)
+        {
+            txtTimSP.Focus();
         }
 
         private void txtTimSP_KeyDown(object sender, KeyEventArgs e)

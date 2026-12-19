@@ -39,13 +39,6 @@ namespace VPharma.GUI
 
         protected override void ApplyTheme()
         {
-            ThemeManager.StyleButton(btnLuuNhom, ThemeManager.ButtonKind.Primary);
-            ThemeManager.StyleButton(btnXoaNhom, ThemeManager.ButtonKind.Danger);
-            ThemeManager.StyleButton(btnLuuNSX, ThemeManager.ButtonKind.Primary);
-            ThemeManager.StyleButton(btnXoaNSX, ThemeManager.ButtonKind.Danger);
-            ThemeManager.StyleButton(btnLuuDVT, ThemeManager.ButtonKind.Primary);
-            ThemeManager.StyleButton(btnXoaDVT, ThemeManager.ButtonKind.Danger);
-
             tabNhom.BackColor = ThemeManager.PageBackground;
             tabNSX.BackColor = ThemeManager.PageBackground;
             tabDVT.BackColor = ThemeManager.PageBackground;

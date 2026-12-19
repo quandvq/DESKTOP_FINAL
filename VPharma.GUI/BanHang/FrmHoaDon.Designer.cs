@@ -12,10 +12,9 @@
 
         private void InitializeComponent()
         {
-            this.lblTitle = new System.Windows.Forms.Label();
+            this.lblTitle = new VPharma.GUI.VTitle();
             this.lblSubTitle = new System.Windows.Forms.Label();
             this.lblRoleBadge = new System.Windows.Forms.Label();
-
             this.pnlFilter = new System.Windows.Forms.Panel();
             this.lblTuNgay = new System.Windows.Forms.Label();
             this.dtpTuNgay = new System.Windows.Forms.DateTimePicker();
@@ -27,20 +26,17 @@
             this.txtSDT = new System.Windows.Forms.TextBox();
             this.lblTrangThai = new System.Windows.Forms.Label();
             this.cboTrangThai = new System.Windows.Forms.ComboBox();
-            this.btnTim = new System.Windows.Forms.Button();
-
+            this.btnTim = new VPharma.GUI.VButton();
             this.tabMain = new System.Windows.Forms.TabControl();
             this.tpHoaDon = new System.Windows.Forms.TabPage();
-            this.dgvHoaDon = new System.Windows.Forms.DataGridView();
-            this.lblChiTietTitle = new System.Windows.Forms.Label();
-            this.dgvChiTiet = new System.Windows.Forms.DataGridView();
-            this.btnInLai = new System.Windows.Forms.Button();
-            this.btnGuiYeuCauHuy = new System.Windows.Forms.Button();
-
+            this.dgvHoaDon = new VPharma.GUI.VGrid();
+            this.lblChiTietTitle = new VPharma.GUI.VTitle();
+            this.dgvChiTiet = new VPharma.GUI.VGrid();
+            this.btnInLai = new VPharma.GUI.VButton();
+            this.btnGuiYeuCauHuy = new VPharma.GUI.VButton();
             this.tpYeuCauHuy = new System.Windows.Forms.TabPage();
-            this.dgvYeuCauHuy = new System.Windows.Forms.DataGridView();
-            this.btnDuyetHuy = new System.Windows.Forms.Button();
-
+            this.dgvYeuCauHuy = new VPharma.GUI.VGrid();
+            this.btnDuyetHuy = new VPharma.GUI.VButton();
             this.pnlFilter.SuspendLayout();
             this.tabMain.SuspendLayout();
             this.tpHoaDon.SuspendLayout();
@@ -49,30 +45,36 @@
             ((System.ComponentModel.ISupportInitialize)(this.dgvChiTiet)).BeginInit();
             ((System.ComponentModel.ISupportInitialize)(this.dgvYeuCauHuy)).BeginInit();
             this.SuspendLayout();
-
-            // Header
-            this.lblTitle.AutoSize = true;
-            this.lblTitle.Font = ThemeManager.PageTitleFont;
-            this.lblTitle.ForeColor = ThemeManager.TextMain;
+            //
+            // lblTitle
+            //
             this.lblTitle.Location = new System.Drawing.Point(20, 12);
+            this.lblTitle.Name = "lblTitle";
             this.lblTitle.Text = "Tra cứu hóa đơn";
-
+            //
+            // lblSubTitle
+            //
             this.lblSubTitle.AutoSize = true;
-            this.lblSubTitle.Font = ThemeManager.NoteFont;
-            this.lblSubTitle.ForeColor = ThemeManager.TextMuted;
+            this.lblSubTitle.Font = new System.Drawing.Font("Segoe UI", 9F);
+            this.lblSubTitle.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(100)))), ((int)(((byte)(116)))), ((int)(((byte)(139)))));
             this.lblSubTitle.Location = new System.Drawing.Point(22, 42);
+            this.lblSubTitle.Name = "lblSubTitle";
             this.lblSubTitle.Text = "FrmHoaDon trong pnlDesktop của FrmChinh";
-
-            this.lblRoleBadge.BackColor = ThemeManager.MenuActiveBackground;
-            this.lblRoleBadge.Font = ThemeManager.NoteFont;
-            this.lblRoleBadge.ForeColor = ThemeManager.MenuActiveText;
+            //
+            // lblRoleBadge
+            //
+            this.lblRoleBadge.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(238)))), ((int)(((byte)(242)))), ((int)(((byte)(251)))));
+            this.lblRoleBadge.Font = new System.Drawing.Font("Segoe UI", 9F);
+            this.lblRoleBadge.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(45)))), ((int)(((byte)(86)))), ((int)(((byte)(163)))));
             this.lblRoleBadge.Location = new System.Drawing.Point(770, 18);
+            this.lblRoleBadge.Name = "lblRoleBadge";
             this.lblRoleBadge.Size = new System.Drawing.Size(270, 26);
             this.lblRoleBadge.Text = "Tất cả  •  tab Yêu cầu hủy: Chủ nhà thuốc";
             this.lblRoleBadge.TextAlign = System.Drawing.ContentAlignment.MiddleCenter;
-
-            // Filter Card
-            this.pnlFilter.BackColor = ThemeManager.Surface;
+            //
+            // pnlFilter
+            //
+            this.pnlFilter.BackColor = System.Drawing.Color.White;
             this.pnlFilter.BorderStyle = System.Windows.Forms.BorderStyle.FixedSingle;
             this.pnlFilter.Controls.Add(this.lblTuNgay);
             this.pnlFilter.Controls.Add(this.dtpTuNgay);
@@ -86,179 +88,191 @@
             this.pnlFilter.Controls.Add(this.cboTrangThai);
             this.pnlFilter.Controls.Add(this.btnTim);
             this.pnlFilter.Location = new System.Drawing.Point(20, 68);
+            this.pnlFilter.Name = "pnlFilter";
             this.pnlFilter.Size = new System.Drawing.Size(1020, 66);
-
+            //
+            // lblTuNgay
+            //
             this.lblTuNgay.AutoSize = true;
-            this.lblTuNgay.ForeColor = ThemeManager.TextMuted;
+            this.lblTuNgay.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(100)))), ((int)(((byte)(116)))), ((int)(((byte)(139)))));
             this.lblTuNgay.Location = new System.Drawing.Point(14, 10);
+            this.lblTuNgay.Name = "lblTuNgay";
             this.lblTuNgay.Text = "Từ ngày";
-
+            //
+            // dtpTuNgay
+            //
             this.dtpTuNgay.Format = System.Windows.Forms.DateTimePickerFormat.Short;
             this.dtpTuNgay.Location = new System.Drawing.Point(14, 30);
+            this.dtpTuNgay.Name = "dtpTuNgay";
             this.dtpTuNgay.Size = new System.Drawing.Size(124, 23);
-
+            //
+            // lblDenNgay
+            //
             this.lblDenNgay.AutoSize = true;
-            this.lblDenNgay.ForeColor = ThemeManager.TextMuted;
+            this.lblDenNgay.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(100)))), ((int)(((byte)(116)))), ((int)(((byte)(139)))));
             this.lblDenNgay.Location = new System.Drawing.Point(150, 10);
+            this.lblDenNgay.Name = "lblDenNgay";
             this.lblDenNgay.Text = "Đến ngày";
-
+            //
+            // dtpDenNgay
+            //
             this.dtpDenNgay.Format = System.Windows.Forms.DateTimePickerFormat.Short;
             this.dtpDenNgay.Location = new System.Drawing.Point(150, 30);
+            this.dtpDenNgay.Name = "dtpDenNgay";
             this.dtpDenNgay.Size = new System.Drawing.Size(124, 23);
-
+            //
+            // lblNhanVien
+            //
             this.lblNhanVien.AutoSize = true;
-            this.lblNhanVien.ForeColor = ThemeManager.TextMuted;
+            this.lblNhanVien.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(100)))), ((int)(((byte)(116)))), ((int)(((byte)(139)))));
             this.lblNhanVien.Location = new System.Drawing.Point(286, 10);
+            this.lblNhanVien.Name = "lblNhanVien";
             this.lblNhanVien.Text = "Nhân viên";
-
+            //
+            // cboNhanVien
+            //
             this.cboNhanVien.DropDownStyle = System.Windows.Forms.ComboBoxStyle.DropDownList;
             this.cboNhanVien.Location = new System.Drawing.Point(286, 30);
+            this.cboNhanVien.Name = "cboNhanVien";
             this.cboNhanVien.Size = new System.Drawing.Size(180, 23);
-
+            //
+            // lblSDT
+            //
             this.lblSDT.AutoSize = true;
-            this.lblSDT.ForeColor = ThemeManager.TextMuted;
+            this.lblSDT.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(100)))), ((int)(((byte)(116)))), ((int)(((byte)(139)))));
             this.lblSDT.Location = new System.Drawing.Point(478, 10);
+            this.lblSDT.Name = "lblSDT";
             this.lblSDT.Text = "Khách hàng (SĐT)";
-
+            //
+            // txtSDT
+            //
             this.txtSDT.Location = new System.Drawing.Point(478, 30);
+            this.txtSDT.Name = "txtSDT";
             this.txtSDT.Size = new System.Drawing.Size(210, 23);
-
+            //
+            // lblTrangThai
+            //
             this.lblTrangThai.AutoSize = true;
-            this.lblTrangThai.ForeColor = ThemeManager.TextMuted;
+            this.lblTrangThai.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(100)))), ((int)(((byte)(116)))), ((int)(((byte)(139)))));
             this.lblTrangThai.Location = new System.Drawing.Point(700, 10);
+            this.lblTrangThai.Name = "lblTrangThai";
             this.lblTrangThai.Text = "Trạng thái";
-
+            //
+            // cboTrangThai
+            //
             this.cboTrangThai.DropDownStyle = System.Windows.Forms.ComboBoxStyle.DropDownList;
             this.cboTrangThai.Location = new System.Drawing.Point(700, 30);
+            this.cboTrangThai.Name = "cboTrangThai";
             this.cboTrangThai.Size = new System.Drawing.Size(180, 23);
-
-            this.btnTim.BackColor = ThemeManager.Primary;
-            this.btnTim.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
-            this.btnTim.Font = ThemeManager.NoteBoldFont;
-            this.btnTim.ForeColor = System.Drawing.Color.White;
+            //
+            // btnTim
+            //
+            this.btnTim.Kind = VPharma.GUI.ThemeManager.ButtonKind.Primary;
             this.btnTim.Location = new System.Drawing.Point(896, 26);
+            this.btnTim.Name = "btnTim";
             this.btnTim.Size = new System.Drawing.Size(106, 29);
             this.btnTim.Text = "Tìm";
-            this.btnTim.UseVisualStyleBackColor = false;
             this.btnTim.Click += new System.EventHandler(this.btnTim_Click);
-
-            // TabControl
+            //
+            // tabMain
+            //
             this.tabMain.Controls.Add(this.tpHoaDon);
             this.tabMain.Controls.Add(this.tpYeuCauHuy);
-            this.tabMain.Font = ThemeManager.NoteFont;
+            this.tabMain.Font = new System.Drawing.Font("Segoe UI", 9F);
             this.tabMain.Location = new System.Drawing.Point(20, 146);
+            this.tabMain.Name = "tabMain";
             this.tabMain.Size = new System.Drawing.Size(1020, 466);
-
-            // Tab 1: Hóa đơn
-            this.tpHoaDon.BackColor = ThemeManager.Surface;
+            //
+            // tpHoaDon
+            //
+            this.tpHoaDon.BackColor = System.Drawing.Color.White;
             this.tpHoaDon.Controls.Add(this.dgvHoaDon);
             this.tpHoaDon.Controls.Add(this.lblChiTietTitle);
             this.tpHoaDon.Controls.Add(this.dgvChiTiet);
             this.tpHoaDon.Controls.Add(this.btnInLai);
             this.tpHoaDon.Controls.Add(this.btnGuiYeuCauHuy);
+            this.tpHoaDon.Name = "tpHoaDon";
             this.tpHoaDon.Padding = new System.Windows.Forms.Padding(10);
             this.tpHoaDon.Text = "Hóa đơn";
-
-            this.dgvHoaDon.AllowUserToAddRows = false;
-            this.dgvHoaDon.AutoSizeColumnsMode = System.Windows.Forms.DataGridViewAutoSizeColumnsMode.Fill;
-            this.dgvHoaDon.BackgroundColor = System.Drawing.Color.White;
-            this.dgvHoaDon.BorderStyle = System.Windows.Forms.BorderStyle.FixedSingle;
-            this.dgvHoaDon.ColumnHeadersHeight = 34;
-            this.dgvHoaDon.EnableHeadersVisualStyles = false;
-            this.dgvHoaDon.ColumnHeadersDefaultCellStyle.BackColor = ThemeManager.HeaderBackground;
-            this.dgvHoaDon.ColumnHeadersDefaultCellStyle.Font = ThemeManager.NoteBoldFont;
-            this.dgvHoaDon.ColumnHeadersDefaultCellStyle.ForeColor = ThemeManager.TextMain;
+            //
+            // dgvHoaDon
+            //
             this.dgvHoaDon.Location = new System.Drawing.Point(12, 12);
+            this.dgvHoaDon.Name = "dgvHoaDon";
             this.dgvHoaDon.ReadOnly = true;
-            this.dgvHoaDon.RowHeadersVisible = false;
-            this.dgvHoaDon.RowTemplate.Height = 30;
-            this.dgvHoaDon.SelectionMode = System.Windows.Forms.DataGridViewSelectionMode.FullRowSelect;
             this.dgvHoaDon.Size = new System.Drawing.Size(988, 190);
             this.dgvHoaDon.CellClick += new System.Windows.Forms.DataGridViewCellEventHandler(this.dgvHoaDon_CellClick);
-
-            this.lblChiTietTitle.AutoSize = true;
-            this.lblChiTietTitle.Font = ThemeManager.SectionTitleFont;
-            this.lblChiTietTitle.ForeColor = ThemeManager.TextMain;
+            //
+            // lblChiTietTitle
+            //
+            this.lblChiTietTitle.Level = VPharma.GUI.VTitleLevel.SectionTitle;
             this.lblChiTietTitle.Location = new System.Drawing.Point(12, 214);
+            this.lblChiTietTitle.Name = "lblChiTietTitle";
             this.lblChiTietTitle.Text = "Chi tiết hóa đơn (chưa chọn)";
-
-            this.dgvChiTiet.AllowUserToAddRows = false;
-            this.dgvChiTiet.AutoSizeColumnsMode = System.Windows.Forms.DataGridViewAutoSizeColumnsMode.Fill;
-            this.dgvChiTiet.BackgroundColor = System.Drawing.Color.White;
-            this.dgvChiTiet.BorderStyle = System.Windows.Forms.BorderStyle.FixedSingle;
-            this.dgvChiTiet.ColumnHeadersHeight = 32;
-            this.dgvChiTiet.EnableHeadersVisualStyles = false;
-            this.dgvChiTiet.ColumnHeadersDefaultCellStyle.BackColor = ThemeManager.HeaderBackground;
-            this.dgvChiTiet.ColumnHeadersDefaultCellStyle.Font = ThemeManager.NoteBoldFont;
+            //
+            // dgvChiTiet
+            //
             this.dgvChiTiet.Location = new System.Drawing.Point(12, 240);
+            this.dgvChiTiet.Name = "dgvChiTiet";
             this.dgvChiTiet.ReadOnly = true;
-            this.dgvChiTiet.RowHeadersVisible = false;
-            this.dgvChiTiet.RowTemplate.Height = 28;
             this.dgvChiTiet.Size = new System.Drawing.Size(988, 140);
-
-            this.btnInLai.BackColor = ThemeManager.Surface;
-            this.btnInLai.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
-            this.btnInLai.Font = ThemeManager.NoteFont;
+            //
+            // btnInLai
+            //
             this.btnInLai.Location = new System.Drawing.Point(12, 392);
+            this.btnInLai.Name = "btnInLai";
             this.btnInLai.Size = new System.Drawing.Size(134, 34);
             this.btnInLai.Text = "In lại hóa đơn";
-
-            this.btnGuiYeuCauHuy.BackColor = ThemeManager.Surface;
-            this.btnGuiYeuCauHuy.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
-            this.btnGuiYeuCauHuy.Font = ThemeManager.NoteFont;
-            this.btnGuiYeuCauHuy.ForeColor = ThemeManager.Danger;
+            //
+            // btnGuiYeuCauHuy
+            //
+            this.btnGuiYeuCauHuy.Kind = VPharma.GUI.ThemeManager.ButtonKind.Danger;
             this.btnGuiYeuCauHuy.Location = new System.Drawing.Point(158, 392);
+            this.btnGuiYeuCauHuy.Name = "btnGuiYeuCauHuy";
             this.btnGuiYeuCauHuy.Size = new System.Drawing.Size(150, 34);
             this.btnGuiYeuCauHuy.Text = "Gửi yêu cầu hủy";
             this.btnGuiYeuCauHuy.Click += new System.EventHandler(this.btnGuiYeuCauHuy_Click);
-
-            // Tab 2: Yêu cầu hủy (Chủ nhà thuốc)
-            this.tpYeuCauHuy.BackColor = ThemeManager.Surface;
+            //
+            // tpYeuCauHuy
+            //
+            this.tpYeuCauHuy.BackColor = System.Drawing.Color.White;
             this.tpYeuCauHuy.Controls.Add(this.dgvYeuCauHuy);
             this.tpYeuCauHuy.Controls.Add(this.btnDuyetHuy);
+            this.tpYeuCauHuy.Name = "tpYeuCauHuy";
             this.tpYeuCauHuy.Padding = new System.Windows.Forms.Padding(10);
             this.tpYeuCauHuy.Text = "Yêu cầu hủy (0 chờ duyệt)";
-
-            this.dgvYeuCauHuy.AllowUserToAddRows = false;
-            this.dgvYeuCauHuy.AutoSizeColumnsMode = System.Windows.Forms.DataGridViewAutoSizeColumnsMode.Fill;
-            this.dgvYeuCauHuy.BackgroundColor = System.Drawing.Color.White;
-            this.dgvYeuCauHuy.BorderStyle = System.Windows.Forms.BorderStyle.FixedSingle;
-            this.dgvYeuCauHuy.ColumnHeadersHeight = 34;
-            this.dgvYeuCauHuy.EnableHeadersVisualStyles = false;
-            this.dgvYeuCauHuy.ColumnHeadersDefaultCellStyle.BackColor = ThemeManager.HeaderBackground;
-            this.dgvYeuCauHuy.ColumnHeadersDefaultCellStyle.Font = ThemeManager.NoteBoldFont;
+            //
+            // dgvYeuCauHuy
+            //
             this.dgvYeuCauHuy.Location = new System.Drawing.Point(12, 12);
+            this.dgvYeuCauHuy.Name = "dgvYeuCauHuy";
             this.dgvYeuCauHuy.ReadOnly = true;
-            this.dgvYeuCauHuy.RowHeadersVisible = false;
-            this.dgvYeuCauHuy.RowTemplate.Height = 32;
-            this.dgvYeuCauHuy.SelectionMode = System.Windows.Forms.DataGridViewSelectionMode.FullRowSelect;
             this.dgvYeuCauHuy.Size = new System.Drawing.Size(988, 368);
             this.dgvYeuCauHuy.CellClick += new System.Windows.Forms.DataGridViewCellEventHandler(this.dgvYeuCauHuy_CellClick);
-
-            this.btnDuyetHuy.BackColor = ThemeManager.Danger;
-            this.btnDuyetHuy.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
-            this.btnDuyetHuy.Font = ThemeManager.BodyBoldFont;
-            this.btnDuyetHuy.ForeColor = System.Drawing.Color.White;
+            //
+            // btnDuyetHuy
+            //
+            this.btnDuyetHuy.Kind = VPharma.GUI.ThemeManager.ButtonKind.Danger;
             this.btnDuyetHuy.Location = new System.Drawing.Point(12, 392);
+            this.btnDuyetHuy.Name = "btnDuyetHuy";
             this.btnDuyetHuy.Size = new System.Drawing.Size(170, 34);
             this.btnDuyetHuy.Text = "Duyệt hủy hóa đơn";
-            this.btnDuyetHuy.UseVisualStyleBackColor = false;
             this.btnDuyetHuy.Click += new System.EventHandler(this.btnDuyetHuy_Click);
-
+            //
             // FrmHoaDon
-            this.BackColor = ThemeManager.PageBackground;
+            //
+            this.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(245)))), ((int)(((byte)(249)))), ((int)(((byte)(253)))));
             this.ClientSize = new System.Drawing.Size(1060, 628);
             this.Controls.Add(this.lblTitle);
             this.Controls.Add(this.lblSubTitle);
             this.Controls.Add(this.lblRoleBadge);
             this.Controls.Add(this.pnlFilter);
             this.Controls.Add(this.tabMain);
-            this.Font = ThemeManager.NoteFont;
+            this.Font = new System.Drawing.Font("Segoe UI", 9F);
             this.Name = "FrmHoaDon";
             this.StartPosition = System.Windows.Forms.FormStartPosition.CenterScreen;
             this.Text = "Tra cứu hóa đơn - V-Pharma";
             this.Load += new System.EventHandler(this.FrmHoaDon_Load);
-
             this.pnlFilter.ResumeLayout(false);
             this.pnlFilter.PerformLayout();
             this.tabMain.ResumeLayout(false);
@@ -270,9 +284,10 @@
             ((System.ComponentModel.ISupportInitialize)(this.dgvYeuCauHuy)).EndInit();
             this.ResumeLayout(false);
             this.PerformLayout();
+
         }
 
-        private System.Windows.Forms.Label lblTitle;
+        private VPharma.GUI.VTitle lblTitle;
         private System.Windows.Forms.Label lblSubTitle;
         private System.Windows.Forms.Label lblRoleBadge;
         private System.Windows.Forms.Panel pnlFilter;
@@ -286,16 +301,16 @@
         private System.Windows.Forms.TextBox txtSDT;
         private System.Windows.Forms.Label lblTrangThai;
         private System.Windows.Forms.ComboBox cboTrangThai;
-        private System.Windows.Forms.Button btnTim;
+        private VPharma.GUI.VButton btnTim;
         private System.Windows.Forms.TabControl tabMain;
         private System.Windows.Forms.TabPage tpHoaDon;
-        private System.Windows.Forms.DataGridView dgvHoaDon;
-        private System.Windows.Forms.Label lblChiTietTitle;
-        private System.Windows.Forms.DataGridView dgvChiTiet;
-        private System.Windows.Forms.Button btnInLai;
-        private System.Windows.Forms.Button btnGuiYeuCauHuy;
+        private VPharma.GUI.VGrid dgvHoaDon;
+        private VPharma.GUI.VTitle lblChiTietTitle;
+        private VPharma.GUI.VGrid dgvChiTiet;
+        private VPharma.GUI.VButton btnInLai;
+        private VPharma.GUI.VButton btnGuiYeuCauHuy;
         private System.Windows.Forms.TabPage tpYeuCauHuy;
-        private System.Windows.Forms.DataGridView dgvYeuCauHuy;
-        private System.Windows.Forms.Button btnDuyetHuy;
+        private VPharma.GUI.VGrid dgvYeuCauHuy;
+        private VPharma.GUI.VButton btnDuyetHuy;
     }
 }
