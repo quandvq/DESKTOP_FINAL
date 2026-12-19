@@ -2,8 +2,8 @@
 using System.Data;
 using System.Security.Cryptography;
 using System.Text;
-using VPharma.DAL.NhanVien;
-using VPharma.DTO.NhanVien;
+using VPharma.DAL;
+using VPharma.DTO;
 
 namespace VPharma.BLL.NhanVien
 {

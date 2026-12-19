@@ -4,7 +4,7 @@ using System.Data;
 using System.Data.SqlClient;
 using VPharma.DTO.SanPham;
 
-namespace VPharma.DAL.SanPham
+namespace VPharma.DAL
 {
     public class SanPhamDAL
     {
