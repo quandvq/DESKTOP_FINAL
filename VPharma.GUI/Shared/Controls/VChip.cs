@@ -22,7 +22,9 @@ namespace VPharma.GUI
         ChuY,
         Loi,
         ThongTin,
-        TrungTinh
+        TrungTinh,
+        // Không nền, chữ trắng Semibold 11 (đặt trên dải màu Primary hoặc thanh bên).
+        TrenNenToi
     }
 
     // Chip thông tin V-Pharma.
@@ -76,7 +78,9 @@ namespace VPharma.GUI
 
         private void ApFont()
         {
-            base.Font = _nen == VNenChip.KhongNen ? ThemeManager.BodyFont : ThemeManager.NoteBoldFont;
+            base.Font = _nen == VNenChip.KhongNen ? ThemeManager.BodyFont
+                : _nen == VNenChip.TrenNenToi ? ThemeManager.SectionTitleFont
+                : ThemeManager.NoteBoldFont;
         }
 
         private void CapNhatKichThuoc()
@@ -88,7 +92,7 @@ namespace VPharma.GUI
         // Lề ngang khi có nền.
         private int LeNgang
         {
-            get { return _nen == VNenChip.KhongNen ? 0 : 12; }
+            get { return _nen == VNenChip.KhongNen || _nen == VNenChip.TrenNenToi ? 0 : 12; }
         }
 
         public override Size GetPreferredSize(Size proposedSize)
@@ -97,7 +101,7 @@ namespace VPharma.GUI
                 TextFormatFlags.NoPadding | TextFormatFlags.SingleLine);
             int rongIcon = _icon == VIcon.KhongCo ? 0 : CoIcon + CachIcon;
             return new Size(chu.Width + rongIcon + 2 * LeNgang + Padding.Horizontal,
-                Math.Max(chu.Height, CoIcon) + (_nen == VNenChip.KhongNen ? 0 : 8) + Padding.Vertical);
+                Math.Max(chu.Height, CoIcon) + (LeNgang == 0 ? 0 : 8) + Padding.Vertical);
         }
 
         protected override void OnTextChanged(EventArgs e)
@@ -109,10 +113,10 @@ namespace VPharma.GUI
         // Màu nền/chữ hiện tại.
         private void LayMau(out Color? nen, out Color chu)
         {
-            if (_nen == VNenChip.KhongNen)
+            if (_nen == VNenChip.KhongNen || _nen == VNenChip.TrenNenToi)
             {
                 nen = null;
-                chu = ThemeManager.TextMuted;
+                chu = _nen == VNenChip.TrenNenToi ? ThemeManager.Surface : ThemeManager.TextMuted;
                 return;
             }
             MucTrangThai muc = _nen == VNenChip.Tot ? MucTrangThai.Tot
