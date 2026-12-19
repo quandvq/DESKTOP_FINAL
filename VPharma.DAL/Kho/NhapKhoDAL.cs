@@ -97,16 +97,30 @@ namespace VPharma.DAL.Kho
 
                                 // Kiểm tra lô đã tồn tại theo (MaSanPham, SoLo) chưa
                                 const string sqlCheckLo = @"
-                                SELECT MaLo FROM dbo.LoHang
+                                SELECT MaLo, HanSuDung FROM dbo.LoHang
                                 WHERE MaSanPham = @MaSanPham AND SoLo = @SoLo";
 
-                                object existingLo;
+                                object existingLo = null;
+                                DateTime hanSuDungLoCu = DateTime.MinValue;
                                 using (SqlCommand cmd = new SqlCommand(sqlCheckLo, conn, tran))
                                 {
                                     cmd.Parameters.AddWithValue("@MaSanPham", ct.MaSanPham);
                                     cmd.Parameters.AddWithValue("@SoLo", ct.SoLo.Trim());
-                                    existingLo = cmd.ExecuteScalar();
+                                    using (SqlDataReader rd = cmd.ExecuteReader())
+                                    {
+                                        if (rd.Read())
+                                        {
+                                            existingLo = rd.GetInt32(0);
+                                            hanSuDungLoCu = rd.GetDateTime(1);
+                                        }
+                                    }
                                 }
+
+                                // Cùng số lô thì phải cùng hạn sử dụng, nếu không tồn kho FEFO sẽ sai
+                                if (existingLo != null && hanSuDungLoCu.Date != ct.HanSuDung.Date)
+                                    throw new InvalidOperationException(string.Format(
+                                        "Số lô '{0}' của sản phẩm '{1}' đã có trong kho với hạn sử dụng {2:dd/MM/yyyy}, khác hạn {3:dd/MM/yyyy} vừa nhập.",
+                                        ct.SoLo.Trim(), ct.TenSanPham, hanSuDungLoCu, ct.HanSuDung));
 
                                 if (existingLo == null)
                                 {

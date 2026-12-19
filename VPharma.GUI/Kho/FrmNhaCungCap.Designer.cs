@@ -311,7 +311,7 @@
             this.dgvNCC.RowTemplate.Height = 28;
             this.dgvNCC.Size = new System.Drawing.Size(1165, 201);
             this.dgvNCC.TabIndex = 4;
-            this.dgvNCC.CellContentClick += new System.Windows.Forms.DataGridViewCellEventHandler(this.dgvNCC_CellContentClick);
+            this.dgvNCC.CellClick += new System.Windows.Forms.DataGridViewCellEventHandler(this.dgvNCC_CellClick);
             // 
             // dgvLichSu
             // 

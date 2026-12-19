@@ -113,6 +113,14 @@ namespace VPharma.BLL.HeThong
             });
         }
 
+        // Tạo muối và mật khẩu băm cho tài khoản mới, cùng thuật toán với lúc đăng nhập
+        // (NhanVienBLL dùng hàm này khi thêm nhân viên).
+        public static void TaoMatKhauBam(string matKhau, out byte[] matKhauHash, out byte[] matKhauSalt)
+        {
+            matKhauSalt = TaoMuoiNgauNhien();
+            matKhauHash = BamMatKhau(matKhau, matKhauSalt, DoDaiMatKhauBam);
+        }
+
         private static byte[] BamMatKhau(string matKhau, byte[] muoiBam, int doDaiKetQua)
         {
             using (var boBamMatKhau = new Rfc2898DeriveBytes(matKhau, muoiBam, SoVongBamMatKhau, HashAlgorithmName.SHA256))

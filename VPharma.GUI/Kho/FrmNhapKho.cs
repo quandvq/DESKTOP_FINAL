@@ -27,12 +27,14 @@ namespace VPharma.GUI.Kho
         {
             try
             {
-                txtSoPhieu.Text = "PN" + DateTime.Now.ToString("yyyyMMddHHmm");
+                txtSoPhieu.Text = TaoSoPhieu();
                 dtpNgayNhap.Value = DateTime.Now;
                 dtpNSX.Value = DateTime.Today;
                 dtpHSD.Value = DateTime.Today.AddDays(NhapKhoBLL.SO_NGAY_HSD_TOI_THIEU + 1);
 
                 LoadComboBox();
+                // Mặc định chọn nhân viên đang đăng nhập làm người lập phiếu
+                if (CurrentUser != null) cboNhanVien.SelectedValue = CurrentUser.MaNhanVien;
                 CauHinhGrid();
                 CapNhatGridVaTongTien();
             }
@@ -123,7 +125,7 @@ namespace VPharma.GUI.Kho
                     MessageBoxButtons.OK, MessageBoxIcon.Information);
                 _dsChiTiet.Clear();
                 CapNhatGridVaTongTien();
-                txtSoPhieu.Text = "PN" + DateTime.Now.ToString("yyyyMMddHHmm");
+                txtSoPhieu.Text = TaoSoPhieu();
                 txtSoHoaDonNCC.Clear();
                 txtGhiChu.Clear();
             }
@@ -137,6 +139,12 @@ namespace VPharma.GUI.Kho
         {
             this.Close();
         }
+        // Số phiếu tự sinh theo giây để hai phiếu lưu liền nhau không trùng (UQ_PhieuNhap_SoPhieu)
+        private static string TaoSoPhieu()
+        {
+            return "PN" + DateTime.Now.ToString("yyyyMMddHHmmss");
+        }
+
         private void LoadComboBox()
         {
             cboNCC.DataSource = _bll.LayDanhSachNCC();

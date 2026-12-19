@@ -51,7 +51,7 @@ namespace VPharma.GUI.Kho
             LoadDanhSach();
         }
 
-        private void dgvNCC_CellContentClick(object sender, DataGridViewCellEventArgs e)
+        private void dgvNCC_CellClick(object sender, DataGridViewCellEventArgs e)
         {
             if (e.RowIndex < 0) return; // Bỏ qua nếu bấm trúng thanh tiêu đề cột
 
@@ -63,7 +63,7 @@ namespace VPharma.GUI.Kho
                 _selectedMaNCC = ma;
                 txtTenNCC.Text = row.Cells["TenNCC"]?.Value?.ToString() ?? "";
                 txtMaSoThue.Text = row.Cells["MaSoThue"]?.Value?.ToString() ?? "";
-                txtSđt.Text = row.Cells["Sđt"]?.Value?.ToString() ?? "";
+                txtSđt.Text = row.Cells["SoDienThoai"]?.Value?.ToString() ?? "";
                 txtEmail.Text = row.Cells["Email"]?.Value?.ToString() ?? "";
                 txtDiaChi.Text = row.Cells["DiaChi"]?.Value?.ToString() ?? "";
                 cboTrangThai.Text = row.Cells["TrangThai"]?.Value?.ToString() ?? "Đang hợp tác";
