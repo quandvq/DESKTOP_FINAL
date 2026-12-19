@@ -1,6 +1,6 @@
 ﻿using System;
 using System.Data;
-using VPharma.DAL.SanPham;
+using VPharma.DAL;
 using VPharma.DTO.SanPham;
 
 namespace VPharma.BLL.SanPham

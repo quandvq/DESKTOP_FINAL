@@ -1,5 +1,8 @@
 ﻿using System;
+using System.Data;
 using System.Windows.Forms;
+using VPharma.BLL.SanPham;
+using VPharma.DTO.SanPham;
 
 namespace VPharma.GUI.SanPham
 {
@@ -7,6 +10,7 @@ namespace VPharma.GUI.SanPham
     {
         private readonly SanPhamBLL _bll = new SanPhamBLL();
         private int _selectedMaSP = 0;
+        private string _selectedTrangThai = "";
 
         private void NapComboBox()
         {
@@ -16,7 +20,7 @@ namespace VPharma.GUI.SanPham
             cboLocTrangThai.Items.Add("Ngừng kinh doanh");
             cboLocTrangThai.SelectedIndex = 0;
 
-            DataTable dtNhom = _bll.LayDanhSachNhomSP(); // Đổi tên nếu BLL khác
+            DataTable dtNhom = _bll.GetNhomSanPham();
             DataTable dtNhomLoc = dtNhom.Copy();
             DataRow drAll = dtNhomLoc.NewRow();
             drAll["MaNhom"] = 0;
@@ -31,11 +35,11 @@ namespace VPharma.GUI.SanPham
             cboNhom.DisplayMember = "TenNhom";
             cboNhom.ValueMember = "MaNhom";
 
-            cboNSX.DataSource = _bll.LayDanhSachNSX(); // Đổi tên nếu BLL khác
+            cboNSX.DataSource = _bll.GetNhaSanXuat();
             cboNSX.DisplayMember = "TenNSX";
             cboNSX.ValueMember = "MaNSX";
 
-            cboDVT.DataSource = _bll.LayDanhSachDVT(); // Đổi tên nếu BLL khác
+            cboDVT.DataSource = _bll.GetDonViTinh();
             cboDVT.DisplayMember = "TenDVT";
             cboDVT.ValueMember = "MaDVT";
         }
@@ -44,16 +48,15 @@ namespace VPharma.GUI.SanPham
         {
             string tuKhoa = txtTim.Text.Trim();
             int maNhom = cboLocNhom.SelectedValue != null ? Convert.ToInt32(cboLocNhom.SelectedValue) : 0;
-            int? trangThai = null;
-            if (cboLocTrangThai.SelectedIndex == 1) trangThai = 1;
-            else if (cboLocTrangThai.SelectedIndex == 2) trangThai = 0;
+            string trangThai = cboLocTrangThai.SelectedItem?.ToString() ?? "";
 
-            dgvSanPham.DataSource = _bll.TimKiem(tuKhoa, maNhom, trangThai);
+            dgvSanPham.DataSource = _bll.GetAll(tuKhoa, maNhom, trangThai);
         }
 
         private void XoaTrangForm()
         {
             _selectedMaSP = 0;
+            _selectedTrangThai = "";
             txtMaVach.Clear();
             txtTenSP.Clear();
             txtHoatChat.Clear();
@@ -134,7 +137,7 @@ namespace VPharma.GUI.SanPham
             var sp = new SanPhamDTO
             {
                 MaVach = txtMaVach.Text.Trim(),
-                TenSP = txtTenSP.Text.Trim(),
+                TenSanPham = txtTenSP.Text.Trim(),
                 HoatChat = txtHoatChat.Text.Trim(),
                 HamLuong = txtHamLuong.Text.Trim(),
                 MaNhom = Convert.ToInt32(cboNhom.SelectedValue),
@@ -142,11 +145,18 @@ namespace VPharma.GUI.SanPham
                 MaDVT = Convert.ToInt32(cboDVT.SelectedValue),
                 GiaBan = giaBan,
                 MucTonToiThieu = mucTon,
-                KeDon = chkKeDon.Checked,
-                TrangThai = true
+                LaThuocKeDon = chkKeDon.Checked
             };
 
-            if (_bll.Them(sp))
+            bool ok;
+            try { ok = _bll.Insert(sp); }
+            catch (Exception ex)
+            {
+                MessageBox.Show(ex.Message, "Lỗi", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                return;
+            }
+
+            if (ok)
             {
                 MessageBox.Show("Thêm sản phẩm thành công!", "Thông báo",
                     MessageBoxButtons.OK, MessageBoxIcon.Information);
@@ -173,9 +183,9 @@ namespace VPharma.GUI.SanPham
 
             var sp = new SanPhamDTO
             {
-                MaSP = _selectedMaSP,
+                MaSanPham = _selectedMaSP,
                 MaVach = txtMaVach.Text.Trim(),
-                TenSP = txtTenSP.Text.Trim(),
+                TenSanPham = txtTenSP.Text.Trim(),
                 HoatChat = txtHoatChat.Text.Trim(),
                 HamLuong = txtHamLuong.Text.Trim(),
                 MaNhom = Convert.ToInt32(cboNhom.SelectedValue),
@@ -183,10 +193,19 @@ namespace VPharma.GUI.SanPham
                 MaDVT = Convert.ToInt32(cboDVT.SelectedValue),
                 GiaBan = giaBan,
                 MucTonToiThieu = mucTon,
-                KeDon = chkKeDon.Checked
+                LaThuocKeDon = chkKeDon.Checked,
+                TrangThai = _selectedTrangThai
             };
 
-            if (_bll.CapNhat(sp))
+            bool ok;
+            try { ok = _bll.Update(sp); }
+            catch (Exception ex)
+            {
+                MessageBox.Show(ex.Message, "Lỗi", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                return;
+            }
+
+            if (ok)
             {
                 MessageBox.Show("Cập nhật sản phẩm thành công!", "Thông báo",
                     MessageBoxButtons.OK, MessageBoxIcon.Information);
@@ -212,7 +231,7 @@ namespace VPharma.GUI.SanPham
             if (MessageBox.Show("Bạn có chắc muốn đổi trạng thái kinh doanh của sản phẩm này?",
                 "Xác nhận", MessageBoxButtons.YesNo, MessageBoxIcon.Question) == DialogResult.Yes)
             {
-                if (_bll.DoiTrangThai(_selectedMaSP))
+                if (_bll.ToggleTrangThai(_selectedMaSP, _selectedTrangThai))
                 {
                     MessageBox.Show("Đổi trạng thái thành công!", "Thông báo",
                         MessageBoxButtons.OK, MessageBoxIcon.Information);
@@ -227,14 +246,15 @@ namespace VPharma.GUI.SanPham
             if (e.RowIndex < 0) return;
 
             DataGridViewRow row = dgvSanPham.Rows[e.RowIndex];
-            _selectedMaSP = Convert.ToInt32(row.Cells["MaSP"].Value);
+            _selectedMaSP = Convert.ToInt32(row.Cells["MaSanPham"].Value);
+            _selectedTrangThai = row.Cells["TrangThai"].Value?.ToString() ?? "";
             txtMaVach.Text = row.Cells["MaVach"].Value?.ToString();
-            txtTenSP.Text = row.Cells["TenSP"].Value?.ToString();
+            txtTenSP.Text = row.Cells["TenSanPham"].Value?.ToString();
             txtHoatChat.Text = row.Cells["HoatChat"].Value?.ToString();
             txtHamLuong.Text = row.Cells["HamLuong"].Value?.ToString();
             txtGiaBan.Text = row.Cells["GiaBan"].Value?.ToString();
             txtMucTon.Text = row.Cells["MucTonToiThieu"].Value?.ToString();
-            chkKeDon.Checked = row.Cells["KeDon"].Value != DBNull.Value && Convert.ToBoolean(row.Cells["KeDon"].Value);
+            chkKeDon.Checked = row.Cells["LaThuocKeDon"].Value != DBNull.Value && Convert.ToBoolean(row.Cells["LaThuocKeDon"].Value);
 
             if (row.Cells["MaNhom"].Value != DBNull.Value)
                 cboNhom.SelectedValue = Convert.ToInt32(row.Cells["MaNhom"].Value);

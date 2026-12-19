@@ -2,9 +2,9 @@
 using System.Collections.Generic;
 using System.Data;
 using System.Data.SqlClient;
-using VPharma.DTO.NhanVien;
+using VPharma.DTO;
 
-namespace VPharma.DAL.NhanVien
+namespace VPharma.DAL
 {
     public class NhanVienDAL
     {

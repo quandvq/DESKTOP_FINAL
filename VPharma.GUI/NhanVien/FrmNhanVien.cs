@@ -3,7 +3,7 @@ using System.Data;
 using System.Drawing;
 using System.Windows.Forms;
 using VPharma.BLL.NhanVien;
-using VPharma.DTO.NhanVien;
+using VPharma.DTO;
 
 
 namespace VPharma.GUI.NhanVien
