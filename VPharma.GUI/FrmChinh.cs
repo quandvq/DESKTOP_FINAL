@@ -52,7 +52,7 @@ namespace VPharma.GUI
                     _nguoiDung.DanhSachMaQuyen = kqQuyen.Data;
             }
 
-            lblNguoiDung.Text = _nguoiDung.HoTen + " · " + _nguoiDung.TenVaiTro;
+            lblNguoiDung.Text = _nguoiDung.TenVaiTro + " - " + _nguoiDung.HoTen;
             ApDungPhanQuyen();
 
             if (_nguoiDung.CoQuyen("DASHBOARD"))
@@ -76,8 +76,8 @@ namespace VPharma.GUI
             }
 
             bool duocDoiMatKhau = _nguoiDung.CoQuyen("DOI_MAT_KHAU");
-            btnDoiMatKhau.Enabled = duocDoiMatKhau;
-            btnDoiMatKhau.Visible = duocDoiMatKhau;
+            btnMenuDoiMatKhau.Enabled = duocDoiMatKhau;
+            btnMenuDoiMatKhau.Visible = duocDoiMatKhau;
         }
 
         // ================= DASHBOARD TỔNG QUAN =================

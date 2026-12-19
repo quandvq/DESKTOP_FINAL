@@ -11,11 +11,12 @@ namespace VPharma.GUI
         private Panel pnlSidebar, pnlLogo;
         private Label lblLogoBox, lblBrand, lblSubBrand;
         private FlowLayoutPanel flpMenu;
+        private Button btnMenuDoiMatKhau;
         private Button btnDangXuat;
 
         private Panel pnlHeader;
         private Label lblTieuDeTrang, lblNguoiDung;
-        private Button btnDoiMatKhau;
+        private PictureBox picAvatar;
 
         private StatusStrip statusStrip;
         private ToolStripStatusLabel tsslMayChu, tsslKhoangTrong, tsslThoiGian;
@@ -38,7 +39,7 @@ namespace VPharma.GUI
         private DataGridView dgvCanhBaoKho;
 
         // Các nút menu (gắn Tag = MaCode trong bảng dbo.ChucNang)
-        private Button btnMenuDashboard, btnMenuDoiMatKhau;
+        private Button btnMenuDashboard;
         private Button btnMenuBanHang, btnMenuHoaDon, btnMenuTraHang, btnMenuKhachHang;
         private Button btnMenuNhapKho, btnMenuTonKho, btnMenuXuatHuy, btnMenuNhaCungCap;
         private Button btnMenuSanPham, btnMenuDanhMuc, btnMenuKhuyenMai;
@@ -60,12 +61,13 @@ namespace VPharma.GUI
             this.lblBrand = new Label();
             this.lblSubBrand = new Label();
             this.flpMenu = new FlowLayoutPanel();
+            this.btnMenuDoiMatKhau = new Button();
             this.btnDangXuat = new Button();
 
             this.pnlHeader = new Panel();
             this.lblTieuDeTrang = new Label();
             this.lblNguoiDung = new Label();
-            this.btnDoiMatKhau = new Button();
+            this.picAvatar = new PictureBox();
 
             this.statusStrip = new StatusStrip();
             this.tsslMayChu = new ToolStripStatusLabel();
@@ -129,6 +131,23 @@ namespace VPharma.GUI
             this.pnlLogo.Controls.Add(this.lblBrand);
             this.pnlLogo.Controls.Add(this.lblSubBrand);
 
+            // Nút Đổi mật khẩu nằm ngay trên Đăng xuất
+            this.btnMenuDoiMatKhau.Dock = DockStyle.Bottom;
+            this.btnMenuDoiMatKhau.Height = 40;
+            this.btnMenuDoiMatKhau.Text = "Đổi mật khẩu";
+            this.btnMenuDoiMatKhau.Tag = "DOI_MAT_KHAU";
+            this.btnMenuDoiMatKhau.FlatStyle = FlatStyle.Flat;
+            this.btnMenuDoiMatKhau.FlatAppearance.BorderSize = 0;
+            this.btnMenuDoiMatKhau.FlatAppearance.MouseOverBackColor = ThemeManager.MenuHover;
+            this.btnMenuDoiMatKhau.BackColor = ThemeManager.Surface;
+            this.btnMenuDoiMatKhau.ForeColor = ThemeManager.TextMain;
+            this.btnMenuDoiMatKhau.Font = ThemeManager.ButtonFont;
+            this.btnMenuDoiMatKhau.TextAlign = ContentAlignment.MiddleLeft;
+            this.btnMenuDoiMatKhau.Padding = new Padding(18, 0, 0, 0);
+            this.btnMenuDoiMatKhau.Cursor = Cursors.Hand;
+            this.btnMenuDoiMatKhau.Click += new EventHandler(this.BtnDoiMatKhau_Click);
+
+            // Nút Đăng xuất ở sát đáy sidebar
             this.btnDangXuat.Dock = DockStyle.Bottom;
             this.btnDangXuat.Height = 44;
             this.btnDangXuat.Text = "Đăng xuất";
@@ -147,11 +166,10 @@ namespace VPharma.GUI
             this.flpMenu.AutoScroll = true;
             this.flpMenu.Padding = new Padding(0, 4, 0, 10);
 
-            // Tạo đủ menu theo wireframe & mã MaCode trong dbo.ChucNang
+            // Nhóm TỔNG QUAN chỉ còn Dashboard
             this.flpMenu.Controls.Add(TaoNhomMenu("TỔNG QUAN"));
             this.btnMenuDashboard = TaoNutMenu("Dashboard", "DASHBOARD", BtnMenuDashboard_Click);
-            this.btnMenuDoiMatKhau = TaoNutMenu("Đổi mật khẩu", "DOI_MAT_KHAU", BtnDoiMatKhau_Click);
-            this.flpMenu.Controls.AddRange(new Control[] { btnMenuDashboard, btnMenuDoiMatKhau });
+            this.flpMenu.Controls.Add(this.btnMenuDashboard);
 
             this.flpMenu.Controls.Add(TaoNhomMenu("BÁN HÀNG"));
             this.btnMenuBanHang = TaoNutMenu("Bán hàng", "BAN_HANG", BtnMenuChucNang_Click);
@@ -179,8 +197,10 @@ namespace VPharma.GUI
             this.btnMenuBaoCao = TaoNutMenu("Báo cáo", "BAO_CAO", BtnMenuChucNang_Click);
             this.flpMenu.Controls.AddRange(new Control[] { btnMenuNhanVien, btnMenuPhanQuyen, btnMenuBaoCao });
 
+            // Thứ tự Add để btnMenuDoiMatKhau nằm ngay trên btnDangXuat
             this.pnlSidebar.Controls.Add(this.flpMenu);
             this.pnlSidebar.Controls.Add(this.pnlLogo);
+            this.pnlSidebar.Controls.Add(this.btnMenuDoiMatKhau);
             this.pnlSidebar.Controls.Add(this.btnDangXuat);
 
             // ================= HEADER (TRÊN) =================
@@ -196,21 +216,20 @@ namespace VPharma.GUI
             this.lblTieuDeTrang.Dock = DockStyle.Left;
             this.lblTieuDeTrang.Padding = new Padding(0, 6, 0, 0);
 
-            this.btnDoiMatKhau.Text = "Đổi mật khẩu";
-            this.btnDoiMatKhau.Dock = DockStyle.Right;
-            this.btnDoiMatKhau.Width = 150;
-            ThemeManager.StyleButton(this.btnDoiMatKhau, ThemeManager.ButtonKind.Secondary);
-            this.btnDoiMatKhau.Click += new EventHandler(this.BtnDoiMatKhau_Click);
+            this.picAvatar.Dock = DockStyle.Right;
+            this.picAvatar.Width = 40;
+            this.picAvatar.SizeMode = PictureBoxSizeMode.Zoom;
+            this.picAvatar.Image = TaoAnhAvatarMacDinh();
 
-            this.lblNguoiDung.Text = "Trần Thị Thu Hà - Chủ nhà thuốc";
+            this.lblNguoiDung.Text = "Chủ nhà thuốc - Trần Thị Thu Hà";
             this.lblNguoiDung.Dock = DockStyle.Right;
             this.lblNguoiDung.AutoSize = true;
-            this.lblNguoiDung.Padding = new Padding(0, 9, 16, 0);
+            this.lblNguoiDung.Padding = new Padding(0, 9, 12, 0);
             this.lblNguoiDung.ForeColor = ThemeManager.TextMuted;
 
             this.pnlHeader.Controls.Add(this.lblTieuDeTrang);
             this.pnlHeader.Controls.Add(this.lblNguoiDung);
-            this.pnlHeader.Controls.Add(this.btnDoiMatKhau);
+            this.pnlHeader.Controls.Add(this.picAvatar);
 
             // ================= STATUS BAR (DƯỚI) =================
             this.statusStrip.BackColor = ThemeManager.Surface;
@@ -417,6 +436,25 @@ namespace VPharma.GUI
                 ctrl.Cursor = Cursors.Hand;
                 ctrl.Click += handler;
             }
+        }
+
+        private Image TaoAnhAvatarMacDinh()
+        {
+            var bmp = new Bitmap(80, 80);
+            using (Graphics g = Graphics.FromImage(bmp))
+            {
+                g.SmoothingMode = System.Drawing.Drawing2D.SmoothingMode.AntiAlias;
+                g.Clear(Color.FromArgb(180, 180, 180)); // Nền xám giống ảnh mẫu
+
+                using (var brushTrang = new SolidBrush(Color.White))
+                {
+                    // Đầu tròn màu trắng
+                    g.FillEllipse(brushTrang, 23, 14, 34, 34);
+                    // Vai màu trắng
+                    g.FillEllipse(brushTrang, 10, 50, 60, 48);
+                }
+            }
+            return bmp;
         }
 
         private void CauHinhLuoiCanhBao()
