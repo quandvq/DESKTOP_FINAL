@@ -19,41 +19,73 @@ namespace VPharma.GUI.BaoCao
         {
             InitializeComponent();
             CaiDatDieuKhien();
-
-            lstLoaiBaoCao.DrawItem += lstLoaiBaoCao_DrawItem;
-            btnXemBaoCao.Click += btnXemBaoCao_Click;
-            btnXuat.Click += btnXuat_Click;
-            btnIn.Click += btnIn_Click;
-            lstLoaiBaoCao.SelectedIndexChanged += lstLoaiBaoCao_SelectedIndexChanged;
         }
 
         private void CaiDatDieuKhien()
         {
-            dtpTuNgay.Format = DateTimePickerFormat.Custom;
-            dtpTuNgay.CustomFormat = "dd/MM/yyyy";
-            dtpDenNgay.Format = DateTimePickerFormat.Custom;
-            dtpDenNgay.CustomFormat = "dd/MM/yyyy";
             dtpTuNgay.Value = new DateTime(DateTime.Today.Year, 1, 1);
             dtpDenNgay.Value = DateTime.Today;
 
-            cboGomTheo.DropDownStyle = ComboBoxStyle.DropDownList;
-            cboGomTheo.Items.Clear();
-            cboGomTheo.Items.Add("Ngày");
-            cboGomTheo.Items.Add("Tháng");
             cboGomTheo.SelectedIndex = 1;
-
-            lstLoaiBaoCao.DrawMode = DrawMode.OwnerDrawFixed;
-            lstLoaiBaoCao.ItemHeight = 40;
             lstLoaiBaoCao.SelectedIndex = 0;
 
             // chỉ xuất và in được sau khi đã xem báo cáo
             btnXuat.Enabled = false;
             btnIn.Enabled = false;
+            CapNhatTrang();
         }
 
         protected override void ApplyTheme()
         {
-            lstLoaiBaoCao.Font = ThemeManager.NoteBoldFont;
+            lstLoaiBaoCao.BorderStyle = BorderStyle.None; // mỗi loại báo cáo là một ô có khung riêng
+            lstLoaiBaoCao.BackColor = ThemeManager.Surface;
+            lstLoaiBaoCao.Font = ThemeManager.BodyFont;
+            lblTrang.Font = ThemeManager.MonoFont;
+            groupBox1.Height = groupBox1.Height - groupBox1.DisplayRectangle.Height + lstLoaiBaoCao.ItemHeight * lstLoaiBaoCao.Items.Count + 4;
+            groupBox2.Height = groupBox2.Height - groupBox2.DisplayRectangle.Height + 236 + 4;
+        }
+
+        // Kẻ ngang ngăn thanh công cụ với nội dung báo cáo.
+        private void pnlCongCu_Paint(object sender, PaintEventArgs e)
+        {
+            using (var but = new Pen(ThemeManager.Border))
+                e.Graphics.DrawLine(but, 0, pnlCongCu.Height - 1, pnlCongCu.Width, pnlCongCu.Height - 1);
+        }
+
+        // Thanh công cụ của ReportViewer được ẩn; ◀ ▶ và số trang làm thay.
+        private void btnTrangTruoc_Click(object sender, EventArgs e)
+        {
+            if (rpvBaoCao.CurrentPage > 1) rpvBaoCao.CurrentPage--;
+        }
+
+        private void btnTrangSau_Click(object sender, EventArgs e)
+        {
+            if (rpvBaoCao.CurrentPage < LayTongTrang()) rpvBaoCao.CurrentPage++;
+        }
+
+        private void rpvBaoCao_RenderingComplete(object sender, RenderingCompleteEventArgs e)
+        {
+            CapNhatTrang();
+        }
+
+        private void rpvBaoCao_PageNavigation(object sender, PageNavigationEventArgs e)
+        {
+            BeginInvoke((Action)CapNhatTrang);
+        }
+
+        private int LayTongTrang()
+        {
+            try { return btnIn.Enabled ? rpvBaoCao.GetTotalPages() : 0; }
+            catch (Exception) { return 0; }
+        }
+
+        private void CapNhatTrang()
+        {
+            int tong = LayTongTrang();
+            int hienTai = tong == 0 ? 0 : rpvBaoCao.CurrentPage;
+            lblTrang.Text = hienTai + " / " + tong;
+            btnTrangTruoc.Enabled = hienTai > 1;
+            btnTrangSau.Enabled = hienTai < tong;
         }
 
         private void lstLoaiBaoCao_DrawItem(object sender, DrawItemEventArgs e)
@@ -61,15 +93,27 @@ namespace VPharma.GUI.BaoCao
             if (e.Index < 0) return;
             bool chon = (e.State & DrawItemState.Selected) != 0;
 
-            // Cùng màu với dòng đang chọn của menu bên trái
-            Color mauNen = chon ? ThemeManager.MenuActiveBackground : ThemeManager.Surface;
-            Color mauChu = chon ? ThemeManager.MenuActiveText : ThemeManager.TextMain;
+            // Ô chọn giống FrmPhanQuyen: ô chọn nền MenuActiveBackground viền Primary, ô khác nền HeaderBackground.
+            Graphics g = e.Graphics;
+            using (SolidBrush nenO = new SolidBrush(ThemeManager.Surface))
+                g.FillRectangle(nenO, e.Bounds);
 
-            using (SolidBrush co = new SolidBrush(mauNen))
-                e.Graphics.FillRectangle(co, e.Bounds);
+            Rectangle o = new Rectangle(e.Bounds.X, e.Bounds.Y + 3, e.Bounds.Width - 1, e.Bounds.Height - 6);
+            g.SmoothingMode = System.Drawing.Drawing2D.SmoothingMode.AntiAlias;
+            using (System.Drawing.Drawing2D.GraphicsPath path = ThemeManager.TaoDuongBoGoc(o, 8))
+            {
+                using (SolidBrush nen = new SolidBrush(chon ? ThemeManager.MenuActiveBackground : ThemeManager.HeaderBackground))
+                    g.FillPath(nen, path);
+                if (chon)
+                    using (Pen vien = new Pen(ThemeManager.Primary, 1.5f)) g.DrawPath(vien, path);
+            }
+            g.SmoothingMode = System.Drawing.Drawing2D.SmoothingMode.Default;
 
-            TextRenderer.DrawText(e.Graphics, lstLoaiBaoCao.Items[e.Index].ToString(), e.Font,
-                e.Bounds, mauChu, TextFormatFlags.VerticalCenter | TextFormatFlags.Left);
+            TextRenderer.DrawText(g, lstLoaiBaoCao.Items[e.Index].ToString(),
+                chon ? ThemeManager.BodyBoldFont : ThemeManager.BodyFont,
+                new Rectangle(o.X + 14, o.Y, o.Width - 20, o.Height),
+                chon ? ThemeManager.MenuActiveText : ThemeManager.TextMain,
+                TextFormatFlags.VerticalCenter | TextFormatFlags.Left | TextFormatFlags.EndEllipsis);
         }
 
         
@@ -81,6 +125,7 @@ namespace VPharma.GUI.BaoCao
             dtpTuNgay.Enabled = canNgay;
             dtpDenNgay.Enabled = canNgay;
             cboGomTheo.Enabled = loai == 0;
+            lstLoaiBaoCao.Invalidate();
         }
 
         private void btnXemBaoCao_Click(object sender, EventArgs e)
