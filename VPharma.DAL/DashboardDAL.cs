@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.Configuration;
 using System.Data;
 using System.Data.SqlClient;
 using VPharma.DTO;
@@ -8,26 +9,27 @@ namespace VPharma.DAL
 {
     public class DashboardDAL
     {
-        // Lấy số ngày cảnh báo hạn sử dụng từ ThamSoHeThong (mặc định 90)
-        public int LayNgayCanhBaoHSD()
+        public string LayThongTinKetNoi()
         {
-            const string sql = @"
-                SELECT GiaTri
-                FROM dbo.ThamSoHeThong
-                WHERE MaThamSo = @MaThamSo";
+            var setting = ConfigurationManager.ConnectionStrings["VPharmaConn"];
+            if (setting == null || string.IsNullOrWhiteSpace(setting.ConnectionString))
+                return "Chưa cấu hình kết nối";
 
-            object val = DataProvider.Instance.ExecuteScalar(
-                sql,
-                new SqlParameter("@MaThamSo", SqlDbType.VarChar, 50) { Value = "NGAY_CANH_BAO_HSD" });
-
-            int soNgay;
-            if (val != null && val != DBNull.Value && int.TryParse(Convert.ToString(val), out soNgay))
-                return soNgay;
-
-            return 90;
+            var builder = new SqlConnectionStringBuilder(setting.ConnectionString);
+            return "Máy chủ: " + builder.DataSource + " · " + builder.InitialCatalog;
         }
 
-        // Lấy danh sách mã chức năng được phép của vai trò từ bảng PhanQuyen
+        public int LayNgayCanhBaoHSD()
+        {
+            const string sql = @"SELECT GiaTri FROM dbo.ThamSoHeThong WHERE MaThamSo = @MaThamSo";
+            object val = DataProvider.Instance.ExecuteScalar(
+                sql, new SqlParameter("@MaThamSo", SqlDbType.VarChar, 50) { Value = "NGAY_CANH_BAO_HSD" });
+
+            int soNgay;
+            return (val != null && val != DBNull.Value && int.TryParse(Convert.ToString(val), out soNgay))
+                ? soNgay : 90;
+        }
+
         public List<string> LayQuyenTheoVaiTro(int maVaiTro)
         {
             const string sql = @"
@@ -37,87 +39,71 @@ namespace VPharma.DAL
                 WHERE pq.MaVaiTro = @MaVaiTro AND pq.DuocPhep = 1";
 
             DataTable dt = DataProvider.Instance.ExecuteQuery(
-                sql,
-                new SqlParameter("@MaVaiTro", SqlDbType.Int) { Value = maVaiTro });
+                sql, new SqlParameter("@MaVaiTro", SqlDbType.Int) { Value = maVaiTro });
 
             var ds = new List<string>();
             foreach (DataRow row in dt.Rows)
-            {
                 ds.Add(Convert.ToString(row["MaCode"]));
-            }
             return ds;
         }
 
-        public DashboardThongKeDTO LayThongKeTongQuan(int ngayCanhBao)
+        public DashboardThongKeDTO LayDuLieuThongKeTho(DateTime ngayHienTai, int ngayCanhBao)
         {
-            var kq = new DashboardThongKeDTO();
+            var kq = new DashboardThongKeDTO { NgayCanhBao = ngayCanhBao };
 
-            // 1. Doanh thu & số hóa đơn hôm nay / hôm qua (chỉ tính hóa đơn Đã thanh toán)
+            // 1. Doanh thu & hóa đơn hôm nay / hôm qua
             const string sqlHoaDon = @"
                 SELECT
-                    ISNULL(SUM(CASE WHEN CAST(NgayLap AS DATE) = CAST(GETDATE() AS DATE) THEN TongThanhToan ELSE 0 END), 0) AS DoanhThuHomNay,
-                    ISNULL(SUM(CASE WHEN CAST(NgayLap AS DATE) = DATEADD(DAY, -1, CAST(GETDATE() AS DATE)) THEN TongThanhToan ELSE 0 END), 0) AS DoanhThuHomQua,
-                    ISNULL(SUM(CASE WHEN CAST(NgayLap AS DATE) = CAST(GETDATE() AS DATE) THEN 1 ELSE 0 END), 0) AS SoHoaDonHomNay
+                    ISNULL(SUM(CASE WHEN CAST(NgayLap AS DATE) = @Ngay THEN TongThanhToan ELSE 0 END), 0) AS DoanhThuHomNay,
+                    ISNULL(SUM(CASE WHEN CAST(NgayLap AS DATE) = DATEADD(DAY, -1, @Ngay) THEN TongThanhToan ELSE 0 END), 0) AS DoanhThuHomQua,
+                    ISNULL(SUM(CASE WHEN CAST(NgayLap AS DATE) = @Ngay THEN 1 ELSE 0 END), 0) AS SoHoaDonHomNay
                 FROM dbo.HoaDon
                 WHERE TrangThai = @TrangThaiDaThanhToan";
 
             DataTable dtHd = DataProvider.Instance.ExecuteQuery(
                 sqlHoaDon,
-                new SqlParameter("@TrangThaiDaThanhToan", SqlDbType.NVarChar, 20)
-                { Value = AppConstants.TrangThaiDaThanhToan });
+                new SqlParameter("@Ngay", SqlDbType.Date) { Value = ngayHienTai.Date },
+                new SqlParameter("@TrangThaiDaThanhToan", SqlDbType.NVarChar, 20) { Value = AppConstants.TrangThaiDaThanhToan });
 
             if (dtHd.Rows.Count > 0)
             {
                 DataRow r = dtHd.Rows[0];
                 kq.DoanhThuHomNay = Convert.ToDecimal(r["DoanhThuHomNay"]);
-                decimal doanhThuHomQua = Convert.ToDecimal(r["DoanhThuHomQua"]);
+                kq.DoanhThuHomQua = Convert.ToDecimal(r["DoanhThuHomQua"]);
                 kq.SoHoaDonHomNay = Convert.ToInt32(r["SoHoaDonHomNay"]);
-
-                if (doanhThuHomQua > 0)
-                    kq.PhanTramSoVoiHomQua = (double)((kq.DoanhThuHomNay - doanhThuHomQua) / doanhThuHomQua * 100);
-                else
-                    kq.PhanTramSoVoiHomQua = kq.DoanhThuHomNay > 0 ? 100 : 0;
             }
 
             // 2. Khách hàng mới hôm nay
-            const string sqlKhachMoi = @"
-                SELECT COUNT(*)
-                FROM dbo.KhachHang
-                WHERE CAST(NgayTao AS DATE) = CAST(GETDATE() AS DATE)";
+            const string sqlKhachMoi = @"SELECT COUNT(*) FROM dbo.KhachHang WHERE CAST(NgayTao AS DATE) = @Ngay";
+            kq.SoKhachMoiHomNay = Convert.ToInt32(DataProvider.Instance.ExecuteScalar(
+                sqlKhachMoi, new SqlParameter("@Ngay", SqlDbType.Date) { Value = ngayHienTai.Date }));
 
-            kq.SoKhachMoiHomNay = Convert.ToInt32(DataProvider.Instance.ExecuteScalar(sqlKhachMoi));
-
-            // 3. Số sản phẩm sắp hết hàng (tồn bán được <= mức tối thiểu)
+            // 3. Sản phẩm sắp hết hàng (tồn bán được <= mức tối thiểu)
             const string sqlSapHetHang = @"
                 SELECT COUNT(*)
                 FROM dbo.SanPham sp
                 WHERE sp.TrangThai = @TrangThaiDangKD
                   AND ISNULL((
-                        SELECT SUM(l.SoLuongTon)
-                        FROM dbo.LoHang l
-                        WHERE l.MaSanPham = sp.MaSanPham
-                          AND l.HanSuDung >= CAST(GETDATE() AS DATE)
+                        SELECT SUM(l.SoLuongTon) FROM dbo.LoHang l
+                        WHERE l.MaSanPham = sp.MaSanPham AND l.HanSuDung >= @Ngay
                   ), 0) <= sp.MucTonToiThieu";
 
             kq.SoSanPhamSapHetHang = Convert.ToInt32(DataProvider.Instance.ExecuteScalar(
                 sqlSapHetHang,
-                new SqlParameter("@TrangThaiDangKD", SqlDbType.NVarChar, 20)
-                { Value = AppConstants.TrangThaiDangKinhDoanh }));
+                new SqlParameter("@Ngay", SqlDbType.Date) { Value = ngayHienTai.Date },
+                new SqlParameter("@TrangThaiDangKD", SqlDbType.NVarChar, 20) { Value = AppConstants.TrangThaiDangKinhDoanh }));
 
-            // 4. Số lô sắp hết hạn (<= ngayCanhBao) và số lô đã hết hạn
+            // 4. Lô sắp hết hạn và lô đã hết hạn
             const string sqlHanDung = @"
                 SELECT
-                    ISNULL(SUM(CASE WHEN SoLuongTon > 0
-                                     AND HanSuDung >= CAST(GETDATE() AS DATE)
-                                     AND DATEDIFF(DAY, CAST(GETDATE() AS DATE), HanSuDung) <= @NgayCanhBao
-                                    THEN 1 ELSE 0 END), 0) AS SapHetHan,
-                    ISNULL(SUM(CASE WHEN SoLuongTon > 0
-                                     AND HanSuDung < CAST(GETDATE() AS DATE)
-                                    THEN 1 ELSE 0 END), 0) AS DaHetHan
+                    ISNULL(SUM(CASE WHEN SoLuongTon > 0 AND HanSuDung >= @Ngay
+                                     AND DATEDIFF(DAY, @Ngay, HanSuDung) <= @NgayCanhBao THEN 1 ELSE 0 END), 0) AS SapHetHan,
+                    ISNULL(SUM(CASE WHEN SoLuongTon > 0 AND HanSuDung < @Ngay THEN 1 ELSE 0 END), 0) AS DaHetHan
                 FROM dbo.LoHang";
 
             DataTable dtHan = DataProvider.Instance.ExecuteQuery(
                 sqlHanDung,
+                new SqlParameter("@Ngay", SqlDbType.Date) { Value = ngayHienTai.Date },
                 new SqlParameter("@NgayCanhBao", SqlDbType.Int) { Value = ngayCanhBao });
 
             if (dtHan.Rows.Count > 0)
@@ -129,148 +115,83 @@ namespace VPharma.DAL
             return kq;
         }
 
-        public List<DoanhThuNgayDTO> LayDoanhThu7NgayGanNhat()
+        public Dictionary<DateTime, decimal> LayDoanhThu7NgayTho(DateTime ngayHienTai)
         {
             const string sql = @"
                 SELECT CAST(NgayLap AS DATE) AS Ngay, SUM(TongThanhToan) AS DoanhThu
                 FROM dbo.HoaDon
                 WHERE TrangThai = @TrangThaiDaThanhToan
-                  AND CAST(NgayLap AS DATE) >= DATEADD(DAY, -6, CAST(GETDATE() AS DATE))
+                  AND CAST(NgayLap AS DATE) BETWEEN DATEADD(DAY, -6, @Ngay) AND @Ngay
                 GROUP BY CAST(NgayLap AS DATE)";
 
             DataTable dt = DataProvider.Instance.ExecuteQuery(
                 sql,
-                new SqlParameter("@TrangThaiDaThanhToan", SqlDbType.NVarChar, 20)
-                { Value = AppConstants.TrangThaiDaThanhToan });
+                new SqlParameter("@Ngay", SqlDbType.Date) { Value = ngayHienTai.Date },
+                new SqlParameter("@TrangThaiDaThanhToan", SqlDbType.NVarChar, 20) { Value = AppConstants.TrangThaiDaThanhToan });
 
             var map = new Dictionary<DateTime, decimal>();
             foreach (DataRow row in dt.Rows)
-            {
-                DateTime ngay = Convert.ToDateTime(row["Ngay"]).Date;
-                map[ngay] = Convert.ToDecimal(row["DoanhThu"]);
-            }
-
-            var ds = new List<DoanhThuNgayDTO>();
-            for (int i = 6; i >= 0; i--)
-            {
-                DateTime ngay = DateTime.Today.AddDays(-i);
-                ds.Add(new DoanhThuNgayDTO
-                {
-                    Ngay = ngay,
-                    ThuHienThi = DoiThuTiengViet(ngay.DayOfWeek),
-                    DoanhThu = map.ContainsKey(ngay) ? map[ngay] : 0
-                });
-            }
-            return ds;
+                map[Convert.ToDateTime(row["Ngay"]).Date] = Convert.ToDecimal(row["DoanhThu"]);
+            return map;
         }
 
-        public List<CanhBaoKhoDTO> LayDanhSachCanhBaoKho(int ngayCanhBao)
+        public List<CanhBaoKhoDTO> LayDuLieuCanhBaoTho(DateTime ngayHienTai, int ngayCanhBao)
         {
             const string sql = @"
-                SELECT TOP 15 * FROM (
-                    SELECT
-                        sp.TenSanPham,
-                        l.SoLo,
-                        l.HanSuDung,
-                        l.SoLuongTon,
-                        DATEDIFF(DAY, CAST(GETDATE() AS DATE), l.HanSuDung) AS SoNgayConLai,
-                        CASE
-                            WHEN l.HanSuDung < CAST(GETDATE() AS DATE) THEN 'HET_HAN'
-                            ELSE 'SAP_HET_HAN'
-                        END AS LoaiCanhBao
-                    FROM dbo.LoHang l
-                    INNER JOIN dbo.SanPham sp ON sp.MaSanPham = l.MaSanPham
-                    WHERE l.SoLuongTon > 0
-                      AND DATEDIFF(DAY, CAST(GETDATE() AS DATE), l.HanSuDung) <= @NgayCanhBao
+                SELECT
+                    sp.TenSanPham,
+                    l.SoLo,
+                    l.HanSuDung,
+                    l.SoLuongTon,
+                    sp.MucTonToiThieu,
+                    DATEDIFF(DAY, @Ngay, l.HanSuDung) AS SoNgayConLai,
+                    CASE WHEN l.HanSuDung < @Ngay THEN 'HET_HAN' ELSE 'SAP_HET_HAN' END AS LoaiCanhBao
+                FROM dbo.LoHang l
+                INNER JOIN dbo.SanPham sp ON sp.MaSanPham = l.MaSanPham
+                WHERE l.SoLuongTon > 0
+                  AND DATEDIFF(DAY, @Ngay, l.HanSuDung) <= @NgayCanhBao
 
-                    UNION ALL
+                UNION ALL
 
-                    SELECT
-                        sp.TenSanPham,
-                        NULL AS SoLo,
-                        NULL AS HanSuDung,
-                        ISNULL((
-                            SELECT SUM(l2.SoLuongTon)
-                            FROM dbo.LoHang l2
-                            WHERE l2.MaSanPham = sp.MaSanPham
-                              AND l2.HanSuDung >= CAST(GETDATE() AS DATE)
-                        ), 0) AS SoLuongTon,
-                        9999 AS SoNgayConLai,
-                        'SAP_HET_HANG' AS LoaiCanhBao
-                    FROM dbo.SanPham sp
-                    WHERE sp.TrangThai = @TrangThaiDangKD
-                      AND ISNULL((
-                            SELECT SUM(l2.SoLuongTon)
-                            FROM dbo.LoHang l2
-                            WHERE l2.MaSanPham = sp.MaSanPham
-                              AND l2.HanSuDung >= CAST(GETDATE() AS DATE)
-                      ), 0) <= sp.MucTonToiThieu
-                ) AS T
-                ORDER BY T.SoNgayConLai ASC, T.SoLuongTon ASC";
+                SELECT
+                    sp.TenSanPham,
+                    NULL AS SoLo,
+                    NULL AS HanSuDung,
+                    ISNULL((
+                        SELECT SUM(l2.SoLuongTon) FROM dbo.LoHang l2
+                        WHERE l2.MaSanPham = sp.MaSanPham AND l2.HanSuDung >= @Ngay
+                    ), 0) AS SoLuongTon,
+                    sp.MucTonToiThieu,
+                    0 AS SoNgayConLai,
+                    'SAP_HET_HANG' AS LoaiCanhBao
+                FROM dbo.SanPham sp
+                WHERE sp.TrangThai = @TrangThaiDangKD
+                  AND ISNULL((
+                        SELECT SUM(l2.SoLuongTon) FROM dbo.LoHang l2
+                        WHERE l2.MaSanPham = sp.MaSanPham AND l2.HanSuDung >= @Ngay
+                  ), 0) <= sp.MucTonToiThieu";
 
             DataTable dt = DataProvider.Instance.ExecuteQuery(
                 sql,
+                new SqlParameter("@Ngay", SqlDbType.Date) { Value = ngayHienTai.Date },
                 new SqlParameter("@NgayCanhBao", SqlDbType.Int) { Value = ngayCanhBao },
-                new SqlParameter("@TrangThaiDangKD", SqlDbType.NVarChar, 20)
-                { Value = AppConstants.TrangThaiDangKinhDoanh });
+                new SqlParameter("@TrangThaiDangKD", SqlDbType.NVarChar, 20) { Value = AppConstants.TrangThaiDangKinhDoanh });
 
             var ds = new List<CanhBaoKhoDTO>();
             foreach (DataRow row in dt.Rows)
             {
-                int ton = Convert.ToInt32(row["SoLuongTon"]);
-                DateTime? hanSuDung = row["HanSuDung"] == DBNull.Value
-                    ? (DateTime?)null
-                    : Convert.ToDateTime(row["HanSuDung"]);
-                string soLo = row["SoLo"] == DBNull.Value ? "—" : Convert.ToString(row["SoLo"]);
-                string loai = Convert.ToString(row["LoaiCanhBao"]);
-
-                string trangThai;
-                int mau;
-
-                if (loai == "HET_HAN")
-                {
-                    trangThai = "Đã hết hạn";
-                    mau = 1; // Đỏ
-                }
-                else if (loai == "SAP_HET_HAN")
-                {
-                    int soNgay = Convert.ToInt32(row["SoNgayConLai"]);
-                    trangThai = "Còn " + soNgay + " ngày";
-                    mau = soNgay <= 30 ? 2 : 3; // <= 30 ngày: Cam, còn lại: Vàng
-                }
-                else
-                {
-                    trangThai = ton == 0 ? "Hết hàng" : "Tồn ≤ mức tối thiểu";
-                    mau = ton == 0 ? 1 : 2; // Hết hàng: Đỏ, dưới/bằng tối thiểu: Cam
-                }
-
                 ds.Add(new CanhBaoKhoDTO
                 {
                     TenSanPham = Convert.ToString(row["TenSanPham"]),
-                    SoLo = soLo,
-                    HanSuDung = hanSuDung,
-                    SoLuongTon = ton,
-                    TrangThaiCanhBao = trangThai,
-                    LoaiCanhBao = loai,
-                    MauCanhBao = mau
+                    SoLo = row["SoLo"] == DBNull.Value ? null : Convert.ToString(row["SoLo"]),
+                    HanSuDung = row["HanSuDung"] == DBNull.Value ? (DateTime?)null : Convert.ToDateTime(row["HanSuDung"]),
+                    SoLuongTon = Convert.ToInt32(row["SoLuongTon"]),
+                    MucTonToiThieu = Convert.ToInt32(row["MucTonToiThieu"]),
+                    SoNgayConLai = Convert.ToInt32(row["SoNgayConLai"]),
+                    LoaiCanhBao = Convert.ToString(row["LoaiCanhBao"])
                 });
             }
-
             return ds;
-        }
-
-        private string DoiThuTiengViet(DayOfWeek thu)
-        {
-            switch (thu)
-            {
-                case DayOfWeek.Monday: return "T2";
-                case DayOfWeek.Tuesday: return "T3";
-                case DayOfWeek.Wednesday: return "T4";
-                case DayOfWeek.Thursday: return "T5";
-                case DayOfWeek.Friday: return "T6";
-                case DayOfWeek.Saturday: return "T7";
-                default: return "CN";
-            }
         }
     }
 }

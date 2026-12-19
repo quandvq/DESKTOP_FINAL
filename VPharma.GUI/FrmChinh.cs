@@ -22,6 +22,25 @@ namespace VPharma.GUI
         private Form _formConDangMo = null;
         private Button _nutMenuDangChon = null;
         private bool _dangDangXuat = false;
+        // Bảng ánh xạ mã chức năng với Form tương ứng
+        private readonly Dictionary<string, Tuple<string, string, Func<Form>>> _bangMenu =
+            new Dictionary<string, Tuple<string, string, Func<Form>>>
+        {
+            { "BAN_HANG",     Tuple.Create<string, string, Func<Form>>("FrmBanHang", "Bán hàng", null) },
+            { "HOA_DON",      Tuple.Create<string, string, Func<Form>>("FrmHoaDon", "Tra cứu hóa đơn", null) },
+            { "TRA_HANG",     Tuple.Create<string, string, Func<Form>>("FrmTraHang", "Khách trả hàng", null) },
+            { "KHACH_HANG",   Tuple.Create<string, string, Func<Form>>("FrmKhachHang", "Quản lý khách hàng", null) },
+            { "NHAP_KHO",     Tuple.Create<string, string, Func<Form>>("FrmNhapKho", "Lập phiếu nhập kho", null) },
+            { "TON_KHO",      Tuple.Create<string, string, Func<Form>>("FrmTonKho", "Tồn kho và cảnh báo", null) },
+            { "XUAT_HUY",     Tuple.Create<string, string, Func<Form>>("FrmXuatHuy", "Lập phiếu xuất hủy", null) },
+            { "NHA_CUNG_CAP", Tuple.Create<string, string, Func<Form>>("FrmNhaCungCap", "Nhà cung cấp", null) },
+            { "SP_TRA_CUU",   Tuple.Create<string, string, Func<Form>>("FrmSanPham", "Quản lý sản phẩm", null) },
+            { "DANH_MUC",     Tuple.Create<string, string, Func<Form>>("FrmDanhMuc", "Quản lý danh mục", null) },
+            { "KM_XEM",       Tuple.Create<string, string, Func<Form>>("FrmKhuyenMai", "Khuyến mãi và voucher", null) },
+            { "NHAN_VIEN",    Tuple.Create<string, string, Func<Form>>("FrmNhanVien", "Quản lý nhân viên", null) },
+            { "PHAN_QUYEN",   Tuple.Create<string, string, Func<Form>>("FrmPhanQuyen", "Phân quyền chức năng", null) },
+            { "BAO_CAO",      Tuple.Create<string, string, Func<Form>>("FrmBaoCao", "Báo cáo thống kê", null) }
+        };
 
         // Constructor mặc định dùng để chạy thử trực tiếp khi chưa ghép FrmDangNhap
         public FrmChinh() : this(new NguoiDungHienTaiDTO
@@ -53,6 +72,8 @@ namespace VPharma.GUI
             }
 
             lblNguoiDung.Text = _nguoiDung.TenVaiTro + " - " + _nguoiDung.HoTen;
+            // Cập nhật thông tin kết nối máy chủ
+            tsslMayChu.Text = _dashboardBLL.LayThongTinKetNoi();
             ApDungPhanQuyen();
 
             if (_nguoiDung.CoQuyen("DASHBOARD"))
@@ -107,22 +128,17 @@ namespace VPharma.GUI
             ToMauTagKpi(lblSapHetHangSub, tk.SoSanPhamSapHetHang > 0 ? 2 : 0);
 
             lblSapHetHanVal.Text = tk.SoLoSapHetHan + " lô";
-            lblSapHetHanSub.Text = string.Format("≤ 90 ngày, {0} lô đã hết hạn", tk.SoLoDaHetHan);
+            lblSapHetHanSub.Text = string.Format("≤ {0} ngày, {1} lô đã hết hạn", tk.NgayCanhBao, tk.SoLoDaHetHan);
             int mauHan = tk.SoLoDaHetHan > 0 ? 1 : (tk.SoLoSapHetHan > 0 ? 3 : 0);
             ToMauTagKpi(lblSapHetHanSub, mauHan);
 
             var kqBieuDo = _dashboardBLL.LayDoanhThu7NgayGanNhat();
-            if (kqBieuDo.Success)
-            {
-                _dsDoanhThu7Ngay = kqBieuDo.Data;
-                pnlBieuDo.Invalidate();
-            }
+            if (kqBieuDo.Success) { _dsDoanhThu7Ngay = kqBieuDo.Data; pnlBieuDo.Invalidate(); }
+            else UiHelpers.ShowWarning(kqBieuDo.Message);
 
             var kqCanhBao = _dashboardBLL.LayDanhSachCanhBaoKho();
-            if (kqCanhBao.Success)
-            {
-                dgvCanhBaoKho.DataSource = kqCanhBao.Data;
-            }
+            if (kqCanhBao.Success) dgvCanhBaoKho.DataSource = kqCanhBao.Data;
+            else UiHelpers.ShowWarning(kqCanhBao.Message);
         }
 
         // 0 = xanh lá, 1 = đỏ, 2 = cam, 3 = vàng, -1 = xanh dương nhạt
@@ -166,42 +182,37 @@ namespace VPharma.GUI
         // ================= MỞ FORM RỖNG THEO MENU (CHỜ GHÉP MODULE) =================
         private void MoChucNangTheoMa(string maCode, Button nutMenu)
         {
-            string tenForm = "";
-            string tieuDe = nutMenu != null ? nutMenu.Text : "";
+            Tuple<string, string, Func<Form>> muc;
 
-            switch (maCode)
-            {
-                case "BAN_HANG": tenForm = "FrmBanHang"; tieuDe = "Bán hàng"; break;
-                case "HOA_DON": tenForm = "FrmHoaDon"; tieuDe = "Tra cứu hóa đơn"; break;
-                case "TRA_HANG": tenForm = "FrmTraHang"; tieuDe = "Khách trả hàng"; break;
-                case "KHACH_HANG": tenForm = "FrmKhachHang"; tieuDe = "Quản lý khách hàng"; break;
-                case "NHAP_KHO": tenForm = "FrmNhapKho"; tieuDe = "Lập phiếu nhập kho"; break;
-                case "TON_KHO": tenForm = "FrmTonKho"; tieuDe = "Tồn kho và cảnh báo"; break;
-                case "XUAT_HUY": tenForm = "FrmXuatHuy"; tieuDe = "Lập phiếu xuất hủy"; break;
-                case "NHA_CUNG_CAP": tenForm = "FrmNhaCungCap"; tieuDe = "Nhà cung cấp"; break;
-                case "SP_TRA_CUU": tenForm = "FrmSanPham"; tieuDe = "Quản lý sản phẩm"; break;
-                case "DANH_MUC": tenForm = "FrmDanhMuc"; tieuDe = "Quản lý danh mục"; break;
-                case "KM_XEM": tenForm = "FrmKhuyenMai"; tieuDe = "Khuyến mãi và voucher"; break;
-                case "NHAN_VIEN": tenForm = "FrmNhanVien"; tieuDe = "Quản lý nhân viên"; break;
-                case "PHAN_QUYEN": tenForm = "FrmPhanQuyen"; tieuDe = "Phân quyền chức năng"; break;
-                case "BAO_CAO": tenForm = "FrmBaoCao"; tieuDe = "Báo cáo thống kê"; break;
-                default: return;
-            }
+            if (!_bangMenu.TryGetValue(maCode, out muc))
+                return;
 
-            // Khi thành viên nào hoàn thành form thật, chỉ cần thay TaoFormRong(...) thành new FrmXxx()
-            Form frmCon = TaoFormRong(tenForm, tieuDe, null);
-            MoFormCon(frmCon, tieuDe, nutMenu);
+            // Khi có Form thật, thay null trong Dictionary bằng () => new FrmXxx()
+            Form frmCon = muc.Item3 != null
+                ? muc.Item3()
+                : TaoFormRong(muc.Item1, muc.Item2, null);
+
+            MoFormCon(frmCon, muc.Item2, nutMenu);
         }
 
         // Mở FrmTonKho kèm bộ lọc khi bấm vào cảnh báo trên Dashboard
         private void MoTonKhoDaLoc(string loaiCanhBao, string tuKhoa)
         {
-            // Khi tích hợp Form1 (hoặc đổi tên thành FrmTonKho), thay 2 dòng dưới thành:
-            // Form frm = new FrmTonKho(loaiCanhBao, tuKhoa);
-            string moTaLoc = string.Format("Bộ lọc truyền từ Dashboard: [{0}] | Từ khóa: [{1}]",
-                loaiCanhBao, string.IsNullOrEmpty(tuKhoa) ? "Tất cả" : tuKhoa);
+            // Kiểm tra quyền truy cập chức năng tồn kho
+            if (!_nguoiDung.CoQuyen("TON_KHO"))
+            {
+                UiHelpers.ShowWarning("Bạn không có quyền xem Tồn kho và cảnh báo.");
+                return;
+            }
+
+            string moTaLoc = string.Format(
+                "Bộ lọc truyền từ Dashboard: [{0}] | Từ khóa: [{1}]",
+                loaiCanhBao,
+                string.IsNullOrEmpty(tuKhoa) ? "Tất cả" : tuKhoa
+            );
 
             Form frm = TaoFormRong("FrmTonKho", "Tồn kho và cảnh báo", moTaLoc);
+
             MoFormCon(frm, "Tồn kho và cảnh báo", btnMenuTonKho);
         }
 
@@ -261,22 +272,23 @@ namespace VPharma.GUI
 
         private void DanhDauMenuDangChon(Button btnMoi)
         {
-            if (_nutMenuDangChon != null)
-            {
-                ThemeManager.StyleMenuButton(_nutMenuDangChon, false);
-                _nutMenuDangChon.Dock = DockStyle.None;
-                _nutMenuDangChon.Width = 224;
-                _nutMenuDangChon.Height = 34;
-            }
+            DatTrangThaiNutMenu(_nutMenuDangChon, false);
 
             _nutMenuDangChon = btnMoi;
-            if (_nutMenuDangChon != null)
-            {
-                ThemeManager.StyleMenuButton(_nutMenuDangChon, true);
-                _nutMenuDangChon.Dock = DockStyle.None;
-                _nutMenuDangChon.Width = 224;
-                _nutMenuDangChon.Height = 34;
-            }
+
+            DatTrangThaiNutMenu(_nutMenuDangChon, true);
+        }
+
+        private void DatTrangThaiNutMenu(Button btn, bool dangChon)
+        {
+            if (btn == null)
+                return;
+
+            ThemeManager.StyleMenuButton(btn, dangChon);
+
+            btn.Dock = DockStyle.None;
+            btn.Width = 224;
+            btn.Height = 34;
         }
 
         // ================= VẼ BIỂU ĐỒ & TÔ MÀU CẢNH BÁO =================
