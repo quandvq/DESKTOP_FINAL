@@ -243,12 +243,15 @@ namespace VPharma.GUI
                 case "TRA_HANG": frm = new BanHang.frmTraHang(); break;
                 case "KHACH_HANG": frm = new FrmKhachHang(); break;
                 case "TON_KHO": frm = new Form1(); break;
+                case "NHAP_KHO": frm = new Kho.FrmNhapKho(); break;
                 case "XUAT_HUY": frm = new Kho.FrmXuatHuy(); break;
+                case "NHA_CUNG_CAP": frm = new Kho.FrmNhaCungCap(); break;
+                case "SP_TRA_CUU": frm = new SanPham.FrmSanPham(); break;
+                case "NHAN_VIEN": frm = new NhanVien.FrmNhanVien(); break;
                 case "DANH_MUC": frm = new FrmDanhMuc(); break;
                 case "KM_XEM": frm = new KhuyenMai.FrmKhuyenMai(LaChuNhaThuoc); break;
                 case "PHAN_QUYEN": frm = new HeThong.FrmPhanQuyen(); break;
                 case "BAO_CAO": frm = new BaoCao.frmBaoCao(); break;
-                // Chưa có form: NHAP_KHO, NHA_CUNG_CAP, SP_TRA_CUU, NHAN_VIEN
                 default: return null;
             }
 
