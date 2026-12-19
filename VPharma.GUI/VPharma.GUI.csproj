@@ -67,6 +67,13 @@
     <Reference Include="System.Xml" />
   </ItemGroup>
   <ItemGroup>
+    <Compile Include="BanHang\FrmKhachMoi.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="BanHang\FrmKhachMoi.Designer.cs">
+      <DependentUpon>FrmKhachMoi.cs</DependentUpon>
+    </Compile>
+    <Compile Include="BanHang\HoaDonIn.cs" />
     <Compile Include="BanHang\FrmBanHang.cs">
       <SubType>Form</SubType>
     </Compile>

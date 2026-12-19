@@ -314,6 +314,7 @@
             this.btnKhachMoi.Size = new System.Drawing.Size(102, 36);
             this.btnKhachMoi.TabIndex = 2;
             this.btnKhachMoi.Text = "+ Khách mới";
+            this.btnKhachMoi.Click += new System.EventHandler(this.btnKhachMoi_Click);
             //
             // lblTenKH
             //
@@ -544,6 +545,7 @@
             this.btnInHoaDon.Size = new System.Drawing.Size(124, 40);
             this.btnInHoaDon.TabIndex = 12;
             this.btnInHoaDon.Text = "In hóa đơn";
+            this.btnInHoaDon.Click += new System.EventHandler(this.btnInHoaDon_Click);
             //
             // btnThanhToan
             //

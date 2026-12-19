@@ -13,6 +13,59 @@ namespace VPharma.BLL.BanHang
         private readonly BanHangDAL _dal = new BanHangDAL();
         private readonly KhuyenMaiDAL _kmDal = new KhuyenMaiDAL();
 
+        // ===== In hóa đơn =====
+        public HoaDonInDTO LayHoaDonDeIn(string soHoaDon)
+        {
+            return TaoHoaDonIn(_dal.LayDauHoaDonDeIn(null, soHoaDon));
+        }
+
+        public HoaDonInDTO LayHoaDonDeIn(int maHoaDon)
+        {
+            return TaoHoaDonIn(_dal.LayDauHoaDonDeIn(maHoaDon, null));
+        }
+
+        private HoaDonInDTO TaoHoaDonIn(DataTable dtDau)
+        {
+            if (dtDau.Rows.Count == 0) return null;
+            DataRow r = dtDau.Rows[0];
+            var hd = new HoaDonInDTO
+            {
+                TenNhaThuoc = r["TenNhaThuoc"] == DBNull.Value ? "Nhà thuốc V-Pharma" : r["TenNhaThuoc"].ToString(),
+                DiaChiNhaThuoc = r["DiaChiNhaThuoc"] == DBNull.Value ? null : r["DiaChiNhaThuoc"].ToString(),
+                MaHoaDon = (int)r["MaHoaDon"],
+                SoHoaDon = r["SoHoaDon"].ToString(),
+                NgayLap = (DateTime)r["NgayLap"],
+                TenNhanVien = r["TenNhanVien"].ToString(),
+                TenKhachHang = r["TenKhachHang"] == DBNull.Value ? null : r["TenKhachHang"].ToString(),
+                SoDienThoaiKhach = r["SoDienThoai"] == DBNull.Value ? null : r["SoDienThoai"].ToString(),
+                TongTienHang = Convert.ToDecimal(r["TongTienHang"]),
+                TienGiamKhuyenMai = Convert.ToDecimal(r["TienGiamKhuyenMai"]),
+                TenKhuyenMai = r["TenKhuyenMai"] == DBNull.Value ? null : r["TenKhuyenMai"].ToString(),
+                TienGiamVoucher = Convert.ToDecimal(r["TienGiamVoucher"]),
+                MaVoucher = r["MaCode"] == DBNull.Value ? null : r["MaCode"].ToString(),
+                TongThanhToan = Convert.ToDecimal(r["TongThanhToan"]),
+                PhuongThucTT = r["PhuongThucTT"].ToString(),
+                TienKhachDua = Convert.ToDecimal(r["TienKhachDua"]),
+                TienThoi = Convert.ToDecimal(r["TienThoi"]),
+                DiemCong = Convert.ToInt32(r["DiemCong"]),
+                TrangThai = r["TrangThai"].ToString()
+            };
+
+            foreach (DataRow d in _dal.LayDongHoaDonDeIn(hd.MaHoaDon).Rows)
+            {
+                hd.Dong.Add(new HoaDonInDongDTO
+                {
+                    TenSanPham = d["TenSanPham"].ToString(),
+                    SoLo = d["SoLo"].ToString(),
+                    SoLuong = Convert.ToInt32(d["SoLuong"]),
+                    DonGia = Convert.ToDecimal(d["DonGia"]),
+                    TienGiam = Convert.ToDecimal(d["TienGiam"]),
+                    ThanhTien = Convert.ToDecimal(d["ThanhTien"])
+                });
+            }
+            return hd;
+        }
+
         // Số dòng tối đa của danh sách gợi ý khi gõ tìm sản phẩm.
         public const int SO_DONG_GOI_Y = 10;
 

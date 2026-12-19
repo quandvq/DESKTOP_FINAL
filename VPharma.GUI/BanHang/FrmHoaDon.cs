@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Windows.Forms;
+using VPharma.BLL.BanHang;
 using VPharma.DAL.BanHang;
 
 namespace VPharma.GUI.BanHang
@@ -114,6 +115,30 @@ namespace VPharma.GUI.BanHang
         {
             if (e.RowIndex < 0) return;
             _maHoaDonChon = Convert.ToInt32(dgvYeuCauHuy.Rows[e.RowIndex].Cells["MaHoaDon"].Value);
+        }
+
+        // In lại hóa đơn đang chọn (bản in có dòng "Bản in lại"; hóa đơn đã hủy in kèm dấu ĐÃ HỦY).
+        private void btnInLai_Click(object sender, EventArgs e)
+        {
+            if (_maHoaDonChon == 0)
+            {
+                UiHelpers.WarnSelect("hóa đơn");
+                return;
+            }
+            try
+            {
+                var hd = new BanHangBLL().LayHoaDonDeIn(_maHoaDonChon);
+                if (hd == null)
+                {
+                    UiHelpers.ShowWarning("Không tìm thấy hóa đơn đã chọn.");
+                    return;
+                }
+                HoaDonIn.XemVaIn(FindForm(), hd, true);
+            }
+            catch (Exception ex)
+            {
+                UiHelpers.ShowError("Không in được hóa đơn: " + ex.Message);
+            }
         }
 
         private void btnGuiYeuCauHuy_Click(object sender, EventArgs e)

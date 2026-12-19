@@ -19,6 +19,7 @@ namespace VPharma.GUI.BanHang
         private decimal _tienGiamVoucher = 0;
         private int? _maKMDon = null;
         private decimal _tienGiamKMDon = 0;
+        private string _soHoaDonVuaLap = null;      // hóa đơn thanh toán gần nhất trong phiên, để nút In hóa đơn in lại
 
         public FrmBanHang(int maNhanVien)
         {
@@ -228,6 +229,54 @@ namespace VPharma.GUI.BanHang
             }
         }
 
+        // "+ Khách mới": thêm nhanh khách (điền sẵn SĐT đang gõ) rồi gán luôn cho đơn hiện tại.
+        private void btnKhachMoi_Click(object sender, EventArgs e)
+        {
+            using (var frm = new FrmKhachMoi(txtSDTKH.Text))
+            {
+                if (frm.ShowDialog(FindForm()) != DialogResult.OK || frm.KhachMoi == null) return;
+
+                var kh = frm.KhachMoi;
+                _maKhachHang = kh.MaKhachHang;
+                txtSDTKH.Text = kh.SoDienThoai;
+                lblTenKH.Text = $"{kh.HoTen} · 0 điểm tích lũy";
+            }
+        }
+
+        // In hóa đơn vừa thanh toán. Đơn đang trong giỏ chưa có số hóa đơn nên phải thanh toán trước.
+        private void btnInHoaDon_Click(object sender, EventArgs e)
+        {
+            if (_gioHang.Count > 0)
+            {
+                UiHelpers.ShowWarning("Đơn hiện tại chưa thanh toán. Bấm Thanh toán (F9) trước, sau đó in hóa đơn.");
+                return;
+            }
+            if (_soHoaDonVuaLap == null)
+            {
+                UiHelpers.ShowInfo("Chưa có hóa đơn nào được thanh toán trong phiên bán hàng này.");
+                return;
+            }
+            InHoaDon(_soHoaDonVuaLap);
+        }
+
+        private void InHoaDon(string soHoaDon)
+        {
+            try
+            {
+                var hd = _bll.LayHoaDonDeIn(soHoaDon);
+                if (hd == null)
+                {
+                    UiHelpers.ShowWarning("Không tìm thấy hóa đơn " + soHoaDon + ".");
+                    return;
+                }
+                HoaDonIn.XemVaIn(FindForm(), hd, false);
+            }
+            catch (Exception ex)
+            {
+                UiHelpers.ShowError("Không in được hóa đơn: " + ex.Message);
+            }
+        }
+
         private void btnApDungVoucher_Click(object sender, EventArgs e)
         {
             try
@@ -363,8 +412,11 @@ namespace VPharma.GUI.BanHang
                 };
 
                 string soHD = _bll.ThanhToan(hd, _gioHang);
-                MessageBox.Show($"Thanh toán thành công! Số hóa đơn: {soHD}", "Thành công", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                _soHoaDonVuaLap = soHD;
                 btnDonMoi.PerformClick();
+                var chon = MessageBox.Show($"Thanh toán thành công! Số hóa đơn: {soHD}\n\nIn hóa đơn ngay?", "Thành công",
+                                           MessageBoxButtons.YesNo, MessageBoxIcon.Information);
+                if (chon == DialogResult.Yes) InHoaDon(soHD);
             }
             catch (Exception ex)
             {

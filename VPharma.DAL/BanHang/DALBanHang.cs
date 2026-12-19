@@ -84,6 +84,45 @@ namespace VPharma.DAL.BanHang
                 new SqlParameter("@Ngay", SqlDbType.Date) { Value = DateTime.Today });
         }
 
+        // Đầu hóa đơn để in, kèm tên / địa chỉ nhà thuốc (ThamSoHeThong). Truyền mã hoặc số hóa đơn.
+        public DataTable LayDauHoaDonDeIn(int? maHoaDon, string soHoaDon)
+        {
+            const string sql = @"
+                SELECT hd.MaHoaDon, hd.SoHoaDon, hd.NgayLap,
+                       nv.HoTen AS TenNhanVien, kh.HoTen AS TenKhachHang, kh.SoDienThoai,
+                       hd.TongTienHang, hd.TienGiamKhuyenMai, km.TenKhuyenMai,
+                       hd.TienGiamVoucher, vc.MaCode,
+                       hd.TongThanhToan, hd.PhuongThucTT, hd.TienKhachDua, hd.TienThoi, hd.DiemCong, hd.TrangThai,
+                       (SELECT GiaTri FROM dbo.ThamSoHeThong WHERE MaThamSo = 'TEN_NHA_THUOC') AS TenNhaThuoc,
+                       (SELECT GiaTri FROM dbo.ThamSoHeThong WHERE MaThamSo = 'DIA_CHI_NHA_THUOC') AS DiaChiNhaThuoc
+                FROM dbo.HoaDon hd
+                INNER JOIN dbo.NhanVien nv ON nv.MaNhanVien = hd.MaNhanVien
+                LEFT JOIN dbo.KhachHang kh ON kh.MaKhachHang = hd.MaKhachHang
+                LEFT JOIN dbo.KhuyenMai km ON km.MaKhuyenMai = hd.MaKhuyenMai
+                LEFT JOIN dbo.Voucher vc ON vc.MaVoucher = hd.MaVoucher
+                WHERE (@MaHD IS NOT NULL AND hd.MaHoaDon = @MaHD)
+                   OR (@SoHD IS NOT NULL AND hd.SoHoaDon = @SoHD)";
+
+            return DataProvider.Instance.ExecuteQuery(sql,
+                new SqlParameter("@MaHD", SqlDbType.Int) { Value = (object)maHoaDon ?? DBNull.Value },
+                new SqlParameter("@SoHD", SqlDbType.VarChar, 30) { Value = (object)soHoaDon ?? DBNull.Value });
+        }
+
+        // Các dòng của hóa đơn để in, theo thứ tự đã bán.
+        public DataTable LayDongHoaDonDeIn(int maHoaDon)
+        {
+            const string sql = @"
+                SELECT sp.TenSanPham, l.SoLo, ct.SoLuong, ct.DonGia, ct.TienGiam, ct.ThanhTien
+                FROM dbo.ChiTietHoaDon ct
+                INNER JOIN dbo.LoHang l ON l.MaLo = ct.MaLo
+                INNER JOIN dbo.SanPham sp ON sp.MaSanPham = l.MaSanPham
+                WHERE ct.MaHoaDon = @MaHD
+                ORDER BY ct.MaCTHD";
+
+            return DataProvider.Instance.ExecuteQuery(sql,
+                new SqlParameter("@MaHD", SqlDbType.Int) { Value = maHoaDon });
+        }
+
         // Tìm khách hàng theo số điện thoại.
         public DataTable TimKhachHangTheoSDT(string sdt)
         {
