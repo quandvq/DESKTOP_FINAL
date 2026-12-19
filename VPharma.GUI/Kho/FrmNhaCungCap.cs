@@ -66,6 +66,7 @@ namespace VPharma.GUI.Kho
             if (_selectedMaNCC.HasValue)
             {
                 dgvLichSu.DataSource = _bll.GetLichSuNhap(_selectedMaNCC.Value);
+                pnlLichSu.TieuDe = "Lịch sử nhập hàng – " + txtTenNCC.Text;
             }
         }
 
@@ -83,6 +84,7 @@ namespace VPharma.GUI.Kho
 
             txtTenNCC.Focus();
             dgvLichSu.DataSource = null;
+            pnlLichSu.TieuDe = "Lịch sử nhập hàng";
         }
 
         private void btnThem_Click(object sender, EventArgs e)
@@ -100,11 +102,12 @@ namespace VPharma.GUI.Kho
             btnLamMoi_Click(sender, e);
         }
 
+        // Nút "Lưu": chưa chọn nhà cung cấp nào (đang ở chế độ Thêm mới) thì thêm, ngược lại cập nhật.
         private void btnSua_Click(object sender, EventArgs e)
         {
             if (_selectedMaNCC == null)
             {
-                MessageBox.Show("Vui lòng chọn nhà cung cấp cần sửa trên bảng.", "Thông báo", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                btnThem_Click(sender, e);
                 return;
             }
 
@@ -151,6 +154,56 @@ namespace VPharma.GUI.Kho
         private void btnTimKiem_Click(object sender, EventArgs e)
         {
             LoadDanhSach(txtTimKiem.Text.Trim());
+        }
+
+        private void txtTimKiem_KeyDown(object sender, KeyEventArgs e)
+        {
+            if (e.KeyCode != Keys.Enter) return;
+            e.SuppressKeyPress = true;
+            btnTimKiem_Click(sender, e);
+        }
+
+        protected override void ApplyTheme()
+        {
+            UiHelpers.DatGoiY(txtTimKiem, "Tìm nhà cung cấp");
+            txtMaSoThue.Font = ThemeManager.MonoFont;
+            txtSđt.Font = ThemeManager.MonoFont;
+        }
+
+        // Danh sách: chỉ hiện Tên / SĐT / Trạng thái như wireframe; các cột khác ẩn nhưng vẫn đọc được khi chọn dòng.
+        private void dgvNCC_DataBindingComplete(object sender, DataGridViewBindingCompleteEventArgs e)
+        {
+            foreach (DataGridViewColumn cot in dgvNCC.Columns)
+                cot.Visible = cot.Name == "TenNCC" || cot.Name == "SoDienThoai" || cot.Name == "TrangThai";
+            DatCot(dgvNCC, "TenNCC", "Tên nhà cung cấp", 55);
+            DatCot(dgvNCC, "SoDienThoai", "SĐT", 22);
+            DatCot(dgvNCC, "TrangThai", "Trạng thái", 23);
+            if (dgvNCC.Columns.Contains("SoDienThoai"))
+                dgvNCC.Columns["SoDienThoai"].DefaultCellStyle.Font = ThemeManager.MonoFont;
+        }
+
+        private void dgvLichSu_DataBindingComplete(object sender, DataGridViewBindingCompleteEventArgs e)
+        {
+            if (dgvLichSu.Columns.Contains("MaPhieuNhap")) dgvLichSu.Columns["MaPhieuNhap"].Visible = false;
+            if (dgvLichSu.Columns.Contains("GhiChu")) dgvLichSu.Columns["GhiChu"].Visible = false;
+            DatCot(dgvLichSu, "SoPhieu", "Số phiếu", 20);
+            DatCot(dgvLichSu, "NgayNhap", "Ngày nhập", 18);
+            DatCot(dgvLichSu, "SoHoaDonNCC", "Số HĐ NCC", 18);
+            DatCot(dgvLichSu, "NguoiNhap", "Người nhập", 22);
+            DatCot(dgvLichSu, "TongTien", "Tổng tiền", 22);
+            if (dgvLichSu.Columns.Contains("SoPhieu"))
+                dgvLichSu.Columns["SoPhieu"].DefaultCellStyle.Font = ThemeManager.MonoFont;
+            if (dgvLichSu.Columns.Contains("NgayNhap"))
+                dgvLichSu.Columns["NgayNhap"].DefaultCellStyle.Format = "dd/MM/yyyy";
+            if (dgvLichSu.Columns.Contains("TongTien"))
+                dgvLichSu.Columns["TongTien"].DefaultCellStyle.Font = ThemeManager.BodyBoldFont;
+        }
+
+        private static void DatCot(DataGridView dgv, string ten, string tieuDe, float doRong)
+        {
+            if (!dgv.Columns.Contains(ten)) return;
+            dgv.Columns[ten].HeaderText = tieuDe;
+            dgv.Columns[ten].FillWeight = doRong;
         }
     }
 }

@@ -32,6 +32,10 @@ namespace VPharma.DTO
         public const string TrangThaiKMDaKetThuc = "Đã kết thúc";
         public const string TrangThaiKMDaTat = "Đã tắt";
 
+        // Trạng thái nhà cung cấp (khớp NhaCungCapBLL)
+        public const string TrangThaiDangHopTac = "Đang hợp tác";
+        public const string TrangThaiNgungHopTac = "Ngừng hợp tác";
+
         // Trạng thái hóa đơn đang chờ chủ nhà thuốc duyệt yêu cầu hủy.
         public const string TrangThaiChoDuyetHuy = "Chờ duyệt hủy";
 
@@ -41,7 +45,7 @@ namespace VPharma.DTO
         // Nhóm Tốt: badge xanh.
         public static readonly string[] TrangThaiTot =
         {
-            TrangThaiDaThanhToan, TrangThaiHoatDong, TrangThaiDangKinhDoanh, TrangThaiDaDuyet, TrangThaiKMDangChay
+            TrangThaiDaThanhToan, TrangThaiHoatDong, TrangThaiDangKinhDoanh, TrangThaiDaDuyet, TrangThaiKMDangChay, TrangThaiDangHopTac
         };
 
         // Nhóm Chú ý: badge vàng (sắp hết, cần xử lý).
@@ -54,7 +58,7 @@ namespace VPharma.DTO
         public static readonly string[] TrangThaiXau =
         {
             TrangThaiDaHuy, TrangThaiNgungHoatDong, TrangThaiNgungKinhDoanh, TrangThaiTuChoi, TrangThaiHetHan,
-            TrangThaiKhoa, TrangThaiKMDaTat
+            TrangThaiKhoa, TrangThaiKMDaTat, TrangThaiNgungHopTac
         };
 
         // Nhóm Thông tin: badge tím (sắp diễn ra, đang chờ).
