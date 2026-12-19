@@ -41,17 +41,17 @@
     <Reference Include="System.Xml" />
   </ItemGroup>
   <ItemGroup>
+    <Compile Include="BanHang\TraHangBLL.cs" />
+    <Compile Include="BaoCao\BaoCaoBLL.cs" />
     <Compile Include="BaseBLL.cs" />
     <Compile Include="DashboardBLL.cs" />
     <Compile Include="Helpers\ValidationHelper.cs" />
+    <Compile Include="HeThong\TaiKhoanBLL.cs" />
+    <Compile Include="KhachHang\KhachHangBLL.cs" />
+    <Compile Include="Kho\XuatHuyBLL.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />
   </ItemGroup>
   <ItemGroup>
-    <Folder Include="BanHang\" />
-    <Folder Include="BaoCao\" />
-    <Folder Include="HeThong\" />
-    <Folder Include="KhachHang\" />
-    <Folder Include="Kho\" />
     <Folder Include="KhuyenMai\" />
     <Folder Include="NhanVien\" />
     <Folder Include="SanPham\" />
