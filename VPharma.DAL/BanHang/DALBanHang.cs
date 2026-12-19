@@ -88,12 +88,13 @@ namespace VPharma.DAL.BanHang
                     new SqlParameter("@ThoiDiemXN", hd.ThoiDiemXacNhan)));
 
                 // 3. Trừ tồn đúng lô rồi thêm chi tiết; lô không đủ tồn thì hủy cả giao dịch.
+                // ThanhTien là cột tính toán PERSISTED (SoLuong * DonGia - TienGiam) nên không ghi vào.
                 const string sqlTruLo = @"
                     UPDATE dbo.LoHang SET SoLuongTon = SoLuongTon - @SL
                     WHERE MaLo = @MaLo AND SoLuongTon >= @SL";
                 const string sqlCT = @"
-                    INSERT INTO dbo.ChiTietHoaDon (MaHoaDon, MaLo, SoLuong, DonGia, TienGiam, ThanhTien, SoLuongDaTra)
-                    VALUES (@MaHD, @MaLo, @SL, @DonGia, @Giam, @ThanhTien, 0)";
+                    INSERT INTO dbo.ChiTietHoaDon (MaHoaDon, MaLo, SoLuong, DonGia, TienGiam, SoLuongDaTra)
+                    VALUES (@MaHD, @MaLo, @SL, @DonGia, @Giam, 0)";
 
                 foreach (var item in items)
                 {
@@ -108,8 +109,7 @@ namespace VPharma.DAL.BanHang
                         new SqlParameter("@MaLo", item.MaLo),
                         new SqlParameter("@SL", item.SoLuong),
                         new SqlParameter("@DonGia", item.DonGia),
-                        new SqlParameter("@Giam", item.GiamGiaDong),
-                        new SqlParameter("@ThanhTien", item.ThanhTien));
+                        new SqlParameter("@Giam", item.GiamGiaDong));
                 }
 
                 // 4. Cộng điểm khách hàng (10.000đ = 1 điểm).
