@@ -41,6 +41,8 @@ namespace VPharma.GUI
         Lich,
         Tien,
         HoaDon,
+        QuetMa,
+        The,
         // Trạng thái
         ThanhCong,
         CanhBao,
@@ -95,6 +97,8 @@ namespace VPharma.GUI
                 case VIcon.Lich: return "\uE787";
                 case VIcon.Tien: return "\uE825";
                 case VIcon.HoaDon: return "\uE8A5";
+                case VIcon.QuetMa: return "\uED14";
+                case VIcon.The: return "\uE8EC";
                 case VIcon.ThanhCong: return "\uE930";
                 case VIcon.CanhBao: return "\uE7BA";
                 case VIcon.Loi: return "\uE783";

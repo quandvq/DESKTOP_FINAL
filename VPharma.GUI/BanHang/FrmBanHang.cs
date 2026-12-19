@@ -27,47 +27,100 @@ namespace VPharma.GUI.BanHang
             this.KeyDown += (s, e) => { if (e.KeyCode == Keys.F9) btnThanhToan.PerformClick(); };
         }
 
+        // Đánh dấu tên sản phẩm kê đơn trong lưới; phần đuôi này được vẽ thành badge "Kê đơn".
+        private const string DAU_KE_DON = " [Kê đơn]";
+
         protected override void ApplyTheme()
         {
-            // Nút nhỏ (cao 26px) cạnh ô nhập: phông nhỏ hơn ButtonFont để không bị cắt chữ
-            foreach (var nut in new[] { btnTimKH, btnKhachMoi, btnApDungVoucher })
-                nut.Font = ThemeManager.NoteFont;
+            // Số tiền khách phải trả: chữ lớn màu Primary; tiền thối là ô chỉ đọc (nền HeaderBackground).
+            lblKhachPhaiTra.Font = ThemeManager.AmountFont;
+            lblKhachPhaiTra.ForeColor = ThemeManager.Primary;
+            lblKhachPhaiTraTitle.ForeColor = ThemeManager.TextMain;
+            lblTongTienHangTitle.ForeColor = ThemeManager.TextMuted;
+            lblTienGiamTitle.ForeColor = ThemeManager.TextMuted;
+            lblTienThoi.BackColor = ThemeManager.HeaderBackground;
+            lblTienThoi.Font = ThemeManager.BodyBoldFont;
 
-            // Nút quét mã vạch tự vẽ icon: nền xám nhạt, viền mảnh, không chữ
-            btnScan.BackColor = ThemeManager.HeaderBackground;
-            btnScan.FlatAppearance.BorderColor = ThemeManager.Border;
-            btnScan.FlatAppearance.MouseOverBackColor = ThemeManager.MenuHover;
-            btnScan.Padding = Padding.Empty;
+            UiHelpers.DatGoiY(txtTimSP, "Quét mã vạch hoặc gõ tên sản phẩm (Enter để thêm)");
+            UiHelpers.DatGoiY(txtSDTKH, "Số điện thoại");
+            UiHelpers.DatGoiY(txtMaVoucher, "Mã voucher");
+
+            ToMauNutPhuongThuc();
         }
 
-        // Vẽ icon mã vạch trên nút quét: 4 góc khung, các vạch và đường laser đỏ ở giữa.
-        private void btnScan_Paint(object sender, PaintEventArgs e)
+        // Tiền mặt / Chuyển khoản là 2 nút chọn một: nút đang chọn nền Tonal viền Primary, nút còn lại kiểu Secondary.
+        private void ToMauNutPhuongThuc()
         {
-            var g = e.Graphics;
-            using (var pen = new System.Drawing.Pen(ThemeManager.Primary, 2f))
+            ToMauNutChon(rdoTienMat);
+            ToMauNutChon(rdoChuyenKhoan);
+        }
+
+        private static void ToMauNutChon(RadioButton nut)
+        {
+            nut.FlatStyle = FlatStyle.Flat;
+            nut.Font = ThemeManager.ButtonFont;
+            nut.FlatAppearance.BorderSize = 1;
+            nut.FlatAppearance.CheckedBackColor = ThemeManager.MenuActiveBackground;
+            nut.FlatAppearance.MouseOverBackColor = ThemeManager.MenuHover;
+            nut.FlatAppearance.MouseDownBackColor = ThemeManager.MenuActiveBackground;
+            nut.FlatAppearance.BorderColor = nut.Checked ? ThemeManager.Primary : ThemeManager.Border;
+            nut.BackColor = ThemeManager.Surface;
+            nut.ForeColor = nut.Checked ? ThemeManager.MenuActiveText : ThemeManager.TextMain;
+        }
+
+        private void rdoPhuongThuc_CheckedChanged(object sender, EventArgs e)
+        {
+            ToMauNutPhuongThuc();
+        }
+
+        // Hộp kê đơn: Chú ý khi chưa xác nhận; Tốt kèm giờ xác nhận khi đã tích.
+        private void chkXacNhanKeDon_CheckedChanged(object sender, EventArgs e)
+        {
+            CapNhatHopKeDon();
+        }
+
+        private void CapNhatHopKeDon()
+        {
+            string tenThuoc = string.Join(", ", _gioHang.Where(x => x.LaThuocKeDon).Select(x => x.TenSanPham).Distinct());
+            if (chkXacNhanKeDon.Checked)
             {
-                // 4 góc khung scan
-                g.DrawLine(pen, 5, 10, 5, 5); g.DrawLine(pen, 5, 5, 10, 5);
-                g.DrawLine(pen, 26, 5, 31, 5); g.DrawLine(pen, 31, 5, 31, 10);
-                g.DrawLine(pen, 5, 20, 5, 25); g.DrawLine(pen, 5, 25, 10, 25);
-                g.DrawLine(pen, 26, 25, 31, 25); g.DrawLine(pen, 31, 25, 31, 20);
+                pnlKeDonInfo.Loai = VLoaiInfo.Tot;
+                pnlKeDonInfo.NoiDung = $"Đơn có thuốc kê đơn ({tenThuoc}). Đã xác nhận kiểm tra đơn thuốc lúc {DateTime.Now:HH:mm}.";
             }
-            using (var brush = new System.Drawing.SolidBrush(ThemeManager.TextMain))
+            else
             {
-                // Các vạch mã vạch
-                g.FillRectangle(brush, 10, 9, 2, 12);
-                g.FillRectangle(brush, 14, 9, 1, 12);
-                g.FillRectangle(brush, 17, 9, 3, 12);
-                g.FillRectangle(brush, 22, 9, 1, 12);
-                g.FillRectangle(brush, 25, 9, 2, 12);
-            }
-            // Đường laser đỏ giữa
-            using (var laser = new System.Drawing.Pen(ThemeManager.Danger, 1.5f))
-            {
-                g.DrawLine(laser, 8, 15, 28, 15);
+                pnlKeDonInfo.Loai = VLoaiInfo.ChuY;
+                pnlKeDonInfo.NoiDung = $"Đơn có thuốc kê đơn ({tenThuoc}). Cần xác nhận đã kiểm tra đơn thuốc trước khi thanh toán.";
             }
         }
 
+        // Cột Sản phẩm: vẽ tên rồi badge "Kê đơn" (mức Chú ý) ngay sau tên.
+        private void dgvGioHang_CellPainting(object sender, DataGridViewCellPaintingEventArgs e)
+        {
+            if (e.RowIndex < 0 || e.ColumnIndex != 0) return;
+            string giaTri = Convert.ToString(e.Value);
+            if (!giaTri.EndsWith(DAU_KE_DON)) return;
+
+            string ten = giaTri.Substring(0, giaTri.Length - DAU_KE_DON.Length);
+            e.PaintBackground(e.CellBounds, true);
+            bool dangChon = (e.State & DataGridViewElementStates.Selected) != 0;
+            var mauChu = dangChon ? e.CellStyle.SelectionForeColor : e.CellStyle.ForeColor;
+            // Chừa chỗ cho badge ở bên phải; tên dài thì cắt bằng dấu "…".
+            const int RONG_BADGE = 66;
+            int rongToiDa = Math.Max(20, e.CellBounds.Width - 6 - RONG_BADGE - 8);
+            int rongTen = Math.Min(rongToiDa, TextRenderer.MeasureText(e.Graphics, ten, e.CellStyle.Font,
+                new System.Drawing.Size(int.MaxValue, e.CellBounds.Height), TextFormatFlags.NoPrefix).Width);
+            var khungChu = new System.Drawing.Rectangle(e.CellBounds.X + 6, e.CellBounds.Y, rongTen, e.CellBounds.Height);
+            TextRenderer.DrawText(e.Graphics, ten, e.CellStyle.Font, khungChu, mauChu,
+                TextFormatFlags.Left | TextFormatFlags.VerticalCenter | TextFormatFlags.EndEllipsis | TextFormatFlags.NoPrefix);
+
+            int xBadge = khungChu.Right + 6;
+            var khungBadge = new System.Drawing.Rectangle(xBadge, e.CellBounds.Y, e.CellBounds.Right - xBadge, e.CellBounds.Height);
+            var mau = ThemeManager.LayMauBadge(MucTrangThai.ChuY);
+            ThemeManager.VeVienThuoc(e.Graphics, khungBadge, "Kê đơn", ThemeManager.StatusFont, mau.Nen, mau.Chu,
+                System.Drawing.ContentAlignment.MiddleLeft, 8);
+            e.Handled = true;
+        }
         // Bấm nút quét: đưa con trỏ về ô tìm sản phẩm để nhận mã từ máy quét.
         private void btnScan_Click(object sender, EventArgs e)
         {
@@ -121,7 +174,7 @@ namespace VPharma.GUI.BanHang
             if (dt.Rows.Count > 0)
             {
                 _maKhachHang = (int)dt.Rows[0]["MaKhachHang"];
-                lblTenKH.Text = $"{dt.Rows[0]["HoTen"]} - {dt.Rows[0]["DiemTichLuy"]} điểm tích lũy";
+                lblTenKH.Text = $"{dt.Rows[0]["HoTen"]} · {dt.Rows[0]["DiemTichLuy"]} điểm tích lũy";
             }
             else
             {
@@ -155,19 +208,41 @@ namespace VPharma.GUI.BanHang
             dgvGioHang.DataSource = null;
             dgvGioHang.DataSource = _gioHang.Select(x => new
             {
-                Sản_Phẩm = x.TenSanPham + (x.LaThuocKeDon ? " [Kê đơn]" : ""),
-                Lô_FEFO = x.SoLo,
+                SanPham = x.TenSanPham + (x.LaThuocKeDon ? DAU_KE_DON : ""),
+                LoFEFO = x.SoLo,
                 SL = x.SoLuong,
-                Đơn_Giá = x.DonGia.ToString("N0"),
-                Giảm = x.GiamGiaDong.ToString("N0"),
-                Thành_Tiền = x.ThanhTien.ToString("N0")
+                DonGia = x.DonGia,
+                Giam = x.GiamGiaDong,
+                ThanhTien = x.ThanhTien
             }).ToList();
+            DatTieuDeCotGioHang();
 
             bool coKeDon = _gioHang.Any(x => x.LaThuocKeDon);
-            chkXacNhanKeDon.Visible = coKeDon;
+            pnlKeDon.Visible = coKeDon;
             if (!coKeDon) chkXacNhanKeDon.Checked = false;
+            if (coKeDon) CapNhatHopKeDon();
 
             CapNhatTongTien();
+        }
+
+        // Tiêu đề cột và kiểu chữ: Lô dùng phông đơn cách, Thành tiền đậm.
+        private void DatTieuDeCotGioHang()
+        {
+            if (dgvGioHang.Columns.Count < 6) return;
+            dgvGioHang.Columns["SanPham"].HeaderText = "Sản phẩm";
+            dgvGioHang.Columns["SanPham"].FillWeight = 300;
+            dgvGioHang.Columns["LoFEFO"].FillWeight = 90;
+            dgvGioHang.Columns["SL"].FillWeight = 50;
+            dgvGioHang.Columns["DonGia"].FillWeight = 90;
+            dgvGioHang.Columns["Giam"].FillWeight = 80;
+            dgvGioHang.Columns["ThanhTien"].FillWeight = 100;
+            dgvGioHang.Columns["LoFEFO"].HeaderText = "Lô (FEFO)";
+            dgvGioHang.Columns["LoFEFO"].DefaultCellStyle.Font = ThemeManager.MonoFont;
+            dgvGioHang.Columns["SL"].DefaultCellStyle.Alignment = DataGridViewContentAlignment.MiddleCenter;
+            dgvGioHang.Columns["DonGia"].HeaderText = "Đơn giá";
+            dgvGioHang.Columns["Giam"].HeaderText = "Giảm";
+            dgvGioHang.Columns["ThanhTien"].HeaderText = "Thành tiền";
+            dgvGioHang.Columns["ThanhTien"].DefaultCellStyle.Font = ThemeManager.BodyBoldFont;
         }
 
         private void CapNhatTongTien()
@@ -180,13 +255,15 @@ namespace VPharma.GUI.BanHang
             {
                 _maKMDon = null;
                 _tienGiamKMDon = 0;
-                lblKMInfo.Text = $"Đang dùng voucher: {_voucherApDung.MaCode} (-{_tienGiamVoucher:N0} ₫)";
+                lblKMInfo.Loai = VLoaiInfo.Tot;
+                lblKMInfo.NoiDung = $"Đang dùng voucher: {_voucherApDung.MaCode} (-{_tienGiamVoucher:N0} ₫)";
             }
             else
             {
                 _maKMDon = kmDon.MaKM;
                 _tienGiamKMDon = kmDon.TienGiam;
-                lblKMInfo.Text = kmDon.MaKM.HasValue ? $"Đang áp dụng: {kmDon.TenKM}" : "Không có KM đơn hàng";
+                lblKMInfo.Loai = kmDon.MaKM.HasValue ? VLoaiInfo.Tot : VLoaiInfo.ThongTin;
+                lblKMInfo.NoiDung = kmDon.MaKM.HasValue ? $"Đang áp dụng: {kmDon.TenKM}" : "Không có KM đơn hàng";
             }
 
             decimal phaiTra = Math.Max(0, tongHang - _tienGiamKMDon - _tienGiamVoucher);
