@@ -1,5 +1,7 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.Data;
+using System.Drawing;
 using System.Linq;
 using System.Windows.Forms;
 using VPharma.BLL.BanHang;
@@ -12,6 +14,9 @@ namespace VPharma.GUI.BanHang
     {
         private readonly BanHangBLL _bll = new BanHangBLL();
         private readonly List<GioHangItemDTO> _gioHang = new List<GioHangItemDTO>();
+        private readonly ListBox _lstGoiY = new ListBox();
+        private DataTable _dtDanhSachSP;
+
         private int _maNhanVienHienTai;
         private int? _maKhachHang = null;
         private VoucherDTO _voucherApDung = null;
@@ -25,6 +30,103 @@ namespace VPharma.GUI.BanHang
             _maNhanVienHienTai = maNhanVien;
             this.KeyPreview = true;
             this.KeyDown += (s, e) => { if (e.KeyCode == Keys.F9) btnThanhToan.PerformClick(); };
+            this.Load += FrmBanHang_Load;
+        }
+
+        private void FrmBanHang_Load(object sender, EventArgs e)
+        {
+            NapGoiYTimKiemSanPham();
+        }
+
+        // Cấu hình ListBox danh sách gợi ý thả xuống ngay dưới ô txtTimSP
+        private void NapGoiYTimKiemSanPham()
+        {
+            try
+            {
+                _dtDanhSachSP = _bll.LayDanhSachSanPham();
+            }
+            catch
+            {
+                _dtDanhSachSP = new DataTable();
+            }
+
+            txtTimSP.AutoCompleteMode = AutoCompleteMode.None;
+
+            _lstGoiY.Visible = false;
+            _lstGoiY.Font = ThemeManager.BodyFont;
+            _lstGoiY.Height = 180;
+            _lstGoiY.Width = txtTimSP.Width;
+            _lstGoiY.IntegralHeight = false;
+
+            if (!this.Controls.Contains(_lstGoiY))
+            {
+                this.Controls.Add(_lstGoiY);
+                _lstGoiY.BringToFront();
+            }
+
+            txtTimSP.TextChanged += TxtTimSP_TextChanged;
+            txtTimSP.Leave += (s, e) =>
+            {
+                if (!_lstGoiY.Focused) _lstGoiY.Visible = false;
+            };
+
+            _lstGoiY.Click += (s, e) => ChonSanPhamTuGoiY();
+            _lstGoiY.KeyDown += (s, e) =>
+            {
+                if (e.KeyCode == Keys.Enter)
+                {
+                    e.SuppressKeyPress = true;
+                    ChonSanPhamTuGoiY();
+                }
+                else if (e.KeyCode == Keys.Escape)
+                {
+                    _lstGoiY.Visible = false;
+                    txtTimSP.Focus();
+                }
+            };
+        }
+
+        private void TxtTimSP_TextChanged(object sender, EventArgs e)
+        {
+            string kw = txtTimSP.Text.Trim().ToLower();
+            if (string.IsNullOrEmpty(kw) || _dtDanhSachSP == null || _dtDanhSachSP.Rows.Count == 0)
+            {
+                _lstGoiY.Visible = false;
+                return;
+            }
+
+            var ketQua = _dtDanhSachSP.AsEnumerable()
+                .Where(r =>
+                    (r.Table.Columns.Contains("TenSanPham") && r["TenSanPham"] != DBNull.Value && r["TenSanPham"].ToString().ToLower().Contains(kw)) ||
+                    (r.Table.Columns.Contains("MaVach") && r["MaVach"] != DBNull.Value && r["MaVach"].ToString().ToLower().Contains(kw)))
+                .Select(r => r["TenSanPham"].ToString())
+                .Distinct()
+                .Take(15)
+                .ToList();
+
+            if (ketQua.Count == 0)
+            {
+                _lstGoiY.Visible = false;
+                return;
+            }
+
+            Point viTri = this.PointToClient(txtTimSP.Parent.PointToScreen(
+                new Point(txtTimSP.Left, txtTimSP.Bottom + 2)));
+            _lstGoiY.Location = viTri;
+            _lstGoiY.Width = txtTimSP.Width;
+
+            _lstGoiY.DataSource = null;
+            _lstGoiY.DataSource = ketQua;
+            _lstGoiY.BringToFront();
+            _lstGoiY.Visible = true;
+        }
+
+        private void ChonSanPhamTuGoiY()
+        {
+            if (_lstGoiY.SelectedItem == null) return;
+            txtTimSP.Text = _lstGoiY.SelectedItem.ToString();
+            _lstGoiY.Visible = false;
+            btnThemSP.PerformClick();
         }
 
         // Đánh dấu tên sản phẩm kê đơn trong lưới; phần đuôi này được vẽ thành badge "Kê đơn".
@@ -32,7 +134,6 @@ namespace VPharma.GUI.BanHang
 
         protected override void ApplyTheme()
         {
-            // Số tiền khách phải trả: chữ lớn màu Primary; tiền thối là ô chỉ đọc (nền HeaderBackground).
             lblKhachPhaiTra.Font = ThemeManager.AmountFont;
             lblKhachPhaiTra.ForeColor = ThemeManager.Primary;
             lblKhachPhaiTraTitle.ForeColor = ThemeManager.TextMain;
@@ -48,7 +149,6 @@ namespace VPharma.GUI.BanHang
             ToMauNutPhuongThuc();
         }
 
-        // Tiền mặt / Chuyển khoản là 2 nút chọn một: nút đang chọn nền Tonal viền Primary, nút còn lại kiểu Secondary.
         private void ToMauNutPhuongThuc()
         {
             ToMauNutChon(rdoTienMat);
@@ -73,7 +173,6 @@ namespace VPharma.GUI.BanHang
             ToMauNutPhuongThuc();
         }
 
-        // Hộp kê đơn: Chú ý khi chưa xác nhận; Tốt kèm giờ xác nhận khi đã tích.
         private void chkXacNhanKeDon_CheckedChanged(object sender, EventArgs e)
         {
             CapNhatHopKeDon();
@@ -94,7 +193,6 @@ namespace VPharma.GUI.BanHang
             }
         }
 
-        // Cột Sản phẩm: vẽ tên rồi badge "Kê đơn" (mức Chú ý) ngay sau tên.
         private void dgvGioHang_CellPainting(object sender, DataGridViewCellPaintingEventArgs e)
         {
             if (e.RowIndex < 0 || e.ColumnIndex != 0) return;
@@ -105,7 +203,6 @@ namespace VPharma.GUI.BanHang
             e.PaintBackground(e.CellBounds, true);
             bool dangChon = (e.State & DataGridViewElementStates.Selected) != 0;
             var mauChu = dangChon ? e.CellStyle.SelectionForeColor : e.CellStyle.ForeColor;
-            // Chừa chỗ cho badge ở bên phải; tên dài thì cắt bằng dấu "…".
             const int RONG_BADGE = 66;
             int rongToiDa = Math.Max(20, e.CellBounds.Width - 6 - RONG_BADGE - 8);
             int rongTen = Math.Min(rongToiDa, TextRenderer.MeasureText(e.Graphics, ten, e.CellStyle.Font,
@@ -121,7 +218,7 @@ namespace VPharma.GUI.BanHang
                 System.Drawing.ContentAlignment.MiddleLeft, 8);
             e.Handled = true;
         }
-        // Bấm nút quét: đưa con trỏ về ô tìm sản phẩm để nhận mã từ máy quét.
+
         private void btnScan_Click(object sender, EventArgs e)
         {
             txtTimSP.Focus();
@@ -129,9 +226,22 @@ namespace VPharma.GUI.BanHang
 
         private void txtTimSP_KeyDown(object sender, KeyEventArgs e)
         {
+            if (e.KeyCode == Keys.Down && _lstGoiY.Visible && _lstGoiY.Items.Count > 0)
+            {
+                e.SuppressKeyPress = true;
+                _lstGoiY.Focus();
+                _lstGoiY.SelectedIndex = 0;
+                return;
+            }
+            if (e.KeyCode == Keys.Escape && _lstGoiY.Visible)
+            {
+                _lstGoiY.Visible = false;
+                return;
+            }
             if (e.KeyCode == Keys.Enter)
             {
                 e.SuppressKeyPress = true;
+                _lstGoiY.Visible = false;
                 btnThemSP.PerformClick();
             }
         }
@@ -165,21 +275,76 @@ namespace VPharma.GUI.BanHang
             }
 
             txtTimSP.Clear();
+            _lstGoiY.Visible = false;
             CapNhatGiaoDienGioHang();
         }
 
         private void btnTimKH_Click(object sender, EventArgs e)
         {
-            var dt = _bll.TimKhachHang(txtSDTKH.Text.Trim());
-            if (dt.Rows.Count > 0)
-            {
-                _maKhachHang = (int)dt.Rows[0]["MaKhachHang"];
-                lblTenKH.Text = $"{dt.Rows[0]["HoTen"]} · {dt.Rows[0]["DiemTichLuy"]} điểm tích lũy";
-            }
-            else
+            lblTenKH.Visible = true;
+            lblTenKH.AutoSize = true;
+            lblTenKH.BringToFront();
+
+            string sdt = txtSDTKH.Text.Trim();
+            if (string.IsNullOrEmpty(sdt))
             {
                 _maKhachHang = null;
-                lblTenKH.Text = "Khách lẻ (không tìm thấy SĐT)";
+                lblTenKH.ForeColor = Color.Red;
+                lblTenKH.Text = "Tìm thất bại: Vui lòng nhập số điện thoại!";
+                return;
+            }
+
+            try
+            {
+                var dt = _bll.TimKhachHang(sdt);
+                if (dt.Rows.Count > 0)
+                {
+                    _maKhachHang = (int)dt.Rows[0]["MaKhachHang"];
+                    lblTenKH.ForeColor = Color.Green;
+                    lblTenKH.Text = $"Tìm thấy: {dt.Rows[0]["HoTen"]} · {dt.Rows[0]["DiemTichLuy"]} điểm tích lũy";
+                }
+                else
+                {
+                    _maKhachHang = null;
+                    lblTenKH.ForeColor = Color.Red;
+                    lblTenKH.Text = "Không tìm thấy khách hàng với SĐT này (Khách lẻ)";
+                }
+            }
+            catch (Exception ex)
+            {
+                _maKhachHang = null;
+                lblTenKH.ForeColor = Color.Red;
+                lblTenKH.Text = "Tìm thất bại: " + ex.Message;
+            }
+        }
+
+        private void btnKhachMoi_Click(object sender, EventArgs e)
+        {
+            lblTenKH.Visible = true;
+            lblTenKH.AutoSize = true;
+            lblTenKH.BringToFront();
+
+            string sdt = txtSDTKH.Text.Trim();
+            if (string.IsNullOrEmpty(sdt))
+            {
+                lblTenKH.ForeColor = Color.Red;
+                lblTenKH.Text = "Thêm thất bại: Vui lòng nhập số điện thoại!";
+                return;
+            }
+
+            try
+            {
+                string hoTen = "Khách hàng " + sdt;
+                int maKH = _bll.ThemKhachHang(hoTen, sdt);
+                _maKhachHang = maKH;
+
+                lblTenKH.ForeColor = Color.Green;
+                lblTenKH.Text = $"Thêm khách hàng thành công: {hoTen} · 0 điểm";
+            }
+            catch (Exception ex)
+            {
+                lblTenKH.ForeColor = Color.Red;
+                lblTenKH.Text = "Thêm thất bại: " + ex.Message;
             }
         }
 
@@ -225,7 +390,6 @@ namespace VPharma.GUI.BanHang
             CapNhatTongTien();
         }
 
-        // Tiêu đề cột và kiểu chữ: Lô dùng phông đơn cách, Thành tiền đậm.
         private void DatTieuDeCotGioHang()
         {
             if (dgvGioHang.Columns.Count < 6) return;
@@ -250,7 +414,6 @@ namespace VPharma.GUI.BanHang
             decimal tongHang = _gioHang.Sum(x => x.ThanhTien);
             var kmDon = _bll.TinhKMDonHangTotNhat(tongHang);
 
-            // Voucher không cộng dồn với KM đơn hàng
             if (_voucherApDung != null)
             {
                 _maKMDon = null;
@@ -336,7 +499,9 @@ namespace VPharma.GUI.BanHang
             txtSDTKH.Clear();
             txtMaVoucher.Clear();
             txtKhachDua.Clear();
+            lblTenKH.ForeColor = ThemeManager.TextMain;
             lblTenKH.Text = "Khách lẻ";
+            _lstGoiY.Visible = false;
             CapNhatGiaoDienGioHang();
         }
     }

@@ -1,6 +1,7 @@
 ﻿// Lớp truy cập dữ liệu BanHangDAL
 // Chức năng:
-// - Tìm lô hàng để bán theo nguyên tắc FEFO và tìm khách hàng theo số điện thoại.
+// - Lấy danh sách sản phẩm đang kinh doanh để nạp gợi ý tìm kiếm.
+// - Tìm lô hàng để bán theo nguyên tắc FEFO và tìm/thêm khách hàng theo số điện thoại.
 // - Lưu hóa đơn trong một giao dịch: sinh số hóa đơn, thêm hóa đơn và chi tiết, trừ tồn lô,
 //   cộng điểm khách hàng, tăng lượt dùng voucher.
 // - Mọi lệnh SQL chạy qua DataProvider.
@@ -16,6 +17,18 @@ namespace VPharma.DAL.BanHang
     // Lớp truy cập dữ liệu cho màn hình Bán hàng.
     public class BanHangDAL
     {
+        // Lấy danh sách tên và mã vạch sản phẩm đang kinh doanh để nạp gợi ý tìm kiếm.
+        public DataTable LayDanhSachSanPham()
+        {
+            const string sql = @"
+                SELECT TenSanPham, MaVach
+                FROM dbo.SanPham
+                WHERE TrangThai = N'Đang kinh doanh'
+                ORDER BY TenSanPham";
+
+            return DataProvider.Instance.ExecuteQuery(sql);
+        }
+
         // Lấy lô hàng bán theo nguyên tắc FEFO (hạn sử dụng gần nhất, còn hạn, tồn > 0).
         public DataTable TimSanPhamFEFO(string tuKhoa)
         {
@@ -131,6 +144,24 @@ namespace VPharma.DAL.BanHang
             });
 
             return soHoaDon;
+        }
+
+        // Thêm khách hàng mới vào bảng KhachHang, trả về MaKhachHang vừa tạo.
+        public int ThemKhachHang(string hoTen, string sdt)
+        {
+            const string sqlCheck = "SELECT COUNT(1) FROM dbo.KhachHang WHERE SoDienThoai = @sdt";
+            int daTonTai = Convert.ToInt32(DataProvider.Instance.ExecuteScalar(sqlCheck, new SqlParameter("@sdt", sdt)));
+            if (daTonTai > 0)
+                throw new Exception("Số điện thoại này đã tồn tại trong hệ thống!");
+
+            const string sqlInsert = @"
+                INSERT INTO dbo.KhachHang (HoTen, SoDienThoai, DiemTichLuy)
+                VALUES (@hoTen, @sdt, 0);
+                SELECT CAST(SCOPE_IDENTITY() AS INT);";
+
+            return Convert.ToInt32(DataProvider.Instance.ExecuteScalar(sqlInsert,
+                new SqlParameter("@hoTen", hoTen),
+                new SqlParameter("@sdt", sdt)));
         }
     }
 }

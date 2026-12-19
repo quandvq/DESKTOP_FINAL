@@ -13,6 +13,9 @@ namespace VPharma.BLL.BanHang
         private readonly BanHangDAL _dal = new BanHangDAL();
         private readonly KhuyenMaiDAL _kmDal = new KhuyenMaiDAL();
 
+        // Lấy danh sách sản phẩm đang kinh doanh để nạp gợi ý tìm kiếm
+        public DataTable LayDanhSachSanPham() => _dal.LayDanhSachSanPham();
+
         public GioHangItemDTO TimSanPhamThemVaoGio(string tuKhoa)
         {
             DataTable dt = _dal.TimSanPhamFEFO(tuKhoa);
@@ -112,6 +115,16 @@ namespace VPharma.BLL.BanHang
         }
 
         public DataTable TimKhachHang(string sdt) => _dal.TimKhachHangTheoSDT(sdt);
+
+        public int ThemKhachHang(string hoTen, string sdt)
+        {
+            if (string.IsNullOrWhiteSpace(sdt))
+                throw new Exception("Vui lòng nhập số điện thoại!");
+            if (string.IsNullOrWhiteSpace(hoTen))
+                hoTen = "Khách hàng " + sdt;
+
+            return _dal.ThemKhachHang(hoTen.Trim(), sdt.Trim());
+        }
 
         public string ThanhToan(HoaDonDTO hd, List<GioHangItemDTO> gioHang)
         {
