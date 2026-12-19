@@ -20,24 +20,27 @@ namespace VPharma.GUI
         public static readonly Color Surface = Color.White;
         public static readonly Color TextMain = Color.FromArgb(23, 59, 101);
         public static readonly Color TextMuted = Color.FromArgb(100, 116, 139);
+        // Chữ đậm gần đen, dùng cho nút menu chưa chọn.
+        public static readonly Color TextStrong = Color.FromArgb(24, 24, 27);
         public static readonly Color Border = Color.FromArgb(226, 232, 240);
         public static readonly Color HeaderBackground = Color.FromArgb(248, 250, 252);
+        // Nền dòng xen kẽ trong bảng.
+        public static readonly Color RowAlternate = Color.FromArgb(252, 253, 254);
         public static readonly Color MenuActiveBackground = Color.FromArgb(238, 242, 251);
         public static readonly Color MenuActiveText = Color.FromArgb(45, 86, 163);
         public static readonly Color MenuActiveBar = Color.FromArgb(73, 103, 170);
         public static readonly Color MenuHover = Color.FromArgb(244, 246, 251);
         public static readonly Color Success = Color.FromArgb(22, 116, 73);
         public static readonly Color SuccessBackground = Color.FromArgb(228, 245, 235);
+        // Vàng: "sắp hết / cần chú ý" (ví dụ sắp hết hạn, dưới mức tồn tối thiểu, chờ duyệt).
         public static readonly Color Warning = Color.FromArgb(154, 103, 0);
         public static readonly Color WarningBackground = Color.FromArgb(255, 240, 214);
         // Đỏ đậm để chữ đỏ trên nền trắng đủ tương phản (khoảng 5.7:1).
         public static readonly Color Danger = Color.FromArgb(200, 30, 30);
         public static readonly Color DangerBackground = Color.FromArgb(253, 232, 232);
-        // Cam: mức cảnh báo giữa vàng và đỏ (ví dụ lô sắp hết hạn gấp, sắp hết hàng).
+        // Cam: "gấp, cần xử lý ngay" - mức giữa Warning và Danger (ví dụ lô còn <= 30 ngày là hết hạn).
         public static readonly Color Caution = Color.FromArgb(175, 70, 0);
         public static readonly Color CautionBackground = Color.FromArgb(255, 222, 190);
-        // Màu nhấn cho số tiền và giá trị cần nổi bật (thay cho Color.SteelBlue trước đây).
-        public static readonly Color Accent = Color.FromArgb(70, 130, 180);
 
         public static readonly Font BodyFont = new Font("Segoe UI", 10F, FontStyle.Regular);
         public static readonly Font NoteFont = new Font("Segoe UI", 9F, FontStyle.Regular);
@@ -195,7 +198,7 @@ namespace VPharma.GUI
             grid.DefaultCellStyle.SelectionBackColor = MenuActiveBackground;
             grid.DefaultCellStyle.SelectionForeColor = MenuActiveText;
             grid.DefaultCellStyle.Padding = new Padding(8, 0, 8, 0);
-            grid.AlternatingRowsDefaultCellStyle.BackColor = Color.FromArgb(252, 253, 254);
+            grid.AlternatingRowsDefaultCellStyle.BackColor = RowAlternate;
             grid.SelectionMode = DataGridViewSelectionMode.FullRowSelect;
             grid.MultiSelect = false;
             grid.AllowUserToAddRows = false;
@@ -221,7 +224,7 @@ namespace VPharma.GUI
             button.Padding = new Padding(14, 0, 0, 0);
             button.Cursor = Cursors.Hand;
             button.BackColor = active ? MenuActiveBackground : Surface;
-            button.ForeColor = active ? MenuActiveText : Color.FromArgb(24, 24, 27);
+            button.ForeColor = active ? MenuActiveText : TextStrong;
         }
 
         // ===== Style nhãn theo vai trò =====

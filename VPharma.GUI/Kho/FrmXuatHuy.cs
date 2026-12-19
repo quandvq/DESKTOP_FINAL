@@ -77,7 +77,7 @@ namespace VPharma.GUI.Kho
                 c.Font = ThemeManager.BodyFont;
 
             lblTongGiaTri.Font = ThemeManager.PageTitleFont;
-            lblTongGiaTri.ForeColor = ThemeManager.Accent;
+            lblTongGiaTri.ForeColor = ThemeManager.Primary;
         }
 
         protected override void OnLoad(EventArgs e)

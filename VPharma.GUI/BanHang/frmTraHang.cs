@@ -55,9 +55,9 @@ namespace VPharma.GUI.BanHang
             label5.Font = ThemeManager.NoteBoldFont;
             label5.ForeColor = ThemeManager.TextMuted;
             lblGiaTriDiem.Font = ThemeManager.NoteBoldFont;
-            lblGiaTriDiem.ForeColor = ThemeManager.Accent;
+            lblGiaTriDiem.ForeColor = ThemeManager.Primary;
             lblGiaTriTien.Font = ThemeManager.AmountFont;
-            lblGiaTriTien.ForeColor = ThemeManager.Accent;
+            lblGiaTriTien.ForeColor = ThemeManager.Primary;
         }
 
       
