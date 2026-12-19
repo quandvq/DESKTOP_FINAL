@@ -14,6 +14,8 @@ namespace VPharma.GUI.BanHang
         public FrmHoaDon(int maNhanVien, bool laChuNhaThuoc)
         {
             InitializeComponent();
+            dgvHoaDon.CellFormatting += DgvTrangThai_CellFormatting;
+            dgvYeuCauHuy.CellFormatting += DgvTrangThai_CellFormatting;
             _maNhanVien = maNhanVien;
             _laChuNhaThuoc = laChuNhaThuoc;
             btnDuyetHuy.Visible = _laChuNhaThuoc;
@@ -38,6 +40,14 @@ namespace VPharma.GUI.BanHang
         }
 
         private void btnTim_Click(object sender, EventArgs e) => TaiDanhSach();
+
+        // Tô màu cột trạng thái hóa đơn theo nhóm trạng thái chung (ThemeManager.StyleStatusCell).
+        private void DgvTrangThai_CellFormatting(object sender, DataGridViewCellFormattingEventArgs e)
+        {
+            var grid = (DataGridView)sender;
+            if (e.RowIndex < 0 || e.ColumnIndex < 0) return;
+            if (grid.Columns[e.ColumnIndex].Name == "TrangThai") ThemeManager.StyleStatusCell(e);
+        }
 
         private void TaiDanhSach()
         {

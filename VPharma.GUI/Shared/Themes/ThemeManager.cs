@@ -448,25 +448,52 @@ namespace VPharma.GUI
             label.Font = StatusFont;
             label.Text = status;
 
+            Color nen, chu;
+            LayMauTrangThai(status, out nen, out chu);
+            label.BackColor = nen;
+            label.ForeColor = chu;
+        }
+
+        // Tô ô trạng thái trong bảng, cùng bộ nhóm và cùng màu với StyleStatus.
+        // Gọi trong sự kiện CellFormatting của bảng, chỉ cho cột trạng thái. Dòng đang chọn vẫn giữ màu trạng thái.
+        public static void StyleStatusCell(DataGridViewCellFormattingEventArgs e)
+        {
+            if (e == null || e.CellStyle == null) return;
+
+            string status = e.Value == null || e.Value == DBNull.Value ? null : Convert.ToString(e.Value);
+            if (string.IsNullOrEmpty(status)) return;
+
+            Color nen, chu;
+            LayMauTrangThai(status, out nen, out chu);
+            e.CellStyle.BackColor = nen;
+            e.CellStyle.ForeColor = chu;
+            e.CellStyle.SelectionBackColor = nen;
+            e.CellStyle.SelectionForeColor = chu;
+            e.CellStyle.Font = StatusFont;
+        }
+
+        // Cặp màu nền/chữ theo nhóm trạng thái trong AppConstants; chưa khai báo thì xám.
+        private static void LayMauTrangThai(string status, out Color nen, out Color chu)
+        {
             if (Array.IndexOf(AppConstants.TrangThaiTot, status) >= 0)
             {
-                label.BackColor = SuccessBackground;
-                label.ForeColor = Success;
+                nen = SuccessBackground;
+                chu = Success;
             }
             else if (Array.IndexOf(AppConstants.TrangThaiCanChuY, status) >= 0)
             {
-                label.BackColor = WarningBackground;
-                label.ForeColor = Warning;
+                nen = WarningBackground;
+                chu = Warning;
             }
             else if (Array.IndexOf(AppConstants.TrangThaiXau, status) >= 0)
             {
-                label.BackColor = DangerBackground;
-                label.ForeColor = Danger;
+                nen = DangerBackground;
+                chu = Danger;
             }
             else
             {
-                label.BackColor = HeaderBackground;
-                label.ForeColor = TextMuted;
+                nen = HeaderBackground;
+                chu = TextMuted;
             }
         }
     }
