@@ -1,11 +1,17 @@
 ﻿// Control VMenuButton
 // Chức năng:
-// - Nút menu ở sidebar của màn hình chính, tự áp style theo trạng thái Active bằng ThemeManager.
-// - Màu, font, kiểu viền không ghi vào Designer; Designer chỉ lưu Active, vị trí, kích thước, Tag.
+// - Nút menu trên thanh bên (VSidebar), tự vẽ:
+//   + Thường: nền trong suốt, chữ và icon SidebarText.
+//   + Rê chuột: ô bo góc 8 nền trắng độ trong 10%.
+//   + Active: ô bo góc 8 nền MenuActiveBackground, chữ MenuActiveText.
+// - MaChucNang: mã chức năng (ví dụ "BAN_HANG") để màn hình chính biết mở form nào.
+// - Màu, font không ghi vào Designer; Designer lưu Icon, Active, MaChucNang, vị trí, kích thước.
 // - Không gọi DAL/BLL, an toàn khi mở bằng View Designer.
 
+using System;
 using System.ComponentModel;
 using System.Drawing;
+using System.Drawing.Drawing2D;
 using System.Windows.Forms;
 
 namespace VPharma.GUI
@@ -15,15 +21,30 @@ namespace VPharma.GUI
     public class VMenuButton : Button
     {
         private bool _active;
+        private bool _hover;
+        private VIcon _icon = VIcon.KhongCo;
+        private string _maChucNang = "";
 
-        // Tạo nút menu ở trạng thái chưa chọn, không neo (Dock = None) để Designer tự đặt vị trí.
+        // Tạo nút menu ở trạng thái chưa chọn, tự vẽ toàn bộ.
         public VMenuButton()
         {
-            ThemeManager.StyleMenuButton(this, false);
-            Dock = DockStyle.None;
+            SetStyle(ControlStyles.UserPaint | ControlStyles.AllPaintingInWmPaint | ControlStyles.OptimizedDoubleBuffer
+                | ControlStyles.ResizeRedraw | ControlStyles.SupportsTransparentBackColor, true);
+            DoubleBuffered = true;
+            base.FlatStyle = FlatStyle.Flat;
+            base.FlatAppearance.BorderSize = 0;
+            base.UseVisualStyleBackColor = false;
+            base.BackColor = Color.Transparent;
+            base.ForeColor = ThemeManager.SidebarText;
+            base.Font = ThemeManager.ButtonFont;
+            base.TextAlign = ContentAlignment.MiddleLeft;
+            base.Padding = new Padding(14, 0, 8, 0);
+            base.Cursor = Cursors.Hand;
         }
 
-        // Trạng thái đang chọn; đổi trạng thái chỉ đổi màu, giữ nguyên vị trí, kích thước, lề.
+        // ===== Thuộc tính V-Pharma =====
+
+        // Trạng thái đang chọn.
         [Category("V-Pharma")]
         [Description("Mục menu đang được chọn.")]
         [DefaultValue(false)]
@@ -33,17 +54,109 @@ namespace VPharma.GUI
             set
             {
                 _active = value;
-                DockStyle neo = Dock;
-                Size kichThuoc = Size;
-                Padding le = Padding;
-                ThemeManager.StyleMenuButton(this, value);
-                Dock = neo;
-                Size = kichThuoc;
-                Padding = le;
+                base.ForeColor = value ? ThemeManager.MenuActiveText : ThemeManager.SidebarText;
+                Invalidate();
             }
         }
 
-        // Màu nền do Active quyết định, không lưu vào Designer.
+        // Icon vẽ trước chữ.
+        [Category("V-Pharma")]
+        [Description("Icon vẽ trước chữ.")]
+        [DefaultValue(VIcon.KhongCo)]
+        public VIcon Icon
+        {
+            get { return _icon; }
+            set
+            {
+                _icon = value;
+                Invalidate();
+            }
+        }
+
+        // Mã chức năng mà nút mở (khớp mã quyền trong CSDL, ví dụ "BAN_HANG").
+        [Category("V-Pharma")]
+        [Description("Mã chức năng mà nút mở, ví dụ BAN_HANG.")]
+        [DefaultValue("")]
+        public string MaChucNang
+        {
+            get { return _maChucNang; }
+            set { _maChucNang = value ?? ""; }
+        }
+
+        // ===== Vẽ =====
+
+        protected override void OnMouseEnter(EventArgs e)
+        {
+            base.OnMouseEnter(e);
+            _hover = true;
+            Invalidate();
+        }
+
+        protected override void OnMouseLeave(EventArgs e)
+        {
+            base.OnMouseLeave(e);
+            _hover = false;
+            Invalidate();
+        }
+
+        protected override void OnGotFocus(EventArgs e)
+        {
+            base.OnGotFocus(e);
+            Invalidate();
+        }
+
+        protected override void OnLostFocus(EventArgs e)
+        {
+            base.OnLostFocus(e);
+            Invalidate();
+        }
+
+        // Nền cha (chuyển sắc) đã được vẽ trong OnPaintBackground nhờ BackColor trong suốt; ở đây vẽ ô bo góc, icon và chữ.
+        protected override void OnPaint(PaintEventArgs e)
+        {
+            Graphics g = e.Graphics;
+
+            var o = new Rectangle(0, 0, Width - 1, Height - 1);
+            Color? nenO = _active ? ThemeManager.MenuActiveBackground
+                : _hover ? ThemeManager.SidebarHover
+                : (Color?)null;
+            if (nenO.HasValue)
+            {
+                g.SmoothingMode = SmoothingMode.AntiAlias;
+                using (GraphicsPath path = ThemeManager.TaoDuongBoGoc(o, 8))
+                using (var brush = new SolidBrush(nenO.Value))
+                {
+                    g.FillPath(brush, path);
+                }
+                g.SmoothingMode = SmoothingMode.Default;
+            }
+
+            if (Focused && ShowFocusCues)
+            {
+                g.SmoothingMode = SmoothingMode.AntiAlias;
+                using (GraphicsPath path = ThemeManager.TaoDuongBoGoc(new Rectangle(1, 1, Width - 3, Height - 3), 7))
+                using (var pen = new Pen(ThemeManager.LogoRing, 1.5f))
+                {
+                    g.DrawPath(pen, path);
+                }
+                g.SmoothingMode = SmoothingMode.Default;
+            }
+
+            Color chu = _active ? ThemeManager.MenuActiveText : ThemeManager.SidebarText;
+            int x = Padding.Left;
+            if (_icon != VIcon.KhongCo)
+            {
+                VIconGlyph.Ve(g, _icon, new Rectangle(x, 0, 20, Height), chu, 12f);
+                x += 20 + 12;
+            }
+            var vungChu = new Rectangle(x, 0, Math.Max(0, Width - x - Padding.Right), Height);
+            TextRenderer.DrawText(g, Text, Font, vungChu, chu,
+                TextFormatFlags.Left | TextFormatFlags.VerticalCenter | TextFormatFlags.SingleLine
+                | TextFormatFlags.EndEllipsis | TextFormatFlags.NoPadding | TextFormatFlags.NoPrefix);
+        }
+
+        // ===== Thuộc tính do V-Pharma quyết định, không lưu vào Designer =====
+
         [Browsable(false)]
         [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
         public override Color BackColor
@@ -52,7 +165,6 @@ namespace VPharma.GUI
             set { base.BackColor = value; }
         }
 
-        // Màu chữ do Active quyết định, không lưu vào Designer.
         [Browsable(false)]
         [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
         public override Color ForeColor
@@ -61,7 +173,6 @@ namespace VPharma.GUI
             set { base.ForeColor = value; }
         }
 
-        // Font do ThemeManager quyết định, không lưu vào Designer.
         [Browsable(false)]
         [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
         public override Font Font
@@ -70,7 +181,6 @@ namespace VPharma.GUI
             set { base.Font = value; }
         }
 
-        // Kiểu viền phẳng cố định, không lưu vào Designer.
         [Browsable(false)]
         [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
         public new FlatStyle FlatStyle
@@ -79,7 +189,6 @@ namespace VPharma.GUI
             set { base.FlatStyle = value; }
         }
 
-        // Màu khi rê chuột do Active quyết định, không lưu vào Designer.
         [Browsable(false)]
         [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
         public new FlatButtonAppearance FlatAppearance
@@ -87,7 +196,16 @@ namespace VPharma.GUI
             get { return base.FlatAppearance; }
         }
 
-        // Chữ canh trái là mặc định của nút menu; chỉ lưu vào Designer khi khác mặc định.
+        [Browsable(false)]
+        [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
+        public new bool UseVisualStyleBackColor
+        {
+            get { return base.UseVisualStyleBackColor; }
+            set { base.UseVisualStyleBackColor = value; }
+        }
+
+        // ===== Giá trị mặc định của nút menu; chỉ lưu vào Designer khi khác =====
+
         [DefaultValue(ContentAlignment.MiddleLeft)]
         public override ContentAlignment TextAlign
         {
@@ -95,56 +213,27 @@ namespace VPharma.GUI
             set { base.TextAlign = value; }
         }
 
-        // Icon canh trái là mặc định của nút menu; chỉ lưu vào Designer khi khác mặc định.
-        [DefaultValue(ContentAlignment.MiddleLeft)]
-        public new ContentAlignment ImageAlign
-        {
-            get { return base.ImageAlign; }
-            set { base.ImageAlign = value; }
-        }
-
-        // Icon đứng trước chữ là mặc định của nút menu; chỉ lưu vào Designer khi khác mặc định.
-        [DefaultValue(TextImageRelation.ImageBeforeText)]
-        public new TextImageRelation TextImageRelation
-        {
-            get { return base.TextImageRelation; }
-            set { base.TextImageRelation = value; }
-        }
-
-        // Lề trái 14px là mặc định của nút menu; chỉ lưu vào Designer khi khác mặc định.
-        [DefaultValue(typeof(Padding), "14, 0, 0, 0")]
+        [DefaultValue(typeof(Padding), "14, 0, 8, 0")]
         public new Padding Padding
         {
             get { return base.Padding; }
-            set { base.Padding = value; }
+            set { base.Padding = value; Invalidate(); }
         }
 
-        // Con trỏ bàn tay là mặc định của nút menu; chỉ lưu vào Designer khi khác mặc định.
         public override Cursor Cursor
         {
             get { return base.Cursor; }
             set { base.Cursor = value; }
         }
 
-        // Designer gọi hàm này để biết có cần lưu Cursor không.
         private bool ShouldSerializeCursor()
         {
             return Cursor != Cursors.Hand;
         }
 
-        // Nút Reset trong cửa sổ Properties đưa Cursor về bàn tay.
         private void ResetCursor()
         {
             Cursor = Cursors.Hand;
-        }
-
-        // Luôn tự tô màu nền, không lưu vào Designer.
-        [Browsable(false)]
-        [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
-        public new bool UseVisualStyleBackColor
-        {
-            get { return base.UseVisualStyleBackColor; }
-            set { base.UseVisualStyleBackColor = value; }
         }
     }
 }

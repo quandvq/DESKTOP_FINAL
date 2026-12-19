@@ -133,22 +133,22 @@ namespace VPharma.GUI
             cardDoanhThu.GiaTri = string.Format("{0:N0} đ", tk.DoanhThuHomNay);
             string dau = tk.PhanTramSoVoiHomQua >= 0 ? "+" : "";
             cardDoanhThu.ChuThich = string.Format("{0}{1:0}% so với hôm qua", dau, tk.PhanTramSoVoiHomQua);
-            ToMauTagKpi(cardDoanhThu.NhanChuThich, tk.PhanTramSoVoiHomQua >= 0 ? 0 : 3);
+            cardDoanhThu.MucChuThich = tk.PhanTramSoVoiHomQua >= 0 ? MucTrangThai.Tot : MucTrangThai.Loi;
 
             cardHoaDon.GiaTri = tk.SoHoaDonHomNay.ToString();
             cardHoaDon.ChuThich = tk.SoKhachMoiHomNay + " khách mới";
-            ToMauTagKpi(cardHoaDon.NhanChuThich, -1); // Xanh dương nhạt
+            cardHoaDon.MucChuThich = MucTrangThai.ThongTin;
 
             cardSapHetHang.GiaTri = tk.SoSanPhamSapHetHang + " sản phẩm";
             cardSapHetHang.ChuThich = tk.SoSanPhamSapHetHang > 0
                 ? "Tồn ≤ mức tối thiểu (bấm để xem)"
                 : "Đủ tồn kho an toàn";
-            ToMauTagKpi(cardSapHetHang.NhanChuThich, tk.SoSanPhamSapHetHang > 0 ? 2 : 0);
+            cardSapHetHang.MucChuThich = tk.SoSanPhamSapHetHang > 0 ? MucTrangThai.ChuY : MucTrangThai.Tot;
 
             cardSapHetHan.GiaTri = tk.SoLoSapHetHan + " lô";
             cardSapHetHan.ChuThich = string.Format("≤ 90 ngày, {0} lô đã hết hạn", tk.SoLoDaHetHan);
-            int mauHan = tk.SoLoDaHetHan > 0 ? 1 : (tk.SoLoSapHetHan > 0 ? 3 : 0);
-            ToMauTagKpi(cardSapHetHan.NhanChuThich, mauHan);
+            cardSapHetHan.MucChuThich = tk.SoLoDaHetHan > 0 ? MucTrangThai.Loi
+                : tk.SoLoSapHetHan > 0 ? MucTrangThai.ChuY : MucTrangThai.Tot;
 
             var kqBieuDo = _dashboardBLL.LayDoanhThu7NgayGanNhat();
             if (kqBieuDo.Success)
@@ -162,18 +162,6 @@ namespace VPharma.GUI
             {
                 dgvCanhBaoKho.DataSource = kqCanhBao.Data;
             }
-        }
-
-        // 0 = Tot, 1 = Loi, 2 và 3 = ChuY, -1 = ThongTin
-        private void ToMauTagKpi(Label lbl, int mucDo)
-        {
-            MucTrangThai muc = mucDo == 0 ? MucTrangThai.Tot
-                : mucDo == 1 ? MucTrangThai.Loi
-                : mucDo == 2 || mucDo == 3 ? MucTrangThai.ChuY
-                : MucTrangThai.ThongTin;
-            var mau = ThemeManager.LayMauBadge(muc);
-            lbl.BackColor = mau.Nen;
-            lbl.ForeColor = mau.Chu;
         }
 
         private void HienThiDashboard()

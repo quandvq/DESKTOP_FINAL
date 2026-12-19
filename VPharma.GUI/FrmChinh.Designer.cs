@@ -66,10 +66,10 @@
             this.colCanhBao = new System.Windows.Forms.DataGridViewTextBoxColumn();
             this.lblCanhBaoTitle = new System.Windows.Forms.Label();
             this.tlpKpi = new System.Windows.Forms.TableLayoutPanel();
-            this.cardDoanhThu = new VPharma.GUI.VCard();
-            this.cardHoaDon = new VPharma.GUI.VCard();
-            this.cardSapHetHang = new VPharma.GUI.VCard();
-            this.cardSapHetHan = new VPharma.GUI.VCard();
+            this.cardDoanhThu = new VPharma.GUI.VStatCard();
+            this.cardHoaDon = new VPharma.GUI.VStatCard();
+            this.cardSapHetHang = new VPharma.GUI.VStatCard();
+            this.cardSapHetHan = new VPharma.GUI.VStatCard();
             this.pnlSidebar.SuspendLayout();
             this.flpMenu.SuspendLayout();
             this.pnlLogo.SuspendLayout();
@@ -728,9 +728,9 @@
         private System.Windows.Forms.DataGridViewTextBoxColumn colCanhBao;
         private System.Windows.Forms.Label lblCanhBaoTitle;
         private System.Windows.Forms.TableLayoutPanel tlpKpi;
-        private VPharma.GUI.VCard cardDoanhThu;
-        private VPharma.GUI.VCard cardHoaDon;
-        private VPharma.GUI.VCard cardSapHetHang;
-        private VPharma.GUI.VCard cardSapHetHan;
+        private VPharma.GUI.VStatCard cardDoanhThu;
+        private VPharma.GUI.VStatCard cardHoaDon;
+        private VPharma.GUI.VStatCard cardSapHetHang;
+        private VPharma.GUI.VStatCard cardSapHetHan;
     }
 }

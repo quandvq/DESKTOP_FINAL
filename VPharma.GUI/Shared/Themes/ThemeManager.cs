@@ -70,6 +70,8 @@ namespace VPharma.GUI
         public static readonly Color SidebarVia = Hex("#005B57");
         public static readonly Color SidebarTo = Hex("#00736B");
         public static readonly Color SidebarText = Hex("#F0FDFA");
+        // Nền ô menu khi rê chuột trên thanh bên: trắng độ trong 10%.
+        public static readonly Color SidebarHover = Color.FromArgb(26, 255, 255, 255);
         // Viền ô logo chữ "V".
         public static readonly Color LogoRing = Hex("#6EE7B7");
 
@@ -165,7 +167,7 @@ namespace VPharma.GUI
                     tree.BackColor = Surface;
                     tree.ForeColor = TextMain;
                 }
-                else if (c is TabControl)
+                else if (c is TabControl && !(c is VPillTabs))
                 {
                     StyleTabControl((TabControl)c);
                 }
@@ -179,7 +181,7 @@ namespace VPharma.GUI
                     c.ForeColor = TextMuted;
                     foreach (Control child in c.Controls)
                     {
-                        if (child is VTitle || child is VButton) continue;
+                        if (child is VTitle || child is VButton || child is VBadge) continue;
                         child.ForeColor = TextMain;
                     }
                 }
@@ -398,8 +400,8 @@ namespace VPharma.GUI
             button.UseVisualStyleBackColor = false;
             button.FlatStyle = FlatStyle.Flat;
             button.FlatAppearance.BorderSize = 0;
-            button.FlatAppearance.MouseOverBackColor = active ? MenuActiveBackground : Color.FromArgb(26, Surface);
-            button.FlatAppearance.MouseDownBackColor = active ? MenuActiveBackground : Color.FromArgb(26, Surface);
+            button.FlatAppearance.MouseOverBackColor = active ? MenuActiveBackground : SidebarHover;
+            button.FlatAppearance.MouseDownBackColor = active ? MenuActiveBackground : SidebarHover;
             button.Font = ButtonFont;
             button.TextAlign = ContentAlignment.MiddleLeft;
             button.Cursor = Cursors.Hand;
