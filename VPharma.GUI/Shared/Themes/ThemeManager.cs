@@ -70,8 +70,8 @@ namespace VPharma.GUI
         public static readonly Color SidebarVia = Hex("#005B57");
         public static readonly Color SidebarTo = Hex("#00736B");
         public static readonly Color SidebarText = Hex("#F0FDFA");
-        // Nền ô menu khi rê chuột trên thanh bên: trắng độ trong 10%.
-        public static readonly Color SidebarHover = Color.FromArgb(26, 255, 255, 255);
+        // Nền ô menu khi rê chuột trên thanh bên. Màu đặc: màu có alpha vẽ chồng lên nhau mỗi lần vẽ lại và để lại bóng.
+        public static readonly Color SidebarHover = Hex("#0E6A65");
         // Viền ô logo chữ "V".
         public static readonly Color LogoRing = Hex("#6EE7B7");
 
@@ -634,13 +634,21 @@ namespace VPharma.GUI
         // Font icon: Segoe Fluent Icons (Windows 11), dự phòng Segoe MDL2 Assets (Windows 10).
         public static readonly string IconFontName = ChonFontIcon();
 
+        // Trả null khi máy không có cả hai font: khi đó VIconGlyph trả chuỗi rỗng và control bỏ icon.
         private static string ChonFontIcon()
         {
-            foreach (FontFamily f in FontFamily.Families)
+            bool coFluent = false, coMdl2 = false;
+            using (var bo = new System.Drawing.Text.InstalledFontCollection())
             {
-                if (f.Name == "Segoe Fluent Icons") return f.Name;
+                foreach (FontFamily f in bo.Families)
+                {
+                    if (f.Name == "Segoe Fluent Icons") coFluent = true;
+                    else if (f.Name == "Segoe MDL2 Assets") coMdl2 = true;
+                }
             }
-            return "Segoe MDL2 Assets";
+            if (coFluent) return "Segoe Fluent Icons";
+            if (coMdl2) return "Segoe MDL2 Assets";
+            return null;
         }
 
         // Font icon cỡ điểm cho trước (cache theo cỡ).

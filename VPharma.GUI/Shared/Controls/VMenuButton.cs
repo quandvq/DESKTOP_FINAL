@@ -2,7 +2,7 @@
 // Chức năng:
 // - Nút menu trên thanh bên (VSidebar), tự vẽ:
 //   + Thường: nền trong suốt, chữ và icon SidebarText.
-//   + Rê chuột: ô bo góc 8 nền trắng độ trong 10%.
+//   + Rê chuột: ô bo góc 8 nền SidebarHover (màu đặc, không dùng alpha để không để lại bóng khi vẽ lại).
 //   + Active: ô bo góc 8 nền MenuActiveBackground, chữ MenuActiveText.
 // - MaChucNang: mã chức năng (ví dụ "BAN_HANG") để màn hình chính biết mở form nào.
 // - Màu, font không ghi vào Designer; Designer lưu Icon, Active, MaChucNang, vị trí, kích thước.
@@ -30,6 +30,9 @@ namespace VPharma.GUI
         {
             SetStyle(ControlStyles.UserPaint | ControlStyles.AllPaintingInWmPaint | ControlStyles.OptimizedDoubleBuffer
                 | ControlStyles.ResizeRedraw | ControlStyles.SupportsTransparentBackColor, true);
+            // ButtonBase bật Opaque (nền do ButtonBase.OnPaint vẽ). OnPaint ở đây không gọi base nên phải tắt Opaque
+            // để WinForms gọi OnPaintBackground; nếu không, ô nút hiện lại ảnh cũ trong bộ đệm (bóng chữ mục khác).
+            SetStyle(ControlStyles.Opaque, false);
             DoubleBuffered = true;
             base.FlatStyle = FlatStyle.Flat;
             base.FlatAppearance.BorderSize = 0;
@@ -111,14 +114,29 @@ namespace VPharma.GUI
             Invalidate();
         }
 
-        // Nền cha (chuyển sắc) đã được vẽ trong OnPaintBackground nhờ BackColor trong suốt; ở đây vẽ ô bo góc, icon và chữ.
+        protected override void OnEnabledChanged(EventArgs e)
+        {
+            base.OnEnabledChanged(e);
+            if (!Enabled) _hover = false;
+            Invalidate();
+        }
+
+        // Nền: tự vẽ đoạn chuyển sắc của VSidebar nằm sau nút. Không để control cha vẽ hộ qua BackColor trong suốt,
+        // vì cơ chế đó (lồng nhiều tầng có double-buffer) làm hiện bóng chữ của mục khác lên nút.
+        // Nút đặt ngoài VSidebar thì dùng cách vẽ nền mặc định.
+        protected override void OnPaintBackground(PaintEventArgs pevent)
+        {
+            if (!VSidebar.VeNenSau(this, pevent.Graphics)) base.OnPaintBackground(pevent);
+        }
+
+        // Tự vẽ toàn bộ, không gọi base.OnPaint: ô bo góc (chỉ vẽ, không đặt Region), icon, chữ.
         protected override void OnPaint(PaintEventArgs e)
         {
             Graphics g = e.Graphics;
 
             var o = new Rectangle(0, 0, Width - 1, Height - 1);
             Color? nenO = _active ? ThemeManager.MenuActiveBackground
-                : _hover ? ThemeManager.SidebarHover
+                : (_hover && Enabled) ? ThemeManager.SidebarHover
                 : (Color?)null;
             if (nenO.HasValue)
             {
@@ -144,7 +162,8 @@ namespace VPharma.GUI
 
             Color chu = _active ? ThemeManager.MenuActiveText : ThemeManager.SidebarText;
             int x = Padding.Left;
-            if (_icon != VIcon.KhongCo)
+            // Không có font icon trên máy thì LayKyTu trả chuỗi rỗng: bỏ icon, chữ dịch sang trái.
+            if (VIconGlyph.LayKyTu(_icon).Length > 0)
             {
                 VIconGlyph.Ve(g, _icon, new Rectangle(x, 0, 20, Height), chu, 12f);
                 x += 20 + 12;

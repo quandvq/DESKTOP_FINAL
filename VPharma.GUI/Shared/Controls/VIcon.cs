@@ -70,6 +70,8 @@ namespace VPharma.GUI
         // Ký tự trong font icon ứng với từng VIcon; KhongCo trả chuỗi rỗng.
         public static string LayKyTu(VIcon icon)
         {
+            // Máy không có Segoe Fluent Icons lẫn Segoe MDL2 Assets: không vẽ icon.
+            if (ThemeManager.IconFontName == null) return "";
             switch (icon)
             {
                 case VIcon.Them: return "\uE710";

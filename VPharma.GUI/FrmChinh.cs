@@ -47,6 +47,7 @@ namespace VPharma.GUI
             dgvCanhBaoKho.AutoGenerateColumns = false;
             tsslThoiGian.Text = DateTime.Now.ToString("dd/MM/yyyy HH:mm");
             tsslMayChu.Text = LayThongTinMayChu();
+            Icon = LayIconUngDung();
             ApDungMauNen();
             _nguoiDung = nguoiDung;
         }
@@ -487,6 +488,31 @@ namespace VPharma.GUI
             var btn = sender as VMenuButton;
             if (btn != null && !string.IsNullOrEmpty(btn.MaChucNang))
                 MoChucNangTheoMa(btn.MaChucNang, btn);
+        }
+
+        // Icon cửa sổ: chữ "V" trắng trên ô bo góc màu Primary. Tạo một lần, dùng suốt phiên.
+        private static Icon _iconUngDung;
+
+        private static Icon LayIconUngDung()
+        {
+            if (_iconUngDung != null) return _iconUngDung;
+            using (var bmp = new Bitmap(32, 32))
+            {
+                using (Graphics g = Graphics.FromImage(bmp))
+                {
+                    g.SmoothingMode = SmoothingMode.AntiAlias;
+                    g.TextRenderingHint = System.Drawing.Text.TextRenderingHint.AntiAliasGridFit;
+                    g.Clear(Color.Transparent);
+                    using (GraphicsPath o = ThemeManager.TaoDuongBoGoc(new Rectangle(0, 0, 31, 31), 7))
+                    using (var nen = new SolidBrush(ThemeManager.Primary))
+                        g.FillPath(nen, o);
+                    using (var chu = new Font("Segoe UI", 17F, FontStyle.Bold, GraphicsUnit.Pixel))
+                    using (var sf = new StringFormat { Alignment = StringAlignment.Center, LineAlignment = StringAlignment.Center })
+                        g.DrawString("V", chu, Brushes.White, new RectangleF(0, 1, 32, 32), sf);
+                }
+                _iconUngDung = System.Drawing.Icon.FromHandle(bmp.GetHicon());
+            }
+            return _iconUngDung;
         }
 
         // Menu đổi bề ngang (hiện/ẩn thanh cuộn dọc): các mục co theo để không sinh thanh cuộn ngang.

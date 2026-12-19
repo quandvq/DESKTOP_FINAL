@@ -34,6 +34,12 @@ namespace VPharma.GUI
             get { return new Size(40, 40); }
         }
 
+        // Trong VSidebar: tự vẽ đoạn chuyển sắc phía sau (không nhờ cha vẽ qua nền trong suốt); nơi khác giữ cách cũ.
+        protected override void OnPaintBackground(PaintEventArgs pevent)
+        {
+            if (!VSidebar.VeNenSau(this, pevent.Graphics)) base.OnPaintBackground(pevent);
+        }
+
         // Vẽ ô bo góc, viền 2px và chữ ở giữa.
         protected override void OnPaint(PaintEventArgs e)
         {
