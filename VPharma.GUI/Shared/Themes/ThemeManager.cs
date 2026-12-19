@@ -344,6 +344,27 @@ namespace VPharma.GUI
             button.Cursor = Cursors.Hand;
             button.BackColor = active ? MenuActiveBackground : Surface;
             button.ForeColor = active ? MenuActiveText : TextStrong;
+
+            // Vạch dọc ở mép trái chỉ vẽ khi đang chọn: luôn gỡ handler trước, chỉ gắn lại khi active,
+            // nên bỏ chọn là gỡ sạch và gọi nhiều lần cũng không bị gắn trùng.
+            button.Paint -= VeVachMenuDangChon;
+            if (active) button.Paint += VeVachMenuDangChon;
+            button.Invalidate();
+        }
+
+        // Độ rộng vạch đánh dấu mục menu đang chọn.
+        private const int DoRongVachMenu = 4;
+
+        // Vẽ vạch dọc 4px màu MenuActiveBar ở mép trái nút menu đang chọn.
+        private static void VeVachMenuDangChon(object sender, PaintEventArgs e)
+        {
+            var button = sender as Button;
+            if (button == null) return;
+
+            using (var brush = new SolidBrush(MenuActiveBar))
+            {
+                e.Graphics.FillRectangle(brush, 0, 0, DoRongVachMenu, button.Height);
+            }
         }
 
         // ===== Style nhãn theo vai trò =====
