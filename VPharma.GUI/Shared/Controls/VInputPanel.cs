@@ -71,11 +71,33 @@ namespace VPharma.GUI
             var txt = e.Control as TextBox;
             if (txt == null) return;
             txt.BorderStyle = BorderStyle.None;
-            txt.BackColor = ThemeManager.Surface;
+            txt.BackColor = txt.ReadOnly ? ThemeManager.HeaderBackground : ThemeManager.Surface;
             txt.ForeColor = ThemeManager.TextMain;
             txt.Font = ThemeManager.BodyFont;
             txt.Enter += ONhap_Enter;
             txt.Leave += ONhap_Leave;
+            txt.ReadOnlyChanged += ONhap_ReadOnlyChanged;
+        }
+
+        // Ô chỉ đọc: cả khung lẫn TextBox nền HeaderBackground.
+        private bool ChiDoc
+        {
+            get
+            {
+                foreach (Control c in Controls)
+                {
+                    var txt = c as TextBox;
+                    if (txt != null && txt.ReadOnly) return true;
+                }
+                return false;
+            }
+        }
+
+        private void ONhap_ReadOnlyChanged(object sender, EventArgs e)
+        {
+            var txt = (TextBox)sender;
+            txt.BackColor = txt.ReadOnly ? ThemeManager.HeaderBackground : ThemeManager.Surface;
+            Invalidate();
         }
 
         protected override void OnControlRemoved(ControlEventArgs e)
@@ -83,6 +105,8 @@ namespace VPharma.GUI
             base.OnControlRemoved(e);
             e.Control.Enter -= ONhap_Enter;
             e.Control.Leave -= ONhap_Leave;
+            var txt = e.Control as TextBox;
+            if (txt != null) txt.ReadOnlyChanged -= ONhap_ReadOnlyChanged;
         }
 
         private void ONhap_Enter(object sender, EventArgs e)
@@ -125,7 +149,7 @@ namespace VPharma.GUI
             g.SmoothingMode = SmoothingMode.AntiAlias;
             using (GraphicsPath path = ThemeManager.TaoDuongBoGoc(new Rectangle(0, 0, Width - 1, Height - 1), 8))
             {
-                using (var brush = new SolidBrush(ThemeManager.Surface)) g.FillPath(brush, path);
+                using (var brush = new SolidBrush(ChiDoc ? ThemeManager.HeaderBackground : ThemeManager.Surface)) g.FillPath(brush, path);
                 using (var pen = new Pen(_dangChon ? ThemeManager.Primary : ThemeManager.Border, _dangChon ? 1.5f : 1f)) g.DrawPath(pen, path);
             }
             g.SmoothingMode = SmoothingMode.Default;

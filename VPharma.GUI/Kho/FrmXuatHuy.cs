@@ -44,42 +44,33 @@ namespace VPharma.GUI.Kho
             cboLyDo.Items.Add("Khác");
         }
 
+        // Cột lưới khai báo trong Designer (DataPropertyName); ở đây chỉ chặn tự sinh cột và đặt định dạng.
         private void CaiDatLuoi()
         {
-            dgvChiTiet.Columns.Clear();
             dgvChiTiet.AutoGenerateColumns = false;
-            ThemCot("SoLo", "Lô", "");
-            ThemCot("TenSanPham", "Sản phẩm", "");
-            ThemCot("HanSuDung", "Hạn dùng", "dd/MM/yyyy");
-            ThemCot("SoLuong", "SL hủy", "");
-            ThemCot("GiaNhap", "Giá nhập", "N0");
-            ThemCot("GiaTri", "Giá trị", "N0");
-            ThemCot("LyDo", "Lý do", "");
-            dgvChiTiet.AllowUserToAddRows = false;
-            dgvChiTiet.ReadOnly = true;
-        }
-
-        private void ThemCot(string tenCot, string tieuDe, string dinhDang)
-        {
-            var cot = new DataGridViewTextBoxColumn();
-            cot.Name = "col" + tenCot;
-            cot.HeaderText = tieuDe;
-            cot.DataPropertyName = tenCot;
-            cot.DefaultCellStyle.Format = dinhDang;
-            dgvChiTiet.Columns.Add(cot);
+            colHanDung.DefaultCellStyle.Format = "dd/MM/yyyy";
+            colSoLuong.DefaultCellStyle.Alignment = DataGridViewContentAlignment.MiddleRight;
+            colSoLuong.HeaderCell.Style.Alignment = DataGridViewContentAlignment.MiddleRight;
         }
 
         protected override void ApplyTheme()
         {
-            // Khung "Thêm dòng hủy": tiêu đề dạng mục, các ô nhập bên trong dùng phông nội dung
-            ThemeManager.StyleSectionTitle(pnlThemDong);
-            foreach (var c in new Control[] { dtpNgayLap, nudSoLuong, cboLyDo, cboLoHang })
-                c.Font = ThemeManager.BodyFont;
+            txtSoPhieu.Font = ThemeManager.MonoFont;
+            colLo.DefaultCellStyle.Font = ThemeManager.MonoFont;
+            olGiaTri.DefaultCellStyle.Font = ThemeManager.BodyBoldFont;
 
-            lblTongGiaTri.Font = ThemeManager.PageTitleFont;
-            lblTongGiaTri.ForeColor = ThemeManager.Primary;
+            // Tổng giá trị hủy: số lớn màu Danger theo wireframe 2
+            lblTongGiaTri.Font = ThemeManager.AmountFont;
+            lblTongGiaTri.ForeColor = ThemeManager.Danger;
+            UiHelpers.DatGoiY(txtGhiChu, "Ví dụ: Xuất hủy lô hết hạn tháng 12/2026");
         }
 
+        // Cột "Lý do" vẽ thành badge Lỗi.
+        private void dgvChiTiet_CellPainting(object sender, DataGridViewCellPaintingEventArgs e)
+        {
+            if (e.RowIndex < 0 || e.ColumnIndex != colLyDo.Index) return;
+            ThemeManager.VeBadgeTrongO(e, MucTrangThai.Loi);
+        }
         protected override void OnLoad(EventArgs e)
         {
             base.OnLoad(e);
