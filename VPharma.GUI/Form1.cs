@@ -14,10 +14,23 @@ namespace VPharma.GUI
         private TonKhoBLL bll = new TonKhoBLL();
         private CultureInfo viVN = new CultureInfo("vi-VN");   // để số hiển thị dạng 195.000
         private bool daKhoiTao = false;                        // tránh tải dữ liệu khi form chưa sẵn sàng
+        private int ngayCanhBao = 90;                          // NGAY_CANH_BAO_HSD, đọc một lần khi mở form
+
+        // Bộ lọc truyền từ Dashboard ("SAP_HET_HANG" | "SAP_HET_HAN" | "HET_HAN"); null = mở bình thường.
+        // Chỉ áp cho lần tải đầu, bấm Tìm / Enter thì bỏ để tìm kiếm như bình thường.
+        private string loaiCanhBaoLoc;
+        private readonly string tuKhoaBanDau;
 
         public Form1()
         {
             InitializeComponent();
+        }
+
+        // Mở từ cảnh báo trên Dashboard: chọn sẵn tab, chỉ hiện dòng có cảnh báo, điền sẵn từ khóa (tên sản phẩm).
+        public Form1(string loaiCanhBao, string tuKhoa = null) : this()
+        {
+            loaiCanhBaoLoc = loaiCanhBao;
+            tuKhoaBanDau = tuKhoa;
         }
 
         // ===== Mở form =====
@@ -33,14 +46,23 @@ namespace VPharma.GUI
             TaoCotCanhBao();
             TaoCotLichSu();
 
+            // Bộ lọc từ Dashboard: đặt trước daKhoiTao để việc đổi tab ở đây chưa tải dữ liệu.
+            if (!string.IsNullOrEmpty(tuKhoaBanDau))
+                txtTimKiem.Text = tuKhoaBanDau;
+            if (loaiCanhBaoLoc == "SAP_HET_HANG")
+                tabMain.SelectedTab = tpTheoSanPham;
+            else if (loaiCanhBaoLoc == "SAP_HET_HAN" || loaiCanhBaoLoc == "HET_HAN")
+                tabMain.SelectedTab = tpTheoLo;
+
             daKhoiTao = true;          // đặt TRƯỚC khi truy vấn để nút Tìm vẫn chạy lại được nếu lần đầu bị lỗi
-            if (NapComboNhom())
+            if (NapNgayCanhBao() && NapComboNhom())
                 TaiDuLieu();
         }
 
         // ===== Nút Tìm / nhấn Enter / đổi tab =====
         private void btnTim_Click(object sender, EventArgs e)
         {
+            loaiCanhBaoLoc = null;
             TaiDuLieu();
         }
 
@@ -49,6 +71,7 @@ namespace VPharma.GUI
             if (e.KeyCode == Keys.Enter)
             {
                 e.SuppressKeyPress = true;
+                loaiCanhBaoLoc = null;
                 TaiDuLieu();
             }
         }
@@ -59,6 +82,21 @@ namespace VPharma.GUI
         }
 
         // ===== Nạp dữ liệu =====
+        // Số ngày cảnh báo dùng cho chú thích và tô màu cột "Còn (ngày)"; đọc một lần thay vì mỗi ô một truy vấn.
+        private bool NapNgayCanhBao()
+        {
+            try
+            {
+                ngayCanhBao = bll.LayNgayCanhBao();
+                return true;
+            }
+            catch (Exception ex)
+            {
+                HienLoi("Không đọc được số ngày cảnh báo hạn dùng", ex);
+                return false;
+            }
+        }
+
         private bool NapComboNhom()
         {
             try
@@ -92,11 +130,16 @@ namespace VPharma.GUI
             {
                 if (tabMain.SelectedTab == tpTheoSanPham)
                 {
-                    dgvTheoSanPham.DataSource = bll.LayTheoSanPham(tuKhoa, maNhom);
+                    var ds = bll.LayTheoSanPham(tuKhoa, maNhom);
+                    if (loaiCanhBaoLoc == "SAP_HET_HANG")
+                        ds = ds.Where(x => x.MauCanhBao != TonKhoBLL.MAU_XANH).ToList();
+                    dgvTheoSanPham.DataSource = ds;
                 }
                 else if (tabMain.SelectedTab == tpTheoLo)
                 {
                     var ds = bll.LayTheoLo(tuKhoa, maNhom);
+                    if (loaiCanhBaoLoc == "SAP_HET_HAN" || loaiCanhBaoLoc == "HET_HAN")
+                        ds = ds.Where(x => x.MauCanhBao != TonKhoBLL.MAU_XANH).ToList();
                     dgvTheoLo.DataSource = ds;
                     CapNhatChuThich(ds);
                 }
@@ -136,7 +179,7 @@ namespace VPharma.GUI
             lblHetHan.Text = soHetHan + " lô hết hạn";
             lblHanGap.Text = soHanGap + " lô còn ≤ " + TonKhoBLL.NGAY_HAN_GAP + " ngày";
             lblSapHetHan.Text = soSapHetHan + " lô còn " + (TonKhoBLL.NGAY_HAN_GAP + 1)
-                                + "–" + bll.LayNgayCanhBao() + " ngày";
+                                + "–" + ngayCanhBao + " ngày";
         }
 
         // ===== Cột của các lưới =====
@@ -240,7 +283,7 @@ namespace VPharma.GUI
             int soNgay;
             if (!int.TryParse(Convert.ToString(e.Value), out soNgay)) return;
             Color? mau = soNgay < 0 ? ThemeManager.Danger
-                : soNgay <= bll.LayNgayCanhBao() ? ThemeManager.OnWarning : (Color?)null;
+                : soNgay <= ngayCanhBao ? ThemeManager.OnWarning : (Color?)null;
             if (mau == null) return;
             e.CellStyle.ForeColor = mau.Value;
             e.CellStyle.SelectionForeColor = mau.Value;

@@ -286,11 +286,19 @@ namespace VPharma.GUI
             return frm;
         }
 
-        // Mở Tồn kho khi bấm vào cảnh báo trên Dashboard
-        // (Form1 chưa nhận bộ lọc nên chỉ mở màn hình tồn kho, chưa lọc sẵn)
+        // Mở Tồn kho khi bấm vào cảnh báo trên Dashboard: chọn sẵn tab và lọc theo loại cảnh báo / tên sản phẩm.
+        // Thẻ và bảng cảnh báo vẫn hiện với người không có quyền Tồn kho, nên phải kiểm tra quyền ở đây.
         private void MoTonKhoDaLoc(string loaiCanhBao, string tuKhoa)
         {
-            MoChucNangTheoMa("TON_KHO", btnMenuTonKho);
+            if (!_nguoiDung.CoQuyen("TON_KHO"))
+            {
+                UiHelpers.ShowWarning("Bạn không có quyền xem Tồn kho và cảnh báo.");
+                return;
+            }
+
+            var frm = new Form1(loaiCanhBao, tuKhoa);
+            frm.SetRuntimeContext(NhanVienHienTai);
+            MoFormCon(frm, "Tồn kho và cảnh báo", btnMenuTonKho);
         }
 
         private Form TaoFormRong(string tenFormCanThay, string tieuDe, string ghiChuThem)
