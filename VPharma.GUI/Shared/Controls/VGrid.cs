@@ -25,6 +25,7 @@ namespace VPharma.GUI
         // (giống khi ThemeManager.ApplyForm bật Fill lúc form Load).
         public VGrid()
         {
+            DoubleBuffered = true;
             ThemeManager.StyleGrid(this);
             base.AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.None;
             _choApCheDoGian = true;
@@ -51,6 +52,88 @@ namespace VPharma.GUI
             if (IsDisposed || !_choApCheDoGian) return;
             _choApCheDoGian = false;
             base.AutoSizeColumnsMode = _cheDoGianCot;
+        }
+
+        // ===== Cột trạng thái (badge) và cột tiền (N0, canh phải) =====
+
+        private string _cotTrangThai = "";
+        private string _cotTien = "";
+        private string[] _dsCotTrangThai = new string[0];
+        private string[] _dsCotTien = new string[0];
+
+        // Tên các cột trạng thái, cách nhau bằng dấu phẩy. Ô trong các cột này vẽ thành badge viên thuốc
+        // màu theo nhóm trạng thái (ThemeManager.StyleStatusCell + VeBadgeTrongO).
+        [Category("V-Pharma")]
+        [Description("Tên cột trạng thái (Name hoặc DataPropertyName), cách nhau bằng dấu phẩy; ô hiện dạng badge.")]
+        [DefaultValue("")]
+        public string CotTrangThai
+        {
+            get { return _cotTrangThai; }
+            set
+            {
+                _cotTrangThai = value ?? "";
+                _dsCotTrangThai = TachDanhSach(_cotTrangThai);
+                Invalidate();
+            }
+        }
+
+        // Tên các cột tiền, cách nhau bằng dấu phẩy. Ô trong các cột này định dạng N0 và canh phải.
+        [Category("V-Pharma")]
+        [Description("Tên cột tiền (Name hoặc DataPropertyName), cách nhau bằng dấu phẩy; định dạng N0, canh phải.")]
+        [DefaultValue("")]
+        public string CotTien
+        {
+            get { return _cotTien; }
+            set
+            {
+                _cotTien = value ?? "";
+                _dsCotTien = TachDanhSach(_cotTien);
+                Invalidate();
+            }
+        }
+
+        private static string[] TachDanhSach(string s)
+        {
+            var ds = s.Split(new[] { ',' }, System.StringSplitOptions.RemoveEmptyEntries);
+            for (int i = 0; i < ds.Length; i++) ds[i] = ds[i].Trim();
+            return ds;
+        }
+
+        // Cột có thuộc danh sách không (so theo Name hoặc DataPropertyName, không phân biệt hoa thường).
+        private bool CotThuoc(int columnIndex, string[] ds)
+        {
+            if (ds.Length == 0 || columnIndex < 0 || columnIndex >= Columns.Count) return false;
+            DataGridViewColumn cot = Columns[columnIndex];
+            foreach (string ten in ds)
+            {
+                if (string.Equals(cot.Name, ten, System.StringComparison.OrdinalIgnoreCase)
+                    || string.Equals(cot.DataPropertyName, ten, System.StringComparison.OrdinalIgnoreCase))
+                    return true;
+            }
+            return false;
+        }
+
+        // Định dạng trước khi chuyển cho handler CellFormatting của form (form vẫn ghi đè được).
+        protected override void OnCellFormatting(DataGridViewCellFormattingEventArgs e)
+        {
+            if (e.RowIndex >= 0)
+            {
+                if (CotThuoc(e.ColumnIndex, _dsCotTien))
+                {
+                    e.CellStyle.Format = "N0";
+                    e.CellStyle.Alignment = DataGridViewContentAlignment.MiddleRight;
+                }
+                if (CotThuoc(e.ColumnIndex, _dsCotTrangThai)) ThemeManager.StyleStatusCell(e);
+            }
+            base.OnCellFormatting(e);
+        }
+
+        // Handler CellPainting của form chạy trước; nếu form chưa tự vẽ thì vẽ badge cho cột trạng thái.
+        protected override void OnCellPainting(DataGridViewCellPaintingEventArgs e)
+        {
+            base.OnCellPainting(e);
+            if (!e.Handled && e.RowIndex >= 0 && CotThuoc(e.ColumnIndex, _dsCotTrangThai))
+                ThemeManager.VeBadgeTrongO(e);
         }
 
         // ===== Giá trị mặc định của lưới V-Pharma (do StyleGrid đặt); chỉ lưu vào Designer khi khác =====

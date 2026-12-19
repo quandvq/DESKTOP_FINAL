@@ -16,6 +16,31 @@ namespace VPharma.GUI
     {
         private const string AppTitle = "V-Pharma";
 
+        // Gợi ý mờ trong ô nhập khi ô còn trống (EM_SETCUEBANNER; .NET Framework chưa có PlaceholderText).
+        // Tham số wParam = 1: vẫn hiện gợi ý khi ô đang được chọn.
+        private const int EM_SETCUEBANNER = 0x1501;
+
+        [System.Runtime.InteropServices.DllImport("user32.dll", CharSet = System.Runtime.InteropServices.CharSet.Unicode)]
+        private static extern IntPtr SendMessage(IntPtr hWnd, int msg, IntPtr wParam, string lParam);
+
+        public static void DatGoiY(TextBox textBox, string goiY)
+        {
+            if (textBox == null) return;
+            if (textBox.IsHandleCreated)
+            {
+                SendMessage(textBox.Handle, EM_SETCUEBANNER, (IntPtr)1, goiY);
+                return;
+            }
+            // Handle chưa tạo (gọi trong constructor): đặt khi tạo xong.
+            EventHandler khiTao = null;
+            khiTao = (s, e) =>
+            {
+                textBox.HandleCreated -= khiTao;
+                SendMessage(textBox.Handle, EM_SETCUEBANNER, (IntPtr)1, goiY);
+            };
+            textBox.HandleCreated += khiTao;
+        }
+
         // Font lấy từ ThemeManager để cả ứng dụng chỉ có một nơi quy định font.
         public static readonly Font DefaultFont = ThemeManager.BodyFont;
         public static readonly Font TitleFont = ThemeManager.PageTitleFont;

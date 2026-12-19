@@ -18,6 +18,14 @@ namespace VPharma.GUI.HeThong
         private void ApDungGiaoDien()
         {
             ThemeManager.ApplyForm(this);
+
+            // Thân hộp nền trắng, dải tiêu đề nền Primary, đường kẻ trên hàng nút màu Border.
+            BackColor = ThemeManager.Surface;
+            pnlTieuDe.BackColor = ThemeManager.Primary;
+            lblDuongKe.BackColor = ThemeManager.Border;
+
+            UiHelpers.DatGoiY(txtMatKhauMoi, "Nhập mật khẩu mới");
+            UiHelpers.DatGoiY(txtNhapLaiMatKhauMoi, "Xác nhận mật khẩu mới");
         }
 
         private void btnLuu_Click(object nguonPhatSinh, EventArgs suKien)

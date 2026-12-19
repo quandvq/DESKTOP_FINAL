@@ -23,12 +23,6 @@ namespace VPharma.GUI.NhanVien
             InitializeComponent();
         }
 
-        // Form xếp điều khiển theo tọa độ cố định: giữ chiều cao và lề nút như Designer
-        protected override bool GiuBoCucNutTheoDesigner
-        {
-            get { return true; }
-        }
-
         // Nạp dữ liệu khi form mở lúc chạy (không chạy trong Designer)
         protected override void OnRuntimeLoad()
         {
@@ -45,6 +39,60 @@ namespace VPharma.GUI.NhanVien
         private void BtnTim_Click(object sender, EventArgs e)
         {
             LoadDanhSachNhanVien();
+        }
+
+        private void TxtTuKhoa_KeyDown(object sender, KeyEventArgs e)
+        {
+            if (e.KeyCode != Keys.Enter) return;
+            e.SuppressKeyPress = true;
+            LoadDanhSachNhanVien();
+        }
+
+        protected override void ApplyTheme()
+        {
+            UiHelpers.DatGoiY(_txtTuKhoa, "Tìm theo tên hoặc SĐT");
+            _txtSDT.Font = ThemeManager.MonoFont;
+            _txtTenDN.Font = ThemeManager.MonoFont;
+        }
+
+        // Đường kẻ mảnh phía trên mục "Tài khoản".
+        private void LblTaiKhoan_Paint(object sender, PaintEventArgs e)
+        {
+            using (var but = new System.Drawing.Pen(ThemeManager.Border))
+                e.Graphics.DrawLine(but, 0, 6, lblTaiKhoan.Width, 6);
+        }
+
+        // Danh sách: Mã / Họ tên / SĐT / Vai trò / Trạng thái như wireframe; cột khác ẩn nhưng vẫn đọc được khi chọn dòng.
+        private void DgvNhanVien_DataBindingComplete(object sender, DataGridViewBindingCompleteEventArgs e)
+        {
+            foreach (DataGridViewColumn cot in _dgvNhanVien.Columns) cot.Visible = false;
+            DatCot(_dgvNhanVien, "MaNhanVien", "Mã", 8);
+            DatCot(_dgvNhanVien, "HoTen", "Họ tên", 32);
+            DatCot(_dgvNhanVien, "SoDienThoai", "SĐT", 20);
+            DatCot(_dgvNhanVien, "TenVaiTro", "Vai trò", 22);
+            DatCot(_dgvNhanVien, "TrangThai", "Trạng thái", 18);
+            if (_dgvNhanVien.Columns.Contains("SoDienThoai"))
+                _dgvNhanVien.Columns["SoDienThoai"].DefaultCellStyle.Font = ThemeManager.MonoFont;
+            if (_dgvNhanVien.Columns.Contains("TenVaiTro"))
+                _dgvNhanVien.Columns["TenVaiTro"].DefaultCellStyle.Font = ThemeManager.NoteFont;
+        }
+
+        private void DgvDoanhSo_DataBindingComplete(object sender, DataGridViewBindingCompleteEventArgs e)
+        {
+            DatCot(_dgvDoanhSo, "MaNhanVien", "Mã", 8);
+            DatCot(_dgvDoanhSo, "HoTen", "Họ tên", 32);
+            DatCot(_dgvDoanhSo, "TenVaiTro", "Vai trò", 22);
+            DatCot(_dgvDoanhSo, "SoHoaDon", "Số hóa đơn", 14);
+            DatCot(_dgvDoanhSo, "TongDoanhSo", "Tổng doanh số", 24);
+        }
+
+        private static void DatCot(DataGridView dgv, string ten, string tieuDe, float doRong)
+        {
+            if (!dgv.Columns.Contains(ten)) return;
+            var cot = dgv.Columns[ten];
+            cot.Visible = true;
+            cot.HeaderText = tieuDe;
+            cot.FillWeight = doRong;
         }
 
         private void BtnLamMoi_Click(object sender, EventArgs e)
@@ -124,8 +172,14 @@ namespace VPharma.GUI.NhanVien
             LoadDanhSachNhanVien();
         }
 
+        // Nút "Lưu": chưa chọn nhân viên (đang Thêm mới) thì thêm, đã chọn thì cập nhật.
         private void BtnSua_Click(object sender, EventArgs e)
         {
+            if (_maNhanVienDangChon <= 0)
+            {
+                BtnThem_Click(sender, e);
+                return;
+            }
             var nv = LayThongTinTuForm();
             nv.MaNhanVien = _maNhanVienDangChon;
             string loi = _bll.SuaNhanVien(nv, MaNhanVienDangDangNhap);

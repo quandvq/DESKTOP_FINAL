@@ -14,6 +14,9 @@ namespace VPharma.GUI.BanHang
         public FrmHoaDon(int maNhanVien, bool laChuNhaThuoc)
         {
             InitializeComponent();
+            dgvHoaDon.DataBindingComplete += DgvHoaDon_DataBindingComplete;
+            dgvYeuCauHuy.DataBindingComplete += DgvHoaDon_DataBindingComplete;
+            dgvChiTiet.DataBindingComplete += DgvChiTiet_DataBindingComplete;
             _maNhanVien = maNhanVien;
             _laChuNhaThuoc = laChuNhaThuoc;
             btnDuyetHuy.Visible = _laChuNhaThuoc;
@@ -21,12 +24,6 @@ namespace VPharma.GUI.BanHang
             {
                 tabMain.TabPages.Remove(tpYeuCauHuy);
             }
-        }
-
-        // Form xếp điều khiển theo tọa độ cố định: giữ chiều cao và lề nút như Designer
-        protected override bool GiuBoCucNutTheoDesigner
-        {
-            get { return true; }
         }
 
         private void FrmHoaDon_Load(object sender, EventArgs e)
@@ -44,6 +41,48 @@ namespace VPharma.GUI.BanHang
         }
 
         private void btnTim_Click(object sender, EventArgs e) => TaiDanhSach();
+
+        protected override void ApplyTheme()
+        {
+            UiHelpers.DatGoiY(txtSDT, "Nhập SĐT");
+        }
+
+        // Cột trạng thái tô badge qua VGrid.CotTrangThai; ở đây chỉ đặt tiêu đề cột và kiểu chữ.
+        private void DgvHoaDon_DataBindingComplete(object sender, DataGridViewBindingCompleteEventArgs e)
+        {
+            var g = (DataGridView)sender;
+            DatCot(g, "MaHoaDon", null);
+            DatCot(g, "SoHoaDon", "Số HĐ");
+            DatCot(g, "NgayLap", "Ngày lập");
+            DatCot(g, "TenNhanVien", "Nhân viên");
+            DatCot(g, "TenKhachHang", "Khách hàng");
+            DatCot(g, "TongThanhToan", "Phải trả");
+            DatCot(g, "PhuongThucTT", "Thanh toán");
+            DatCot(g, "TrangThai", "Trạng thái");
+            if (g.Columns.Contains("SoHoaDon")) g.Columns["SoHoaDon"].DefaultCellStyle.Font = ThemeManager.MonoFont;
+            if (g.Columns.Contains("NgayLap")) g.Columns["NgayLap"].DefaultCellStyle.Format = "dd/MM/yyyy HH:mm";
+        }
+
+        private void DgvChiTiet_DataBindingComplete(object sender, DataGridViewBindingCompleteEventArgs e)
+        {
+            var g = (DataGridView)sender;
+            DatCot(g, "TenSanPham", "Sản phẩm");
+            DatCot(g, "SoLo", "Lô");
+            DatCot(g, "SoLuong", "SL");
+            DatCot(g, "DonGia", "Đơn giá");
+            DatCot(g, "TienGiam", "Giảm");
+            DatCot(g, "ThanhTien", "Thành tiền");
+            DatCot(g, "SoLuongDaTra", "Đã trả");
+            if (g.Columns.Contains("SoLo")) g.Columns["SoLo"].DefaultCellStyle.Font = ThemeManager.MonoFont;
+        }
+
+        // Đặt tiêu đề cột; tiêu đề null thì ẩn cột (cột khóa dùng nội bộ).
+        private static void DatCot(DataGridView g, string ten, string tieuDe)
+        {
+            if (!g.Columns.Contains(ten)) return;
+            if (tieuDe == null) g.Columns[ten].Visible = false;
+            else g.Columns[ten].HeaderText = tieuDe;
+        }
 
         private void TaiDanhSach()
         {

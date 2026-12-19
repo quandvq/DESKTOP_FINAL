@@ -1,24 +1,8 @@
-﻿namespace VPharma.GUI.HeThong
+namespace VPharma.GUI.HeThong
 {
     partial class FrmPhanQuyen
     {
         private System.ComponentModel.IContainer components = null;
-
-        private System.Windows.Forms.Label lblTieuDe;
-        private System.Windows.Forms.Label lblGhiChu;
-        private System.Windows.Forms.Panel pnlVaiTro;
-        private System.Windows.Forms.ListBox lstVaiTro;
-        private System.Windows.Forms.Label lblVaiTro;
-        private System.Windows.Forms.Panel pnlQuyen;
-        private VPharma.GUI.VGrid dgvPhanQuyen;
-        private System.Windows.Forms.FlowLayoutPanel flpNutTacVu;
-        private System.Windows.Forms.Label lblChucNang;
-        private VPharma.GUI.VButton btnChonTatCa;
-        private VPharma.GUI.VButton btnBoChonTatCa;
-        private VPharma.GUI.VButton btnLuuPhanQuyen;
-        private System.Windows.Forms.DataGridViewTextBoxColumn colNhomChucNang;
-        private System.Windows.Forms.DataGridViewTextBoxColumn colTenChucNang;
-        private System.Windows.Forms.DataGridViewCheckBoxColumn colDuocPhep;
 
         protected override void Dispose(bool disposing)
         {
@@ -33,12 +17,12 @@
 
         private void InitializeComponent()
         {
-            this.lblTieuDe = new System.Windows.Forms.Label();
-            this.lblGhiChu = new System.Windows.Forms.Label();
-            this.pnlVaiTro = new System.Windows.Forms.Panel();
+            this.tlpChinh = new System.Windows.Forms.TableLayoutPanel();
+            this.pnlVaiTro = new VPharma.GUI.VCard();
+            this.lblGhiChu = new VPharma.GUI.VInfoBox();
+            this.pnlKhoangCach = new System.Windows.Forms.Panel();
             this.lstVaiTro = new System.Windows.Forms.ListBox();
-            this.lblVaiTro = new System.Windows.Forms.Label();
-            this.pnlQuyen = new System.Windows.Forms.Panel();
+            this.pnlQuyen = new VPharma.GUI.VCard();
             this.dgvPhanQuyen = new VPharma.GUI.VGrid();
             this.colNhomChucNang = new System.Windows.Forms.DataGridViewTextBoxColumn();
             this.colTenChucNang = new System.Windows.Forms.DataGridViewTextBoxColumn();
@@ -47,150 +31,184 @@
             this.btnLuuPhanQuyen = new VPharma.GUI.VButton();
             this.btnBoChonTatCa = new VPharma.GUI.VButton();
             this.btnChonTatCa = new VPharma.GUI.VButton();
-            this.lblChucNang = new System.Windows.Forms.Label();
+            this.tlpChinh.SuspendLayout();
             this.pnlVaiTro.SuspendLayout();
             this.pnlQuyen.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)(this.dgvPhanQuyen)).BeginInit();
             this.flpNutTacVu.SuspendLayout();
             this.SuspendLayout();
-            this.lblTieuDe.AutoSize = true;
-            this.lblTieuDe.Location = new System.Drawing.Point(20, 14);
-            this.lblTieuDe.Name = "lblTieuDe";
-            this.lblTieuDe.Size = new System.Drawing.Size(145, 19);
-            this.lblTieuDe.TabIndex = 0;
-            this.lblTieuDe.Text = "Phân quyền chức năng";
-            this.lblGhiChu.AutoSize = true;
-            this.lblGhiChu.Location = new System.Drawing.Point(20, 46);
-            this.lblGhiChu.Name = "lblGhiChu";
-            this.lblGhiChu.Size = new System.Drawing.Size(316, 19);
-            this.lblGhiChu.TabIndex = 1;
-            this.lblGhiChu.Text = "Thay đổi có hiệu lực từ lần đăng nhập tiếp theo.";
-            this.pnlVaiTro.Anchor = ((System.Windows.Forms.AnchorStyles)(((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Bottom)
-            | System.Windows.Forms.AnchorStyles.Left)));
-            this.pnlVaiTro.BorderStyle = System.Windows.Forms.BorderStyle.FixedSingle;
+            // 
+            // tlpChinh
+            // 
+            this.tlpChinh.ColumnCount = 2;
+            this.tlpChinh.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle(System.Windows.Forms.SizeType.Absolute, 340F));
+            this.tlpChinh.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle(System.Windows.Forms.SizeType.Percent, 100F));
+            this.tlpChinh.Controls.Add(this.pnlVaiTro, 0, 0);
+            this.tlpChinh.Controls.Add(this.pnlQuyen, 1, 0);
+            this.tlpChinh.Dock = System.Windows.Forms.DockStyle.Fill;
+            this.tlpChinh.Location = new System.Drawing.Point(0, 0);
+            this.tlpChinh.Name = "tlpChinh";
+            this.tlpChinh.RowCount = 1;
+            this.tlpChinh.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Percent, 100F));
+            this.tlpChinh.Size = new System.Drawing.Size(1090, 650);
+            this.tlpChinh.TabIndex = 0;
+            // 
+            // pnlVaiTro
+            // 
+            this.pnlVaiTro.Controls.Add(this.lblGhiChu);
+            this.pnlVaiTro.Controls.Add(this.pnlKhoangCach);
             this.pnlVaiTro.Controls.Add(this.lstVaiTro);
-            this.pnlVaiTro.Controls.Add(this.lblVaiTro);
-            this.pnlVaiTro.Location = new System.Drawing.Point(20, 78);
+            this.pnlVaiTro.Dock = System.Windows.Forms.DockStyle.Top;
+            this.pnlVaiTro.Margin = new System.Windows.Forms.Padding(0, 0, 16, 0);
             this.pnlVaiTro.Name = "pnlVaiTro";
-            this.pnlVaiTro.Padding = new System.Windows.Forms.Padding(12);
-            this.pnlVaiTro.Size = new System.Drawing.Size(240, 502);
-            this.pnlVaiTro.TabIndex = 2;
+            this.pnlVaiTro.Size = new System.Drawing.Size(324, 272);
+            this.pnlVaiTro.TabIndex = 0;
+            this.pnlVaiTro.TieuDe = "Vai trò";
+            // 
+            // lstVaiTro
+            // 
             this.lstVaiTro.BorderStyle = System.Windows.Forms.BorderStyle.None;
-            this.lstVaiTro.Dock = System.Windows.Forms.DockStyle.Fill;
+            this.lstVaiTro.Dock = System.Windows.Forms.DockStyle.Top;
+            this.lstVaiTro.DrawMode = System.Windows.Forms.DrawMode.OwnerDrawFixed;
             this.lstVaiTro.FormattingEnabled = true;
             this.lstVaiTro.IntegralHeight = false;
-            this.lstVaiTro.ItemHeight = 19;
-            this.lstVaiTro.Location = new System.Drawing.Point(12, 42);
+            this.lstVaiTro.ItemHeight = 58;
             this.lstVaiTro.Name = "lstVaiTro";
-            this.lstVaiTro.Size = new System.Drawing.Size(214, 446);
-            this.lstVaiTro.TabIndex = 1;
-            this.lblVaiTro.Dock = System.Windows.Forms.DockStyle.Top;
-            this.lblVaiTro.Location = new System.Drawing.Point(12, 12);
-            this.lblVaiTro.Name = "lblVaiTro";
-            this.lblVaiTro.Size = new System.Drawing.Size(214, 30);
-            this.lblVaiTro.TabIndex = 0;
-            this.lblVaiTro.Text = "Vai trò";
-            this.pnlQuyen.Anchor = ((System.Windows.Forms.AnchorStyles)((((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Bottom)
-            | System.Windows.Forms.AnchorStyles.Left)
-            | System.Windows.Forms.AnchorStyles.Right)));
-            this.pnlQuyen.BorderStyle = System.Windows.Forms.BorderStyle.FixedSingle;
+            this.lstVaiTro.Size = new System.Drawing.Size(292, 120);
+            this.lstVaiTro.TabIndex = 0;
+            this.lstVaiTro.DrawItem += new System.Windows.Forms.DrawItemEventHandler(this.lstVaiTro_DrawItem);
+            // 
+            // pnlKhoangCach
+            // 
+            this.pnlKhoangCach.Dock = System.Windows.Forms.DockStyle.Top;
+            this.pnlKhoangCach.Name = "pnlKhoangCach";
+            this.pnlKhoangCach.Size = new System.Drawing.Size(292, 12);
+            this.pnlKhoangCach.TabIndex = 1;
+            // 
+            // lblGhiChu
+            // 
+            this.lblGhiChu.Dock = System.Windows.Forms.DockStyle.Top;
+            this.lblGhiChu.Loai = VPharma.GUI.VLoaiInfo.ThongTin;
+            this.lblGhiChu.Name = "lblGhiChu";
+            this.lblGhiChu.NoiDung = "Thay đổi có hiệu lực từ lần đăng nhập tiếp theo.";
+            this.lblGhiChu.Size = new System.Drawing.Size(292, 56);
+            this.lblGhiChu.TabIndex = 2;
+            // 
+            // pnlQuyen
+            // 
             this.pnlQuyen.Controls.Add(this.dgvPhanQuyen);
             this.pnlQuyen.Controls.Add(this.flpNutTacVu);
-            this.pnlQuyen.Controls.Add(this.lblChucNang);
-            this.pnlQuyen.Location = new System.Drawing.Point(276, 78);
+            this.pnlQuyen.Dock = System.Windows.Forms.DockStyle.Fill;
+            this.pnlQuyen.Margin = new System.Windows.Forms.Padding(0);
             this.pnlQuyen.Name = "pnlQuyen";
-            this.pnlQuyen.Padding = new System.Windows.Forms.Padding(12);
-            this.pnlQuyen.Size = new System.Drawing.Size(664, 502);
-            this.pnlQuyen.TabIndex = 3;
-            this.dgvPhanQuyen.ColumnHeadersHeightSizeMode = System.Windows.Forms.DataGridViewColumnHeadersHeightSizeMode.AutoSize;
+            this.pnlQuyen.Size = new System.Drawing.Size(750, 650);
+            this.pnlQuyen.TabIndex = 1;
+            // 
+            // dgvPhanQuyen
+            // 
+            this.dgvPhanQuyen.AllowUserToAddRows = false;
+            this.dgvPhanQuyen.AllowUserToDeleteRows = false;
             this.dgvPhanQuyen.Columns.AddRange(new System.Windows.Forms.DataGridViewColumn[] {
             this.colNhomChucNang,
             this.colTenChucNang,
             this.colDuocPhep});
             this.dgvPhanQuyen.Dock = System.Windows.Forms.DockStyle.Fill;
-            this.dgvPhanQuyen.Location = new System.Drawing.Point(12, 42);
             this.dgvPhanQuyen.Name = "dgvPhanQuyen";
-            this.dgvPhanQuyen.Size = new System.Drawing.Size(638, 394);
-            this.dgvPhanQuyen.TabIndex = 1;
+            this.dgvPhanQuyen.TabIndex = 0;
+            this.dgvPhanQuyen.CellPainting += new System.Windows.Forms.DataGridViewCellPaintingEventHandler(this.dgvPhanQuyen_CellPainting);
+            // 
+            // colNhomChucNang
+            // 
             this.colNhomChucNang.DataPropertyName = "NhomChucNang";
             this.colNhomChucNang.FillWeight = 28F;
             this.colNhomChucNang.HeaderText = "Nhóm";
             this.colNhomChucNang.Name = "colNhomChucNang";
             this.colNhomChucNang.ReadOnly = true;
+            // 
+            // colTenChucNang
+            // 
             this.colTenChucNang.DataPropertyName = "TenChucNang";
             this.colTenChucNang.FillWeight = 52F;
             this.colTenChucNang.HeaderText = "Chức năng";
             this.colTenChucNang.Name = "colTenChucNang";
             this.colTenChucNang.ReadOnly = true;
+            // 
+            // colDuocPhep
+            // 
             this.colDuocPhep.DataPropertyName = "DuocPhep";
             this.colDuocPhep.FillWeight = 20F;
             this.colDuocPhep.HeaderText = "Được phép";
             this.colDuocPhep.Name = "colDuocPhep";
-            this.flpNutTacVu.AutoSize = true;
-            this.flpNutTacVu.AutoSizeMode = System.Windows.Forms.AutoSizeMode.GrowAndShrink;
+            // 
+            // flpNutTacVu
+            // 
             this.flpNutTacVu.Controls.Add(this.btnLuuPhanQuyen);
             this.flpNutTacVu.Controls.Add(this.btnBoChonTatCa);
             this.flpNutTacVu.Controls.Add(this.btnChonTatCa);
             this.flpNutTacVu.Dock = System.Windows.Forms.DockStyle.Bottom;
             this.flpNutTacVu.FlowDirection = System.Windows.Forms.FlowDirection.RightToLeft;
-            this.flpNutTacVu.Location = new System.Drawing.Point(12, 436);
             this.flpNutTacVu.Name = "flpNutTacVu";
             this.flpNutTacVu.Padding = new System.Windows.Forms.Padding(0, 12, 0, 0);
-            this.flpNutTacVu.Size = new System.Drawing.Size(638, 52);
-            this.flpNutTacVu.TabIndex = 2;
-            this.flpNutTacVu.WrapContents = false;
-            this.btnLuuPhanQuyen.AutoSize = true;
+            this.flpNutTacVu.Size = new System.Drawing.Size(718, 52);
+            this.flpNutTacVu.TabIndex = 1;
+            // 
+            // btnLuuPhanQuyen
+            // 
+            this.btnLuuPhanQuyen.Icon = VPharma.GUI.VIcon.Luu;
             this.btnLuuPhanQuyen.Kind = VPharma.GUI.ThemeManager.ButtonKind.Primary;
-            this.btnLuuPhanQuyen.Location = new System.Drawing.Point(463, 12);
             this.btnLuuPhanQuyen.Margin = new System.Windows.Forms.Padding(8, 0, 0, 0);
-            this.btnLuuPhanQuyen.MinimumSize = new System.Drawing.Size(140, 40);
             this.btnLuuPhanQuyen.Name = "btnLuuPhanQuyen";
-            this.btnLuuPhanQuyen.Size = new System.Drawing.Size(175, 40);
+            this.btnLuuPhanQuyen.Size = new System.Drawing.Size(170, 40);
             this.btnLuuPhanQuyen.TabIndex = 2;
             this.btnLuuPhanQuyen.Text = "Lưu phân quyền";
-            this.btnBoChonTatCa.AutoSize = true;
-            this.btnBoChonTatCa.Location = new System.Drawing.Point(295, 12);
+            // 
+            // btnBoChonTatCa
+            // 
             this.btnBoChonTatCa.Margin = new System.Windows.Forms.Padding(8, 0, 0, 0);
-            this.btnBoChonTatCa.MinimumSize = new System.Drawing.Size(140, 40);
             this.btnBoChonTatCa.Name = "btnBoChonTatCa";
-            this.btnBoChonTatCa.Size = new System.Drawing.Size(160, 40);
+            this.btnBoChonTatCa.Size = new System.Drawing.Size(140, 40);
             this.btnBoChonTatCa.TabIndex = 1;
             this.btnBoChonTatCa.Text = "Bỏ chọn tất cả";
-            this.btnChonTatCa.AutoSize = true;
-            this.btnChonTatCa.Location = new System.Drawing.Point(147, 12);
+            // 
+            // btnChonTatCa
+            // 
             this.btnChonTatCa.Margin = new System.Windows.Forms.Padding(8, 0, 0, 0);
-            this.btnChonTatCa.MinimumSize = new System.Drawing.Size(120, 40);
             this.btnChonTatCa.Name = "btnChonTatCa";
-            this.btnChonTatCa.Size = new System.Drawing.Size(140, 40);
+            this.btnChonTatCa.Size = new System.Drawing.Size(120, 40);
             this.btnChonTatCa.TabIndex = 0;
             this.btnChonTatCa.Text = "Chọn tất cả";
-            this.lblChucNang.Dock = System.Windows.Forms.DockStyle.Top;
-            this.lblChucNang.Location = new System.Drawing.Point(12, 12);
-            this.lblChucNang.Name = "lblChucNang";
-            this.lblChucNang.Size = new System.Drawing.Size(638, 30);
-            this.lblChucNang.TabIndex = 0;
-            this.lblChucNang.Text = "Danh sách chức năng";
-            this.AutoScaleDimensions = new System.Drawing.SizeF(7F, 17F);
-            this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
-            this.ClientSize = new System.Drawing.Size(960, 600);
-            this.Controls.Add(this.pnlQuyen);
-            this.Controls.Add(this.pnlVaiTro);
-            this.Controls.Add(this.lblGhiChu);
-            this.Controls.Add(this.lblTieuDe);
-            this.Font = new System.Drawing.Font("Segoe UI", 10F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.MinimumSize = new System.Drawing.Size(860, 520);
+            // 
+            // FrmPhanQuyen
+            // 
+            this.ClientSize = new System.Drawing.Size(1090, 650);
+            this.Controls.Add(this.tlpChinh);
+            this.Font = new System.Drawing.Font("Segoe UI", 10F);
             this.Name = "FrmPhanQuyen";
-            this.StartPosition = System.Windows.Forms.FormStartPosition.CenterScreen;
             this.Text = "Phân quyền chức năng";
+            this.tlpChinh.ResumeLayout(false);
             this.pnlVaiTro.ResumeLayout(false);
             this.pnlQuyen.ResumeLayout(false);
             ((System.ComponentModel.ISupportInitialize)(this.dgvPhanQuyen)).EndInit();
             this.flpNutTacVu.ResumeLayout(false);
-            this.flpNutTacVu.PerformLayout();
             this.ResumeLayout(false);
-            this.PerformLayout();
+
         }
 
         #endregion
+
+        private System.Windows.Forms.TableLayoutPanel tlpChinh;
+        private VPharma.GUI.VCard pnlVaiTro;
+        private VPharma.GUI.VInfoBox lblGhiChu;
+        private System.Windows.Forms.Panel pnlKhoangCach;
+        private System.Windows.Forms.ListBox lstVaiTro;
+        private VPharma.GUI.VCard pnlQuyen;
+        private VPharma.GUI.VGrid dgvPhanQuyen;
+        private System.Windows.Forms.DataGridViewTextBoxColumn colNhomChucNang;
+        private System.Windows.Forms.DataGridViewTextBoxColumn colTenChucNang;
+        private System.Windows.Forms.DataGridViewCheckBoxColumn colDuocPhep;
+        private System.Windows.Forms.FlowLayoutPanel flpNutTacVu;
+        private VPharma.GUI.VButton btnLuuPhanQuyen;
+        private VPharma.GUI.VButton btnBoChonTatCa;
+        private VPharma.GUI.VButton btnChonTatCa;
     }
 }

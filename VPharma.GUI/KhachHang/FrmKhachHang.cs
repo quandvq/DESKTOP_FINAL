@@ -45,21 +45,18 @@ namespace VPharma.GUI
 
         protected override void ApplyTheme()
         {
-            lblTieuDe.Font = ThemeManager.LargeTitleFont;
-            lblHoSo.Font = ThemeManager.ButtonFont;
-            lblLichSu.Font = ThemeManager.ButtonFont;
+            lblTrang.ForeColor = ThemeManager.TextMuted;
+            lblTrang.Font = ThemeManager.NoteFont;
+            colSDT.DefaultCellStyle.Font = ThemeManager.MonoFont;
+            colSoHD.DefaultCellStyle.Font = ThemeManager.MonoFont;
+            UiHelpers.DatGoiY(txtTimKiem, "Tìm theo tên hoặc SĐT");
+        }
 
-            Label[] cacNhan = { lblTimKiem, lblHoTen, lblSDT, lblNgaySinh, lblGioiTinh, lblDiaChi, lblDiemNhan, lblTrang };
-            foreach (Label nhan in cacNhan)
-            {
-                nhan.ForeColor = ThemeManager.TextMuted;
-            }
-
-            lblDiem.Font = ThemeManager.KpiFont;
-            lblDiem.ForeColor = ThemeManager.Primary;
-
-            pnlHoSo.BackColor = ThemeManager.Surface;
-            pnlLichSu.BackColor = ThemeManager.Surface;
+        // Đường kẻ phân cách màu Border giữa phần hồ sơ và lịch sử mua.
+        private void pnlLichSu_Paint(object sender, PaintEventArgs e)
+        {
+            using (var but = new System.Drawing.Pen(ThemeManager.Border))
+                e.Graphics.DrawLine(but, 0, 0, pnlLichSu.Width, 0);
         }
 
         protected override void OnRuntimeLoad()
@@ -159,7 +156,7 @@ namespace VPharma.GUI
             txtHoTen.Text = k.HoTen;
             txtSDT.Text = k.SoDienThoai;
             txtDiaChi.Text = k.DiaChi;
-            lblDiem.Text = k.DiemTichLuy.ToString("N0", viVN);
+            lblDiem.Text = "Điểm tích lũy " + k.DiemTichLuy.ToString("N0", viVN);
 
             if (k.NgaySinh != null)
             {
@@ -195,7 +192,7 @@ namespace VPharma.GUI
             txtDiaChi.Clear();
             dtpNgaySinh.Checked = false;
             cboGioiTinh.SelectedIndex = 0;
-            lblDiem.Text = "0";
+            lblDiem.Text = "Điểm tích lũy 0";
             dgvLichSu.DataSource = null;
             lblLichSu.Text = "Lịch sử mua";
             btnXoa.Enabled = false;

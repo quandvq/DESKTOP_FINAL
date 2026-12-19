@@ -17,10 +17,35 @@ namespace VPharma.GUI.Kho
             InitializeComponent();
         }
 
-        // Form xếp điều khiển theo tọa độ cố định: giữ chiều cao và lề nút như Designer
-        protected override bool GiuBoCucNutTheoDesigner
+        protected override void ApplyTheme()
         {
-            get { return true; }
+            lblTongTien.Font = ThemeManager.AmountFont;
+            lblTongTien.ForeColor = ThemeManager.Primary;
+            lblGhiChuHSD.Text = "Lô phải còn hạn ít nhất " + NhapKhoBLL.SO_NGAY_HSD_TOI_THIEU + " ngày.";
+            txtSoPhieu.Font = ThemeManager.MonoFont;
+            UiHelpers.DatGoiY(txtSoLo, "Số lô");
+            UiHelpers.DatGoiY(txtGiaNhap, "0");
+            UiHelpers.DatGoiY(txtSoHoaDonNCC, "Số HĐ");
+        }
+
+        // Cột "Xóa" trong lưới: chọn dòng đó rồi xóa như nút Xóa dòng.
+        private void dgvChiTiet_CellContentClick(object sender, DataGridViewCellEventArgs e)
+        {
+            if (e.RowIndex < 0 || dgvChiTiet.Columns[e.ColumnIndex].Name != "Xoa") return;
+            dgvChiTiet.CurrentCell = dgvChiTiet.Rows[e.RowIndex].Cells[0];
+            btnXoaDong_Click(sender, e);
+        }
+
+        // Phiếu mới: bỏ các dòng đang nhập và cấp số phiếu mới.
+        private void btnPhieuMoi_Click(object sender, EventArgs e)
+        {
+            _dsChiTiet.Clear();
+            CapNhatGridVaTongTien();
+            txtSoPhieu.Text = TaoSoPhieu();
+            txtSoHoaDonNCC.Clear();
+            txtGhiChu.Clear();
+            txtSoLo.Clear();
+            txtGiaNhap.Clear();
         }
 
         private void FrmNhapKho_Load(object sender, EventArgs e)
@@ -177,6 +202,7 @@ namespace VPharma.GUI.Kho
                 Name = "SoLo",
                 HeaderText = "Số lô",
                 DataPropertyName = "SoLo",
+                DefaultCellStyle = new DataGridViewCellStyle { Font = ThemeManager.MonoFont },
                 FillWeight = 90
             });
             dgvChiTiet.Columns.Add(new DataGridViewTextBoxColumn
@@ -190,7 +216,7 @@ namespace VPharma.GUI.Kho
             dgvChiTiet.Columns.Add(new DataGridViewTextBoxColumn
             {
                 Name = "HanSuDung",
-                HeaderText = "Hạn SD",
+                HeaderText = "Hạn dùng",
                 DataPropertyName = "HanSuDung",
                 DefaultCellStyle = new DataGridViewCellStyle { Format = "dd/MM/yyyy" },
                 FillWeight = 90
@@ -200,6 +226,7 @@ namespace VPharma.GUI.Kho
                 Name = "SoLuong",
                 HeaderText = "SL",
                 DataPropertyName = "SoLuong",
+                DefaultCellStyle = new DataGridViewCellStyle { Alignment = DataGridViewContentAlignment.MiddleRight },
                 FillWeight = 60
             });
             dgvChiTiet.Columns.Add(new DataGridViewTextBoxColumn
@@ -215,8 +242,23 @@ namespace VPharma.GUI.Kho
                 Name = "ThanhTien",
                 HeaderText = "Thành tiền",
                 DataPropertyName = "ThanhTien",
-                DefaultCellStyle = new DataGridViewCellStyle { Format = "N0" },
+                DefaultCellStyle = new DataGridViewCellStyle { Format = "N0", Font = ThemeManager.BodyBoldFont },
                 FillWeight = 100
+            });
+            // Cột Xóa: chữ màu Danger, bấm để bỏ dòng khỏi phiếu.
+            dgvChiTiet.Columns.Add(new DataGridViewLinkColumn
+            {
+                Name = "Xoa",
+                HeaderText = "",
+                Text = "Xóa",
+                UseColumnTextForLinkValue = true,
+                LinkBehavior = LinkBehavior.HoverUnderline,
+                LinkColor = ThemeManager.Danger,
+                ActiveLinkColor = ThemeManager.OnDanger,
+                VisitedLinkColor = ThemeManager.Danger,
+                TrackVisitedState = false,
+                DefaultCellStyle = new DataGridViewCellStyle { Alignment = DataGridViewContentAlignment.MiddleCenter },
+                FillWeight = 40
             });
         }
 
@@ -226,7 +268,7 @@ namespace VPharma.GUI.Kho
             dgvChiTiet.DataSource = _dsChiTiet.ToList();
 
             decimal tongTien = _dsChiTiet.Sum(x => x.ThanhTien);
-            lblTongTien.Text = $"TỔNG TIỀN: {tongTien:N0} đ";
+            lblTongTien.Text = $"{tongTien:N0} đ";
         }
     }
 }
