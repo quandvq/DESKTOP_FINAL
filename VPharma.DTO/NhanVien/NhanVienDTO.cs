@@ -1,6 +1,6 @@
-﻿using System;
+using System;
 
-namespace VPharma.DTO.NhanVien
+namespace VPharma.DTO
 {
     public class NhanVienDTO
     {
@@ -18,7 +18,7 @@ namespace VPharma.DTO.NhanVien
         public int MaVaiTro { get; set; }
         public string TenVaiTro { get; set; }
         public string TrangThai { get; set; }
-        public byte SoLanSaiMatKhau { get; set; }
+        public int SoLanSaiMatKhau { get; set; }
         public DateTime? LanDangNhapCuoi { get; set; }
     }
 }

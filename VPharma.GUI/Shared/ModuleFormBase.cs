@@ -7,6 +7,7 @@
 using System;
 using System.ComponentModel;
 using System.Windows.Forms;
+using VPharma.DTO;
 
 namespace VPharma.GUI
 {
@@ -15,8 +16,8 @@ namespace VPharma.GUI
     {
         private bool _runtimeLoaded;
 
-        // Người dùng đang đăng nhập; tạm khai báo object, đổi sang NhanVienDTO khi đối tượng truyền dữ liệu này được tạo.
-        protected object CurrentUser { get; private set; }
+        // Người dùng đang đăng nhập.
+        protected NhanVienDTO CurrentUser { get; private set; }
 
         // Khởi tạo biểu mẫu với font của theme để trình thiết kế và lúc chạy cùng cỡ chữ, tránh form bị co giãn khi áp theme.
         public ModuleFormBase()
@@ -25,7 +26,7 @@ namespace VPharma.GUI
         }
 
         // Gán người dùng đang đăng nhập cho biểu mẫu trước khi hiển thị.
-        public void SetRuntimeContext(object user)
+        public void SetRuntimeContext(NhanVienDTO user)
         {
             CurrentUser = user;
         }
@@ -37,9 +38,40 @@ namespace VPharma.GUI
             if (_runtimeLoaded || IsInDesignMode()) return;
 
             _runtimeLoaded = true;
+            var chieuCaoNut = GiuBoCucNutTheoDesigner ? LayChieuCaoNut(Controls) : null;
             ThemeManager.ApplyForm(this);
             SafeRun(ApplyTheme);
+            if (chieuCaoNut != null)
+            {
+                foreach (var muc in chieuCaoNut)
+                {
+                    muc.Key.Height = muc.Value;
+                    muc.Key.Padding = Padding.Empty;
+                }
+            }
             SafeRun(OnRuntimeLoad);
+        }
+
+        // Form xếp điều khiển theo tọa độ cố định đặt true để nút giữ chiều cao như trong Designer và bỏ lề trái/phải
+        // (StyleButton mặc định đổi mọi nút thành cao 40px, lề 12px: nút hẹp bị cắt chữ hoặc đè lên điều khiển bên cạnh).
+        protected virtual bool GiuBoCucNutTheoDesigner
+        {
+            get { return false; }
+        }
+
+        private static System.Collections.Generic.Dictionary<Button, int> LayChieuCaoNut(Control.ControlCollection controls)
+        {
+            var ketQua = new System.Collections.Generic.Dictionary<Button, int>();
+            foreach (Control c in controls)
+            {
+                var nut = c as Button;
+                if (nut != null) ketQua[nut] = nut.Height;
+                if (c.HasChildren)
+                {
+                    foreach (var muc in LayChieuCaoNut(c.Controls)) ketQua[muc.Key] = muc.Value;
+                }
+            }
+            return ketQua;
         }
 
         // Chỉnh style riêng của biểu mẫu sau khi theme chung đã áp (ApplyForm đưa mọi nút về kiểu Secondary).
