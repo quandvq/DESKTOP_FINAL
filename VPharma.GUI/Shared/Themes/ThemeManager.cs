@@ -399,8 +399,15 @@ namespace VPharma.GUI
             if (card != null)
             {
                 card.BackColor = Surface;
-                card.BorderStyle = BorderStyle.FixedSingle;
+                // Viền hệ thống (FixedSingle) là màu đen; tắt đi và tự vẽ viền 1px màu Border trong Paint.
+                card.BorderStyle = BorderStyle.None;
                 card.Padding = new Padding(16);
+                card.Paint -= VeVienTheKpi;
+                card.Paint += VeVienTheKpi;
+                // Đổi kích thước thì vẽ lại cả thẻ, không để sót viền cũ ở mép.
+                card.Resize -= VeLaiTheKpi;
+                card.Resize += VeLaiTheKpi;
+                card.Invalidate();
             }
 
             if (lblTitle != null)
@@ -414,6 +421,20 @@ namespace VPharma.GUI
                 lblValue.Font = KpiFont;
                 lblValue.ForeColor = TextMain;
             }
+        }
+
+        // Vẽ viền 1px màu Border quanh thẻ KPI.
+        private static void VeVienTheKpi(object sender, PaintEventArgs e)
+        {
+            var card = sender as Control;
+            if (card == null) return;
+            ControlPaint.DrawBorder(e.Graphics, card.ClientRectangle, Border, ButtonBorderStyle.Solid);
+        }
+
+        private static void VeLaiTheKpi(object sender, EventArgs e)
+        {
+            var card = sender as Control;
+            if (card != null) card.Invalidate();
         }
 
         // Tô nhãn trạng thái theo nhóm khai báo trong AppConstants: xanh là ổn, vàng là cần chú ý, đỏ là lỗi hoặc đã hủy.
