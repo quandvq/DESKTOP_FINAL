@@ -7,7 +7,7 @@ using VPharma.DTO.Kho;
 
 namespace VPharma.GUI.Kho
 {
-    public partial class FrmNhapKho : Form
+    public partial class FrmNhapKho : ModuleFormBase
     {
         private readonly NhapKhoBLL _bll = new NhapKhoBLL();
         private readonly List<ChiTietNhapDTO> _dsChiTiet = new List<ChiTietNhapDTO>();
@@ -15,6 +15,12 @@ namespace VPharma.GUI.Kho
         public FrmNhapKho()
         {
             InitializeComponent();
+        }
+
+        // Form xếp điều khiển theo tọa độ cố định: giữ chiều cao và lề nút như Designer
+        protected override bool GiuBoCucNutTheoDesigner
+        {
+            get { return true; }
         }
 
         private void FrmNhapKho_Load(object sender, EventArgs e)
