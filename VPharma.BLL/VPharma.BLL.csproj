@@ -49,6 +49,7 @@
     <Compile Include="BaseBLL.cs" />
     <Compile Include="DashboardBLL.cs" />
     <Compile Include="Helpers\ValidationHelper.cs" />
+    <Compile Include="NhanVien\NhanVienBLL.cs" />
     <Compile Include="Kho\NhapKhoBLL.cs" />
     <Compile Include="Kho\TonKhoBLL.cs" />
     <Compile Include="HeThong\PhanQuyenBLL.cs" />
