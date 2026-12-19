@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.Globalization;
 using System.Linq;
 using System.Windows.Forms;
 using VPharma.BLL.BanHang;
@@ -41,7 +42,7 @@ namespace VPharma.GUI.BanHang
             lblTienThoi.BackColor = ThemeManager.HeaderBackground;
             lblTienThoi.Font = ThemeManager.BodyBoldFont;
 
-            UiHelpers.DatGoiY(txtTimSP, "Quét mã vạch hoặc gõ tên sản phẩm (Enter để thêm)");
+            UiHelpers.DatGoiY(txtTimSP, "Quét mã vạch hoặc gõ tên sản phẩm (↑↓ chọn gợi ý, Enter để thêm)");
             UiHelpers.DatGoiY(txtSDTKH, "Số điện thoại");
             UiHelpers.DatGoiY(txtMaVoucher, "Mã voucher");
 
@@ -129,6 +130,9 @@ namespace VPharma.GUI.BanHang
 
         private void txtTimSP_KeyDown(object sender, KeyEventArgs e)
         {
+            // Danh sách gợi ý đang mở thì ↑/↓/Enter/Esc thuộc về danh sách.
+            if (goiYSanPham.XuLyPhim(e)) return;
+
             if (e.KeyCode == Keys.Enter)
             {
                 e.SuppressKeyPress = true;
@@ -141,7 +145,48 @@ namespace VPharma.GUI.BanHang
             string kw = txtTimSP.Text.Trim();
             if (string.IsNullOrEmpty(kw)) return;
 
-            var sp = _bll.TimSanPhamThemVaoGio(kw);
+            ThemVaoGio(_bll.TimSanPhamThemVaoGio(kw));
+        }
+
+        // ===== Gợi ý sản phẩm khi gõ =====
+        private static readonly CultureInfo ViVN = new CultureInfo("vi-VN");
+
+        private void goiYSanPham_TimGoiY(object sender, VGoiYTimEventArgs e)
+        {
+            try
+            {
+                e.KetQua = _bll.GoiYSanPham(e.TuKhoa).Select(sp => new VGoiYMuc
+                {
+                    Ten = sp.TenSanPham,
+                    MoTa = sp.MaVach + "  ·  Tồn " + sp.TonBanDuoc.ToString("N0", ViVN)
+                           + "  ·  HSD gần nhất " + sp.HanGanNhat.ToString("dd/MM/yyyy"),
+                    GiaTri = sp.GiaBan.ToString("N0", ViVN) + " ₫",
+                    Nhan = sp.LaThuocKeDon ? "Kê đơn" : null,
+                    Tag = sp.MaSanPham
+                }).ToList();
+            }
+            catch (Exception)
+            {
+                // Lỗi khi đang gõ thì chỉ không hiện gợi ý; Enter vẫn tìm theo cách cũ và báo lỗi nếu có.
+                e.KetQua = new List<VGoiYMuc>();
+            }
+        }
+
+        private void goiYSanPham_DaChon(object sender, VGoiYChonEventArgs e)
+        {
+            try
+            {
+                ThemVaoGio(_bll.TimSanPhamThemVaoGio((int)e.Muc.Tag));
+            }
+            catch (Exception ex)
+            {
+                UiHelpers.ShowError("Không thêm được sản phẩm: " + ex.Message);
+            }
+        }
+
+        // Thêm một dòng vào giỏ (lô FEFO); lô đã có trong giỏ thì tăng số lượng.
+        private void ThemVaoGio(GioHangItemDTO sp)
+        {
             if (sp == null)
             {
                 MessageBox.Show("Không tìm thấy sản phẩm còn hạn/tồn kho!", "Thông báo", MessageBoxButtons.OK, MessageBoxIcon.Warning);

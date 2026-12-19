@@ -3,6 +3,18 @@ using System.Collections.Generic;
 
 namespace VPharma.DTO.BanHang
 {
+    // Một dòng gợi ý khi gõ tìm sản phẩm ở màn hình Bán hàng (gộp mọi lô còn hạn, còn tồn).
+    public class GoiYSanPhamDTO
+    {
+        public int MaSanPham { get; set; }
+        public string MaVach { get; set; }
+        public string TenSanPham { get; set; }
+        public decimal GiaBan { get; set; }
+        public bool LaThuocKeDon { get; set; }
+        public int TonBanDuoc { get; set; }
+        public DateTime HanGanNhat { get; set; }
+    }
+
     public class GioHangItemDTO
     {
         public int MaSanPham { get; set; }

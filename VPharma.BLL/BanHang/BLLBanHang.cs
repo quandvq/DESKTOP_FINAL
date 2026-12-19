@@ -13,9 +13,46 @@ namespace VPharma.BLL.BanHang
         private readonly BanHangDAL _dal = new BanHangDAL();
         private readonly KhuyenMaiDAL _kmDal = new KhuyenMaiDAL();
 
+        // Số dòng tối đa của danh sách gợi ý khi gõ tìm sản phẩm.
+        public const int SO_DONG_GOI_Y = 10;
+
+        // Gợi ý sản phẩm khi gõ (từ 2 ký tự). Thoát ký tự đại diện của LIKE để gõ "%" hay "_" vẫn tìm đúng chữ đó.
+        public List<GoiYSanPhamDTO> GoiYSanPham(string tuKhoa)
+        {
+            var ds = new List<GoiYSanPhamDTO>();
+            tuKhoa = (tuKhoa ?? "").Trim();
+            if (tuKhoa.Length < 2) return ds;
+
+            string kw = tuKhoa.Replace("[", "[[]").Replace("%", "[%]").Replace("_", "[_]");
+            foreach (DataRow r in _dal.GoiYSanPham(kw, SO_DONG_GOI_Y).Rows)
+            {
+                ds.Add(new GoiYSanPhamDTO
+                {
+                    MaSanPham = (int)r["MaSanPham"],
+                    MaVach = r["MaVach"].ToString(),
+                    TenSanPham = r["TenSanPham"].ToString(),
+                    GiaBan = (decimal)r["GiaBan"],
+                    LaThuocKeDon = (bool)r["LaThuocKeDon"],
+                    TonBanDuoc = Convert.ToInt32(r["TonBanDuoc"]),
+                    HanGanNhat = (DateTime)r["HanGanNhat"]
+                });
+            }
+            return ds;
+        }
+
+        // Thêm đúng sản phẩm đã chọn trong danh sách gợi ý (lô FEFO của sản phẩm đó).
+        public GioHangItemDTO TimSanPhamThemVaoGio(int maSanPham)
+        {
+            return TaoDongGioHang(_dal.TimSanPhamFEFOTheoMa(maSanPham));
+        }
+
         public GioHangItemDTO TimSanPhamThemVaoGio(string tuKhoa)
         {
-            DataTable dt = _dal.TimSanPhamFEFO(tuKhoa);
+            return TaoDongGioHang(_dal.TimSanPhamFEFO(tuKhoa));
+        }
+
+        private GioHangItemDTO TaoDongGioHang(DataTable dt)
+        {
             if (dt.Rows.Count == 0) return null;
 
             DataRow r = dt.Rows[0];

@@ -9,6 +9,7 @@ using System;
 using System.Collections.Generic;
 using System.Data;
 using System.Data.SqlClient;
+using VPharma.DTO;
 using VPharma.DTO.BanHang;
 
 namespace VPharma.DAL.BanHang
@@ -28,10 +29,59 @@ namespace VPharma.DAL.BanHang
                 WHERE sp.TrangThai = N'Đang kinh doanh'
                   AND l.SoLuongTon > 0
                   AND l.HanSuDung >= CAST(GETDATE() AS DATE)
-                  AND (sp.MaVach = @kw OR sp.TenSanPham LIKE N'%' + @kw + N'%')
+                  AND (sp.MaVach = @kw OR sp.TenSanPham COLLATE Latin1_General_CI_AI LIKE N'%' + @kw + N'%')
                 ORDER BY l.HanSuDung ASC, l.MaLo ASC";
 
             return DataProvider.Instance.ExecuteQuery(sql, new SqlParameter("@kw", tuKhoa));
+        }
+
+        // Lô FEFO (hạn gần nhất, còn tồn, còn hạn) của đúng một sản phẩm: dùng khi chọn từ danh sách gợi ý.
+        public DataTable TimSanPhamFEFOTheoMa(int maSanPham)
+        {
+            const string sql = @"
+                SELECT TOP 1
+                    sp.MaSanPham, sp.MaVach, sp.TenSanPham, sp.GiaBan, sp.LaThuocKeDon,
+                    l.MaLo, l.SoLo, l.HanSuDung, l.SoLuongTon
+                FROM dbo.SanPham sp
+                INNER JOIN dbo.LoHang l ON sp.MaSanPham = l.MaSanPham
+                WHERE sp.MaSanPham = @MaSP
+                  AND sp.TrangThai = @TrangThaiDangKD
+                  AND l.SoLuongTon > 0
+                  AND l.HanSuDung >= @Ngay
+                ORDER BY l.HanSuDung ASC, l.MaLo ASC";
+
+            return DataProvider.Instance.ExecuteQuery(sql,
+                new SqlParameter("@MaSP", SqlDbType.Int) { Value = maSanPham },
+                new SqlParameter("@TrangThaiDangKD", SqlDbType.NVarChar, 20) { Value = AppConstants.TrangThaiDangKinhDoanh },
+                new SqlParameter("@Ngay", SqlDbType.Date) { Value = DateTime.Today });
+        }
+
+        // Gợi ý sản phẩm khi gõ: khớp ở bất kỳ vị trí nào trong tên (không phân biệt hoa thường, có dấu / không dấu)
+        // hoặc phần đầu mã vạch. Chỉ sản phẩm đang kinh doanh còn lô còn hạn, còn tồn.
+        // Tên bắt đầu bằng từ khóa xếp trước. tuKhoa đã được BLL thoát ký tự đại diện của LIKE.
+        public DataTable GoiYSanPham(string tuKhoa, int soDong)
+        {
+            const string sql = @"
+                SELECT TOP (@SoDong)
+                    sp.MaSanPham, sp.MaVach, sp.TenSanPham, sp.GiaBan, sp.LaThuocKeDon,
+                    SUM(l.SoLuongTon) AS TonBanDuoc,
+                    MIN(l.HanSuDung) AS HanGanNhat
+                FROM dbo.SanPham sp
+                INNER JOIN dbo.LoHang l ON l.MaSanPham = sp.MaSanPham
+                WHERE sp.TrangThai = @TrangThaiDangKD
+                  AND l.SoLuongTon > 0
+                  AND l.HanSuDung >= @Ngay
+                  AND (sp.TenSanPham COLLATE Latin1_General_CI_AI LIKE N'%' + @kw + N'%'
+                       OR sp.MaVach LIKE @kw + '%')
+                GROUP BY sp.MaSanPham, sp.MaVach, sp.TenSanPham, sp.GiaBan, sp.LaThuocKeDon
+                ORDER BY CASE WHEN sp.TenSanPham COLLATE Latin1_General_CI_AI LIKE @kw + N'%' THEN 0 ELSE 1 END,
+                         sp.TenSanPham";
+
+            return DataProvider.Instance.ExecuteQuery(sql,
+                new SqlParameter("@kw", SqlDbType.NVarChar, 200) { Value = tuKhoa },
+                new SqlParameter("@SoDong", SqlDbType.Int) { Value = soDong },
+                new SqlParameter("@TrangThaiDangKD", SqlDbType.NVarChar, 20) { Value = AppConstants.TrangThaiDangKinhDoanh },
+                new SqlParameter("@Ngay", SqlDbType.Date) { Value = DateTime.Today });
         }
 
         // Tìm khách hàng theo số điện thoại.

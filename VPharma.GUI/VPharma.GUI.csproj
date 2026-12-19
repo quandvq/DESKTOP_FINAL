@@ -196,6 +196,9 @@
     <Compile Include="Shared\Controls\VChip.cs">
       <SubType>Component</SubType>
     </Compile>
+    <Compile Include="Shared\Controls\VGoiYTimKiem.cs">
+      <SubType>Component</SubType>
+    </Compile>
     <Compile Include="Shared\Controls\VGrid.cs">
       <SubType>Component</SubType>
     </Compile>
