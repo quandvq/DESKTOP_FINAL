@@ -101,19 +101,6 @@ namespace VPharma.GUI
             }
         }
 
-        // Số ngày cảnh báo hạn sử dụng từ ThamSoHeThong (NGAY_CANH_BAO_HSD); TonKhoBLL tự trả 90 nếu chưa cấu hình.
-        private static int LaySoNgayCanhBaoHSD()
-        {
-            try
-            {
-                return new TonKhoBLL().LayNgayCanhBao();
-            }
-            catch (Exception)
-            {
-                return 90;
-            }
-        }
-
         private bool LaChuNhaThuoc
         {
             get { return _nguoiDung.TenVaiTro == "Chủ nhà thuốc"; }
@@ -198,7 +185,7 @@ namespace VPharma.GUI
             cardSapHetHang.MucChuThich = tk.SoSanPhamSapHetHang > 0 ? MucTrangThai.ChuY : MucTrangThai.Tot;
 
             cardSapHetHan.GiaTri = tk.SoLoSapHetHan + " lô";
-            cardSapHetHan.ChuThich = string.Format("≤ {0} ngày, {1} lô đã hết hạn", LaySoNgayCanhBaoHSD(), tk.SoLoDaHetHan);
+            cardSapHetHan.ChuThich = string.Format("≤ {0} ngày, {1} lô đã hết hạn", tk.NgayCanhBao, tk.SoLoDaHetHan);
             cardSapHetHan.MucChuThich = tk.SoLoDaHetHan > 0 ? MucTrangThai.Loi
                 : tk.SoLoSapHetHan > 0 ? MucTrangThai.ChuY : MucTrangThai.Tot;
 
@@ -208,11 +195,19 @@ namespace VPharma.GUI
                 _dsDoanhThu7Ngay = kqBieuDo.Data;
                 pnlBieuDo.Invalidate();
             }
+            else
+            {
+                UiHelpers.ShowWarning("Không tải được biểu đồ doanh thu: " + kqBieuDo.Message);
+            }
 
             var kqCanhBao = _dashboardBLL.LayDanhSachCanhBaoKho();
             if (kqCanhBao.Success)
             {
                 dgvCanhBaoKho.DataSource = kqCanhBao.Data;
+            }
+            else
+            {
+                UiHelpers.ShowWarning("Không tải được cảnh báo kho: " + kqCanhBao.Message);
             }
         }
 
@@ -226,96 +221,72 @@ namespace VPharma.GUI
             TaiDuLieuDashboard();
         }
 
-        // ================= MỞ FORM RỖNG THEO MENU (CHỜ GHÉP MODULE) =================
-        private void MoChucNangTheoMa(string maCode, Button nutMenu)
+        // ================= MỞ FORM THEO MÃ CHỨC NĂNG =================
+        // Một dòng cho mỗi mục menu: mã chức năng -> tiêu đề trên header + cách tạo form.
+        // Thêm / đổi màn hình chỉ cần sửa bảng này.
+        private sealed class MucMenu
         {
-            string tenForm = "";
-            string tieuDe = nutMenu != null ? nutMenu.Text : "";
-
-            switch (maCode)
-            {
-                case "BAN_HANG": tenForm = "FrmBanHang"; tieuDe = "Bán hàng"; break;
-                case "HOA_DON": tenForm = "FrmHoaDon"; tieuDe = "Tra cứu hóa đơn"; break;
-                case "TRA_HANG": tenForm = "FrmTraHang"; tieuDe = "Khách trả hàng"; break;
-                case "KHACH_HANG": tenForm = "FrmKhachHang"; tieuDe = "Quản lý khách hàng"; break;
-                case "NHAP_KHO": tenForm = "FrmNhapKho"; tieuDe = "Lập phiếu nhập kho"; break;
-                case "TON_KHO": tenForm = "FrmTonKho"; tieuDe = "Tồn kho và cảnh báo"; break;
-                case "XUAT_HUY": tenForm = "FrmXuatHuy"; tieuDe = "Lập phiếu xuất hủy"; break;
-                case "NHA_CUNG_CAP": tenForm = "FrmNhaCungCap"; tieuDe = "Nhà cung cấp"; break;
-                case "SP_TRA_CUU": tenForm = "FrmSanPham"; tieuDe = "Quản lý sản phẩm"; break;
-                case "DANH_MUC": tenForm = "FrmDanhMuc"; tieuDe = "Quản lý danh mục"; break;
-                case "KM_XEM": tenForm = "FrmKhuyenMai"; tieuDe = "Khuyến mãi và voucher"; break;
-                case "NHAN_VIEN": tenForm = "FrmNhanVien"; tieuDe = "Quản lý nhân viên"; break;
-                case "PHAN_QUYEN": tenForm = "FrmPhanQuyen"; tieuDe = "Phân quyền chức năng"; break;
-                case "BAO_CAO": tenForm = "FrmBaoCao"; tieuDe = "Báo cáo thống kê"; break;
-                default: return;
-            }
-
-            // Mục chưa có form thật thì vẫn mở form rỗng giữ chỗ
-            Form frmCon = TaoFormThat(maCode) ?? TaoFormRong(tenForm, tieuDe, null);
-            MoFormCon(frmCon, tieuDe, nutMenu);
+            public string TieuDe;
+            public Func<Form> TaoForm;
         }
 
-        // Tạo form thật theo mã chức năng; trả về null nếu module chưa làm xong
-        private Form TaoFormThat(string maCode)
-        {
-            Form frm;
-            switch (maCode)
-            {
-                case "BAN_HANG": frm = new BanHang.FrmBanHang(_nguoiDung.MaNhanVien); break;
-                case "HOA_DON": frm = new BanHang.FrmHoaDon(_nguoiDung.MaNhanVien, LaChuNhaThuoc); break;
-                case "TRA_HANG": frm = new BanHang.frmTraHang(); break;
-                case "KHACH_HANG": frm = new FrmKhachHang(); break;
-                case "TON_KHO": frm = new Form1(); break;
-                case "NHAP_KHO": frm = new Kho.FrmNhapKho(); break;
-                case "XUAT_HUY": frm = new Kho.FrmXuatHuy(); break;
-                case "NHA_CUNG_CAP": frm = new Kho.FrmNhaCungCap(); break;
-                case "SP_TRA_CUU": frm = new SanPham.FrmSanPham(); break;
-                case "NHAN_VIEN": frm = new NhanVien.FrmNhanVien(); break;
-                case "DANH_MUC": frm = new FrmDanhMuc(); break;
-                case "KM_XEM": frm = new KhuyenMai.FrmKhuyenMai(LaChuNhaThuoc); break;
-                case "PHAN_QUYEN": frm = new HeThong.FrmPhanQuyen(); break;
-                case "BAO_CAO": frm = new BaoCao.frmBaoCao(); break;
-                default: return null;
-            }
+        private Dictionary<string, MucMenu> _bangMenu;
 
+        private Dictionary<string, MucMenu> BangMenu
+        {
+            get
+            {
+                if (_bangMenu == null)
+                {
+                    _bangMenu = new Dictionary<string, MucMenu>
+                    {
+                        { "BAN_HANG",     new MucMenu { TieuDe = "Bán hàng",              TaoForm = () => new BanHang.FrmBanHang(_nguoiDung.MaNhanVien) } },
+                        { "HOA_DON",      new MucMenu { TieuDe = "Tra cứu hóa đơn",       TaoForm = () => new BanHang.FrmHoaDon(_nguoiDung.MaNhanVien, LaChuNhaThuoc) } },
+                        { "TRA_HANG",     new MucMenu { TieuDe = "Khách trả hàng",        TaoForm = () => new BanHang.frmTraHang() } },
+                        { "KHACH_HANG",   new MucMenu { TieuDe = "Quản lý khách hàng",    TaoForm = () => new FrmKhachHang() } },
+                        { "NHAP_KHO",     new MucMenu { TieuDe = "Lập phiếu nhập kho",    TaoForm = () => new Kho.FrmNhapKho() } },
+                        { "TON_KHO",      new MucMenu { TieuDe = "Tồn kho và cảnh báo",   TaoForm = () => new Form1() } },
+                        { "XUAT_HUY",     new MucMenu { TieuDe = "Lập phiếu xuất hủy",    TaoForm = () => new Kho.FrmXuatHuy() } },
+                        { "NHA_CUNG_CAP", new MucMenu { TieuDe = "Nhà cung cấp",          TaoForm = () => new Kho.FrmNhaCungCap() } },
+                        { "SP_TRA_CUU",   new MucMenu { TieuDe = "Quản lý sản phẩm",      TaoForm = () => new SanPham.FrmSanPham() } },
+                        { "DANH_MUC",     new MucMenu { TieuDe = "Quản lý danh mục",      TaoForm = () => new FrmDanhMuc() } },
+                        { "KM_XEM",       new MucMenu { TieuDe = "Khuyến mãi và voucher", TaoForm = () => new KhuyenMai.FrmKhuyenMai(LaChuNhaThuoc) } },
+                        { "NHAN_VIEN",    new MucMenu { TieuDe = "Quản lý nhân viên",     TaoForm = () => new NhanVien.FrmNhanVien() } },
+                        { "PHAN_QUYEN",   new MucMenu { TieuDe = "Phân quyền chức năng",  TaoForm = () => new HeThong.FrmPhanQuyen() } },
+                        { "BAO_CAO",      new MucMenu { TieuDe = "Báo cáo thống kê",      TaoForm = () => new BaoCao.frmBaoCao() } }
+                    };
+                }
+                return _bangMenu;
+            }
+        }
+
+        private void MoChucNangTheoMa(string maCode, Button nutMenu)
+        {
+            MucMenu muc;
+            if (!BangMenu.TryGetValue(maCode, out muc)) return;
+            MoFormCon(GanNguoiDung(muc.TaoForm()), muc.TieuDe, nutMenu);
+        }
+
+        // Form kế thừa ModuleFormBase nhận nhân viên đang đăng nhập (CurrentUser).
+        private Form GanNguoiDung(Form frm)
+        {
             var frmModule = frm as ModuleFormBase;
             if (frmModule != null)
                 frmModule.SetRuntimeContext(NhanVienHienTai);
-
             return frm;
         }
 
-        // Mở Tồn kho khi bấm vào cảnh báo trên Dashboard
-        // (Form1 chưa nhận bộ lọc nên chỉ mở màn hình tồn kho, chưa lọc sẵn)
+        // Mở Tồn kho khi bấm vào cảnh báo trên Dashboard: chọn sẵn tab và lọc theo loại cảnh báo / tên sản phẩm.
+        // Thẻ và bảng cảnh báo vẫn hiện với người không có quyền Tồn kho, nên phải kiểm tra quyền ở đây.
         private void MoTonKhoDaLoc(string loaiCanhBao, string tuKhoa)
         {
-            MoChucNangTheoMa("TON_KHO", btnMenuTonKho);
-        }
-
-        private Form TaoFormRong(string tenFormCanThay, string tieuDe, string ghiChuThem)
-        {
-            var frm = new Form
+            if (!_nguoiDung.CoQuyen("TON_KHO"))
             {
-                BackColor = ThemeManager.Surface,
-                Text = tieuDe
-            };
+                UiHelpers.ShowWarning("Bạn không có quyền xem Tồn kho và cảnh báo.");
+                return;
+            }
 
-            string noiDung = tieuDe + "\n\nForm rỗng — Thay thế bằng " + tenFormCanThay + " tại đây.";
-            if (!string.IsNullOrEmpty(ghiChuThem))
-                noiDung += "\n\n" + ghiChuThem;
-
-            var lbl = new Label
-            {
-                Text = noiDung,
-                Dock = DockStyle.Fill,
-                TextAlign = ContentAlignment.MiddleCenter,
-                Font = ThemeManager.PageTitleFont,
-                ForeColor = ThemeManager.TextMuted
-            };
-
-            frm.Controls.Add(lbl);
-            return frm;
+            MoFormCon(GanNguoiDung(new Form1(loaiCanhBao, tuKhoa)), BangMenu["TON_KHO"].TieuDe, btnMenuTonKho);
         }
 
         private void MoFormCon(Form frmCon, string tieuDe, Button nutMenu)
@@ -419,7 +390,7 @@ namespace VPharma.GUI
         // Mức badge của một dòng cảnh báo kho: 1 = đã hết hạn / hết hàng (Loi); 2, 3 = sắp hết hạn, dưới tối thiểu (ChuY).
         private static MucTrangThai LayMucCanhBao(CanhBaoKhoDTO item)
         {
-            return item.MauCanhBao == 1 ? MucTrangThai.Loi : MucTrangThai.ChuY;
+            return item.MauCanhBao == TonKhoBLL.MAU_DO ? MucTrangThai.Loi : MucTrangThai.ChuY;
         }
 
         // Cột Cảnh báo vẽ thành badge viên thuốc.

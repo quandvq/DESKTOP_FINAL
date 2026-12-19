@@ -50,9 +50,10 @@ namespace VPharma.DAL
             return danhSach;
         }
 
-        // Tham số tìm kiếm dùng chung cho các tab.
+        // Tham số tìm kiếm dùng chung cho các tab (mỗi lần gọi tạo mảng mới, không dùng lại SqlParameter).
         // Chọn nhóm cha sẽ bao gồm sản phẩm thuộc nhóm con trực tiếp.
-        private SqlParameter[] TaoThamSoLoc(string tuKhoa, int? maNhom)
+        // @Ngay là ngày hôm nay của máy chạy ứng dụng, để khớp với TonKhoBLL (tính số ngày còn theo DateTime.Today).
+        private SqlParameter[] TaoThamSoLoc(string tuKhoa, int? maNhom, params SqlParameter[] them)
         {
             SqlParameter pTuKhoa = new SqlParameter("@TuKhoa", SqlDbType.NVarChar, 200);
             pTuKhoa.Value = string.IsNullOrWhiteSpace(tuKhoa)
@@ -62,7 +63,12 @@ namespace VPharma.DAL
             pMaNhom.Value = maNhom.HasValue
                 ? (object)maNhom.Value : DBNull.Value;
 
-            return new SqlParameter[] { pTuKhoa, pMaNhom };
+            SqlParameter pNgay = new SqlParameter("@Ngay", SqlDbType.Date);
+            pNgay.Value = DateTime.Today;
+
+            var ds = new List<SqlParameter> { pTuKhoa, pMaNhom, pNgay };
+            ds.AddRange(them);
+            return ds.ToArray();
         }
 
         private string DieuKienLoc(string aliasSanPham, string aliasNhom)
@@ -89,21 +95,23 @@ namespace VPharma.DAL
                         SELECT SUM(l.SoLuongTon)
                         FROM LoHang l
                         WHERE l.MaSanPham = sp.MaSanPham
-                          AND l.HanSuDung >= CAST(GETDATE() AS DATE)
+                          AND l.HanSuDung >= @Ngay
                     ), 0) AS TonBanDuoc,
                     ISNULL((
                         SELECT SUM(l.SoLuongTon)
                         FROM LoHang l
                         WHERE l.MaSanPham = sp.MaSanPham
-                          AND l.HanSuDung < CAST(GETDATE() AS DATE)
+                          AND l.HanSuDung < @Ngay
                     ), 0) AS TonHetHan
                 FROM SanPham sp
                 INNER JOIN NhomSanPham nh ON nh.MaNhom = sp.MaNhom
-                WHERE sp.TrangThai = N'Đang kinh doanh'
+                WHERE sp.TrangThai = @TrangThaiDangKD
                 " + DieuKienLoc("sp", "nh") + @"
                 ORDER BY sp.TenSanPham";
 
-            DataTable dt = DataProvider.Instance.ExecuteQuery(sql, TaoThamSoLoc(tuKhoa, maNhom));
+            DataTable dt = DataProvider.Instance.ExecuteQuery(sql, TaoThamSoLoc(tuKhoa, maNhom,
+                new SqlParameter("@TrangThaiDangKD", SqlDbType.NVarChar, 20)
+                { Value = AppConstants.TrangThaiDangKinhDoanh }));
             List<TonKhoSanPhamDTO> danhSach = new List<TonKhoSanPhamDTO>();
 
             foreach (DataRow row in dt.Rows)
@@ -165,89 +173,70 @@ namespace VPharma.DAL
             return danhSach;
         }
 
-        // ===== Tab 4: Lịch sử nhập – xuất (mỗi nguồn lấy 100 dòng mới nhất) =====
+        // ===== Tab 4: Lịch sử nhập – xuất =====
+        // Gộp 4 nguồn trong một câu UNION ALL rồi mới lấy 200 dòng mới nhất,
+        // để không sót giao dịch khi một nguồn có nhiều hơn phần được lấy riêng.
         public List<LichSuKhoDTO> LayLichSu(string tuKhoa, int? maNhom)
         {
+            string loc = DieuKienLoc("sp", "nh");
+            string sql = @"
+                SELECT TOP 200 LS.Ngay, LS.Loai, LS.SoChungTu, LS.TenSanPham, LS.SoLo, LS.SoLuong
+                FROM (
+                    -- 1. Nhập kho (+)
+                    SELECT pn.NgayNhap AS Ngay, N'Nhập kho' AS Loai,
+                           pn.SoPhieu AS SoChungTu, sp.TenSanPham, l.SoLo, ct.SoLuong AS SoLuong
+                    FROM ChiTietPhieuNhap ct
+                    INNER JOIN PhieuNhap pn ON pn.MaPhieuNhap = ct.MaPhieuNhap
+                    INNER JOIN LoHang l ON l.MaLo = ct.MaLo
+                    INNER JOIN SanPham sp ON sp.MaSanPham = l.MaSanPham
+                    INNER JOIN NhomSanPham nh ON nh.MaNhom = sp.MaNhom
+                    WHERE 1 = 1 " + loc + @"
+
+                    UNION ALL
+
+                    -- 2. Bán hàng (-), chỉ hóa đơn đã thanh toán
+                    SELECT hd.NgayLap, N'Bán hàng',
+                           hd.SoHoaDon, sp.TenSanPham, l.SoLo, -ct.SoLuong
+                    FROM ChiTietHoaDon ct
+                    INNER JOIN HoaDon hd ON hd.MaHoaDon = ct.MaHoaDon
+                    INNER JOIN LoHang l ON l.MaLo = ct.MaLo
+                    INNER JOIN SanPham sp ON sp.MaSanPham = l.MaSanPham
+                    INNER JOIN NhomSanPham nh ON nh.MaNhom = sp.MaNhom
+                    WHERE hd.TrangThai = @TrangThaiDaThanhToan " + loc + @"
+
+                    UNION ALL
+
+                    -- 3. Xuất hủy (-)
+                    SELECT ph.NgayLap, N'Xuất hủy',
+                           ph.SoPhieu, sp.TenSanPham, l.SoLo, -ct.SoLuong
+                    FROM ChiTietXuatHuy ct
+                    INNER JOIN PhieuXuatHuy ph ON ph.MaPhieuHuy = ct.MaPhieuHuy
+                    INNER JOIN LoHang l ON l.MaLo = ct.MaLo
+                    INNER JOIN SanPham sp ON sp.MaSanPham = l.MaSanPham
+                    INNER JOIN NhomSanPham nh ON nh.MaNhom = sp.MaNhom
+                    WHERE 1 = 1 " + loc + @"
+
+                    UNION ALL
+
+                    -- 4. Khách trả hàng nguyên vẹn đã nhập lại kho (+)
+                    SELECT pt.NgayTra, N'Khách trả hàng',
+                           pt.SoPhieu, sp.TenSanPham, l.SoLo, tr.SoLuongTra
+                    FROM ChiTietTraHang tr
+                    INNER JOIN PhieuTraHang pt ON pt.MaPhieuTra = tr.MaPhieuTra
+                    INNER JOIN ChiTietHoaDon cthd ON cthd.MaCTHD = tr.MaCTHD
+                    INNER JOIN LoHang l ON l.MaLo = cthd.MaLo
+                    INNER JOIN SanPham sp ON sp.MaSanPham = l.MaSanPham
+                    INNER JOIN NhomSanPham nh ON nh.MaNhom = sp.MaNhom
+                    WHERE tr.DaNhapLaiKho = 1 " + loc + @"
+                ) AS LS
+                ORDER BY LS.Ngay DESC";
+
+            DataTable dt = DataProvider.Instance.ExecuteQuery(sql, TaoThamSoLoc(tuKhoa, maNhom,
+                new SqlParameter("@TrangThaiDaThanhToan", SqlDbType.NVarChar, 20)
+                { Value = AppConstants.TrangThaiDaThanhToan }));
+
             List<LichSuKhoDTO> ketQua = new List<LichSuKhoDTO>();
-            SqlParameter[] thamSo;
-            DataTable dt;
-
-            // 1. Nhập kho (+)
-            string sqlNhap = @"
-                SELECT TOP 100
-                    pn.NgayNhap AS Ngay, N'Nhập kho' AS Loai,
-                    pn.SoPhieu AS SoChungTu, sp.TenSanPham, l.SoLo,
-                    ct.SoLuong AS SoLuong
-                FROM ChiTietPhieuNhap ct
-                INNER JOIN PhieuNhap pn ON pn.MaPhieuNhap = ct.MaPhieuNhap
-                INNER JOIN LoHang l ON l.MaLo = ct.MaLo
-                INNER JOIN SanPham sp ON sp.MaSanPham = l.MaSanPham
-                INNER JOIN NhomSanPham nh ON nh.MaNhom = sp.MaNhom
-                WHERE 1 = 1 " + DieuKienLoc("sp", "nh") + @"
-                ORDER BY pn.NgayNhap DESC";
-            thamSo = TaoThamSoLoc(tuKhoa, maNhom);
-            dt = DataProvider.Instance.ExecuteQuery(sqlNhap, thamSo);
             ThemLichSu(ketQua, dt);
-
-            // 2. Bán hàng (-), bỏ qua hóa đơn đã hủy.
-            string sqlBan = @"
-                SELECT TOP 100
-                    hd.NgayLap AS Ngay, N'Bán hàng' AS Loai,
-                    hd.SoHoaDon AS SoChungTu, sp.TenSanPham, l.SoLo,
-                    -ct.SoLuong AS SoLuong
-                FROM ChiTietHoaDon ct
-                INNER JOIN HoaDon hd ON hd.MaHoaDon = ct.MaHoaDon
-                INNER JOIN LoHang l ON l.MaLo = ct.MaLo
-                INNER JOIN SanPham sp ON sp.MaSanPham = l.MaSanPham
-                INNER JOIN NhomSanPham nh ON nh.MaNhom = sp.MaNhom
-                WHERE hd.TrangThai = N'Đã thanh toán' " + DieuKienLoc("sp", "nh") + @"
-                ORDER BY hd.NgayLap DESC";
-            thamSo = TaoThamSoLoc(tuKhoa, maNhom);
-            dt = DataProvider.Instance.ExecuteQuery(sqlBan, thamSo);
-            ThemLichSu(ketQua, dt);
-
-            // 3. Xuất hủy (-).
-            string sqlHuy = @"
-                SELECT TOP 100
-                    ph.NgayLap AS Ngay, N'Xuất hủy' AS Loai,
-                    ph.SoPhieu AS SoChungTu, sp.TenSanPham, l.SoLo,
-                    -ct.SoLuong AS SoLuong
-                FROM ChiTietXuatHuy ct
-                INNER JOIN PhieuXuatHuy ph ON ph.MaPhieuHuy = ct.MaPhieuHuy
-                INNER JOIN LoHang l ON l.MaLo = ct.MaLo
-                INNER JOIN SanPham sp ON sp.MaSanPham = l.MaSanPham
-                INNER JOIN NhomSanPham nh ON nh.MaNhom = sp.MaNhom
-                WHERE 1 = 1 " + DieuKienLoc("sp", "nh") + @"
-                ORDER BY ph.NgayLap DESC";
-            thamSo = TaoThamSoLoc(tuKhoa, maNhom);
-            dt = DataProvider.Instance.ExecuteQuery(sqlHuy, thamSo);
-            ThemLichSu(ketQua, dt);
-
-            // 4. Khách trả hàng nguyên vẹn đã nhập lại kho (+).
-            string sqlTra = @"
-                SELECT TOP 100
-                    pt.NgayTra AS Ngay, N'Khách trả hàng' AS Loai,
-                    pt.SoPhieu AS SoChungTu, sp.TenSanPham, l.SoLo,
-                    tr.SoLuongTra AS SoLuong
-                FROM ChiTietTraHang tr
-                INNER JOIN PhieuTraHang pt ON pt.MaPhieuTra = tr.MaPhieuTra
-                INNER JOIN ChiTietHoaDon cthd ON cthd.MaCTHD = tr.MaCTHD
-                INNER JOIN LoHang l ON l.MaLo = cthd.MaLo
-                INNER JOIN SanPham sp ON sp.MaSanPham = l.MaSanPham
-                INNER JOIN NhomSanPham nh ON nh.MaNhom = sp.MaNhom
-                WHERE tr.DaNhapLaiKho = 1 " + DieuKienLoc("sp", "nh") + @"
-                ORDER BY pt.NgayTra DESC";
-            thamSo = TaoThamSoLoc(tuKhoa, maNhom);
-            dt = DataProvider.Instance.ExecuteQuery(sqlTra, thamSo);
-            ThemLichSu(ketQua, dt);
-
-            ketQua.Sort(delegate(LichSuKhoDTO a, LichSuKhoDTO b)
-            {
-                return b.Ngay.CompareTo(a.Ngay);
-            });
-            if (ketQua.Count > 200)
-                ketQua.RemoveRange(200, ketQua.Count - 200);
-
             return ketQua;
         }
 
