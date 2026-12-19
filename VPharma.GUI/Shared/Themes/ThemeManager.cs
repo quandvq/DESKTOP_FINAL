@@ -132,7 +132,7 @@ namespace VPharma.GUI
                 {
                     StyleButton((Button)c, ButtonKind.Secondary);
                 }
-                else if (c is TextBox)
+                else if (c is TextBox && !(c.Parent is VInputPanel))
                 {
                     StyleTextBox((TextBox)c);
                 }

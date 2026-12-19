@@ -23,21 +23,10 @@ namespace VPharma.GUI.HeThong
         {
             ThemeManager.ApplyForm(this);
 
+            // Thân hộp nền trắng; dải đầu (VSidebar), logo, ô nhập, hộp báo lỗi tự lấy màu từ ThemeManager.
+            BackColor = ThemeManager.Surface;
             pnlKhungDangNhap.BackColor = ThemeManager.Surface;
-            pnlBieuTuong.BackColor = ThemeManager.Primary;
-
-            lblChuV.ForeColor = Color.White;
-            lblChuV.Font = ThemeManager.KpiFont;
-
-            lblTenThuongHieu.Font = ThemeManager.LargeTitleFont;
-            lblTenThuongHieu.ForeColor = ThemeManager.Primary;
-
-            lblMoTaHeThong.Font = ThemeManager.NoteFont;
-            lblMoTaHeThong.ForeColor = ThemeManager.TextMuted;
-
-            pnlThongBaoLoi.BackColor = ThemeManager.DangerBackground;
-            lblThongBaoLoi.ForeColor = ThemeManager.Danger;
-            lblThongBaoLoi.Font = ThemeManager.NoteFont;
+            chkHienMatKhau.ForeColor = ThemeManager.TextMuted;
         }
 
         private void btnDangNhap_Click(object nguonPhatSinh, EventArgs suKien)
@@ -86,14 +75,14 @@ namespace VPharma.GUI.HeThong
 
         private void HienThongBaoLoi(string noiDungLoi)
         {
-            lblThongBaoLoi.Text = noiDungLoi;
+            pnlThongBaoLoi.NoiDung = noiDungLoi;
             pnlThongBaoLoi.Visible = true;
         }
 
         private void AnThongBaoLoi()
         {
             if (!pnlThongBaoLoi.Visible) return;
-            lblThongBaoLoi.Text = string.Empty;
+            pnlThongBaoLoi.NoiDung = string.Empty;
             pnlThongBaoLoi.Visible = false;
         }
 
@@ -102,8 +91,11 @@ namespace VPharma.GUI.HeThong
             CanGiuaKhungDangNhap();
         }
 
+        // Khung đăng nhập lấp đầy hộp (Dock = Fill) thì không cần canh giữa;
+        // chỉ canh khi khung đặt vị trí tự do.
         private void CanGiuaKhungDangNhap()
         {
+            if (pnlKhungDangNhap.Dock == DockStyle.Fill) return;
             int viTriX = Math.Max(16, (ClientSize.Width - pnlKhungDangNhap.Width) / 2);
             int viTriY = Math.Max(16, (ClientSize.Height - pnlKhungDangNhap.Height) / 2);
             pnlKhungDangNhap.Location = new Point(viTriX, viTriY);

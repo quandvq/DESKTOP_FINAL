@@ -199,6 +199,9 @@
     <Compile Include="Shared\Controls\VGrid.cs">
       <SubType>Component</SubType>
     </Compile>
+    <Compile Include="Shared\Controls\VInputPanel.cs">
+      <SubType>Component</SubType>
+    </Compile>
     <Compile Include="Shared\Controls\VLogo.cs">
       <SubType>Component</SubType>
     </Compile>

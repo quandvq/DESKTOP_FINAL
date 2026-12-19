@@ -84,7 +84,7 @@ namespace VPharma.GUI
                 case VIcon.Xuat: return "\uEDE1";
                 case VIcon.Truoc: return "\uE76B";
                 case VIcon.Sau: return "\uE76C";
-                case VIcon.DangNhap: return "\uE8FA";
+                case VIcon.DangNhap: return "\uE72A";
                 case VIcon.DangXuat: return "\uE7E8";
                 case VIcon.Khoa: return "\uE72E";
                 case VIcon.MoKhoa: return "\uE785";
