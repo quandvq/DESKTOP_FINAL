@@ -105,11 +105,6 @@ namespace VPharma.GUI.SanPham
             InitializeComponent();
         }
 
-        private void groupBox1_Enter(object sender, EventArgs e)
-        {
-
-        }
-
         private void FrmSanPham_Load(object sender, EventArgs e)
         {
             NapComboBox();
@@ -170,12 +165,12 @@ namespace VPharma.GUI.SanPham
             }
         }
 
+        // Nút "Lưu": chưa chọn sản phẩm (đang Thêm mới) thì thêm, đã chọn thì cập nhật.
         private void btnSua_Click(object sender, EventArgs e)
         {
             if (_selectedMaSP == 0)
             {
-                MessageBox.Show("Vui lòng chọn sản phẩm trên bảng cần cập nhật!", "Chưa chọn dòng",
-                    MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                btnThem_Click(sender, e);
                 return;
             }
 
@@ -241,6 +236,80 @@ namespace VPharma.GUI.SanPham
             }
         }
 
+        // "Thêm mới": xóa trắng form để nhập sản phẩm mới, bấm Lưu để thêm.
+        private void btnThemMoi_Click(object sender, EventArgs e)
+        {
+            XoaTrangForm();
+            CapNhatNutTrangThai();
+        }
+
+        private void txtTim_KeyDown(object sender, KeyEventArgs e)
+        {
+            if (e.KeyCode != Keys.Enter) return;
+            e.SuppressKeyPress = true;
+            LoadDanhSach();
+        }
+
+        private void CapNhatNutTrangThai()
+        {
+            btnNgungKinhDoanh.Text = _selectedTrangThai == "Ngừng kinh doanh" ? "Mở bán lại" : "Ngừng kinh doanh";
+        }
+
+        protected override void ApplyTheme()
+        {
+            UiHelpers.DatGoiY(txtTim, "Mã vạch hoặc tên");
+            txtMaVach.Font = ThemeManager.MonoFont;
+        }
+
+        private void dgvSanPham_DataBindingComplete(object sender, DataGridViewBindingCompleteEventArgs e)
+        {
+            foreach (DataGridViewColumn cot in dgvSanPham.Columns)
+                cot.Visible = false;
+            DatCot("MaVach", "Mã vạch", 22);
+            DatCot("TenSanPham", "Tên sản phẩm", 36);
+            DatCot("TenNhom", "Nhóm", 18);
+            DatCot("GiaBan", "Giá bán", 16);
+            DatCot("TrangThai", "TT", 14);
+            if (dgvSanPham.Columns.Contains("MaVach"))
+                dgvSanPham.Columns["MaVach"].DefaultCellStyle.Font = ThemeManager.MonoFont;
+            if (dgvSanPham.Columns.Contains("TenNhom"))
+                dgvSanPham.Columns["TenNhom"].DefaultCellStyle.Font = ThemeManager.NoteFont;
+        }
+
+        private void DatCot(string ten, string tieuDe, float doRong)
+        {
+            if (!dgvSanPham.Columns.Contains(ten)) return;
+            var cot = dgvSanPham.Columns[ten];
+            cot.Visible = true;
+            cot.HeaderText = tieuDe;
+            cot.FillWeight = doRong;
+        }
+
+        // Cột TT hiện chữ ngắn: Ngừng KD / Kê đơn / Đang KD (giá trị thật trong ô không đổi).
+        private void dgvSanPham_CellFormatting(object sender, DataGridViewCellFormattingEventArgs e)
+        {
+            if (e.RowIndex < 0 || dgvSanPham.Columns[e.ColumnIndex].Name != "TrangThai") return;
+            e.Value = LayNhanTT(e.RowIndex);
+            e.FormattingApplied = true;
+        }
+
+        private void dgvSanPham_CellPainting(object sender, DataGridViewCellPaintingEventArgs e)
+        {
+            if (e.RowIndex < 0 || e.ColumnIndex < 0 || dgvSanPham.Columns[e.ColumnIndex].Name != "TrangThai") return;
+            string nhan = LayNhanTT(e.RowIndex);
+            MucTrangThai muc = nhan == "Ngừng KD" ? MucTrangThai.Loi : nhan == "Kê đơn" ? MucTrangThai.ChuY : MucTrangThai.Tot;
+            ThemeManager.VeBadgeTrongO(e, muc);
+        }
+
+        private string LayNhanTT(int dong)
+        {
+            var row = dgvSanPham.Rows[dong];
+            if (Convert.ToString(row.Cells["TrangThai"].Value) == "Ngừng kinh doanh") return "Ngừng KD";
+            object keDon = row.Cells["LaThuocKeDon"].Value;
+            if (keDon != null && keDon != DBNull.Value && Convert.ToBoolean(keDon)) return "Kê đơn";
+            return "Đang KD";
+        }
+
         private void dgvSanPham_CellClick(object sender, DataGridViewCellEventArgs e)
         {
             if (e.RowIndex < 0) return;
@@ -262,6 +331,7 @@ namespace VPharma.GUI.SanPham
                 cboNSX.SelectedValue = Convert.ToInt32(row.Cells["MaNSX"].Value);
             if (row.Cells["MaDVT"].Value != DBNull.Value)
                 cboDVT.SelectedValue = Convert.ToInt32(row.Cells["MaDVT"].Value);
+            CapNhatNutTrangThai();
         }
     }
 }
