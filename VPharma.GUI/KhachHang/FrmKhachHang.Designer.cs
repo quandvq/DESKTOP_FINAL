@@ -1,4 +1,4 @@
-﻿namespace VPharma.GUI
+﻿namespace VPharma.GUI.KhachHang
 {
     partial class FrmKhachHang
     {

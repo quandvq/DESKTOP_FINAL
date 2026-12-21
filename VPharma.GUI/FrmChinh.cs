@@ -243,7 +243,7 @@ namespace VPharma.GUI
                         { "BAN_HANG",     new MucMenu { TieuDe = "Bán hàng",              TaoForm = () => new BanHang.FrmBanHang(_nguoiDung.MaNhanVien) } },
                         { "HOA_DON",      new MucMenu { TieuDe = "Tra cứu hóa đơn",       TaoForm = () => new BanHang.FrmHoaDon(_nguoiDung.MaNhanVien, LaChuNhaThuoc) } },
                         { "TRA_HANG",     new MucMenu { TieuDe = "Khách trả hàng",        TaoForm = () => new BanHang.FrmTraHang() } },
-                        { "KHACH_HANG",   new MucMenu { TieuDe = "Quản lý khách hàng",    TaoForm = () => new FrmKhachHang() } },
+                        { "KHACH_HANG",   new MucMenu { TieuDe = "Quản lý khách hàng",    TaoForm = () => new KhachHang.FrmKhachHang() } },
                         { "NHAP_KHO",     new MucMenu { TieuDe = "Lập phiếu nhập kho",    TaoForm = () => new Kho.FrmNhapKho() } },
                         { "TON_KHO",      new MucMenu { TieuDe = "Tồn kho và cảnh báo",   TaoForm = () => new Kho.FrmTonKho() } },
                         { "XUAT_HUY",     new MucMenu { TieuDe = "Lập phiếu xuất hủy",    TaoForm = () => new Kho.FrmXuatHuy() } },
