@@ -1,6 +1,6 @@
 ﻿// Lớp truy cập dữ liệu BaoCaoDAL
 // Chức năng:
-// - Lấy số liệu cho 5 báo cáo của frmBaoCao: doanh thu (bán và trả hàng theo ngày), doanh số theo nhân viên,
+// - Lấy số liệu cho 5 báo cáo của FrmBaoCao: doanh thu (bán và trả hàng theo ngày), doanh số theo nhân viên,
 //   sản phẩm bán chạy, tồn kho theo lô, nhập hàng theo nhà cung cấp.
 // - Khoảng ngày truyền vào dạng [tu, truocNgay): lấy từ đầu ngày "tu" đến trước 0 giờ ngày "truocNgay".
 // - Tên thuộc tính DTO giữ nguyên vì các file RDLC bind theo tên.
