@@ -107,11 +107,11 @@
     <Compile Include="BaoCao\frmBaoCao.Designer.cs">
       <DependentUpon>frmBaoCao.cs</DependentUpon>
     </Compile>
-    <Compile Include="Form1.cs">
+    <Compile Include="Kho\FrmTonKho.cs">
       <SubType>Form</SubType>
     </Compile>
-    <Compile Include="Form1.Designer.cs">
-      <DependentUpon>Form1.cs</DependentUpon>
+    <Compile Include="Kho\FrmTonKho.Designer.cs">
+      <DependentUpon>FrmTonKho.cs</DependentUpon>
     </Compile>
     <Compile Include="Kho\FrmNhaCungCap.cs">
       <SubType>Form</SubType>

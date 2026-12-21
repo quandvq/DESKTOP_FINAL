@@ -245,7 +245,7 @@ namespace VPharma.GUI
                         { "TRA_HANG",     new MucMenu { TieuDe = "Khách trả hàng",        TaoForm = () => new BanHang.frmTraHang() } },
                         { "KHACH_HANG",   new MucMenu { TieuDe = "Quản lý khách hàng",    TaoForm = () => new FrmKhachHang() } },
                         { "NHAP_KHO",     new MucMenu { TieuDe = "Lập phiếu nhập kho",    TaoForm = () => new Kho.FrmNhapKho() } },
-                        { "TON_KHO",      new MucMenu { TieuDe = "Tồn kho và cảnh báo",   TaoForm = () => new Form1() } },
+                        { "TON_KHO",      new MucMenu { TieuDe = "Tồn kho và cảnh báo",   TaoForm = () => new Kho.FrmTonKho() } },
                         { "XUAT_HUY",     new MucMenu { TieuDe = "Lập phiếu xuất hủy",    TaoForm = () => new Kho.FrmXuatHuy() } },
                         { "NHA_CUNG_CAP", new MucMenu { TieuDe = "Nhà cung cấp",          TaoForm = () => new Kho.FrmNhaCungCap() } },
                         { "SP_TRA_CUU",   new MucMenu { TieuDe = "Quản lý sản phẩm",      TaoForm = () => new SanPham.FrmSanPham() } },
@@ -286,7 +286,7 @@ namespace VPharma.GUI
                 return;
             }
 
-            MoFormCon(GanNguoiDung(new Form1(loaiCanhBao, tuKhoa)), BangMenu["TON_KHO"].TieuDe, btnMenuTonKho);
+            MoFormCon(GanNguoiDung(new Kho.FrmTonKho(loaiCanhBao, tuKhoa)), BangMenu["TON_KHO"].TieuDe, btnMenuTonKho);
         }
 
         private void MoFormCon(Form frmCon, string tieuDe, Button nutMenu)

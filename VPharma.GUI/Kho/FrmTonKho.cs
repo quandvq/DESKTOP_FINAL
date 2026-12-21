@@ -7,9 +7,9 @@ using System.Windows.Forms;
 using VPharma.BLL;
 using VPharma.DTO;
 
-namespace VPharma.GUI
+namespace VPharma.GUI.Kho
 {
-    public partial class Form1 : ModuleFormBase
+    public partial class FrmTonKho : ModuleFormBase
     {
         private TonKhoBLL bll = new TonKhoBLL();
         private CultureInfo viVN = new CultureInfo("vi-VN");   // để số hiển thị dạng 195.000
@@ -21,20 +21,20 @@ namespace VPharma.GUI
         private string loaiCanhBaoLoc;
         private readonly string tuKhoaBanDau;
 
-        public Form1()
+        public FrmTonKho()
         {
             InitializeComponent();
         }
 
         // Mở từ cảnh báo trên Dashboard: chọn sẵn tab, chỉ hiện dòng có cảnh báo, điền sẵn từ khóa (tên sản phẩm).
-        public Form1(string loaiCanhBao, string tuKhoa = null) : this()
+        public FrmTonKho(string loaiCanhBao, string tuKhoa = null) : this()
         {
             loaiCanhBaoLoc = loaiCanhBao;
             tuKhoaBanDau = tuKhoa;
         }
 
         // ===== Mở form =====
-        private void Form1_Load(object sender, EventArgs e)
+        private void FrmTonKho_Load(object sender, EventArgs e)
         {
             CauHinhLuoi(dgvTheoSanPham);
             CauHinhLuoi(dgvTheoLo);

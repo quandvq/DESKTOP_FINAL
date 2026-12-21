@@ -1,6 +1,6 @@
-namespace VPharma.GUI
+namespace VPharma.GUI.Kho
 {
-    partial class Form1
+    partial class FrmTonKho
     {
         private System.ComponentModel.IContainer components = null;
 
@@ -260,17 +260,17 @@ namespace VPharma.GUI
             this.dgvLichSu.Size = new System.Drawing.Size(1058, 486);
             this.dgvLichSu.TabIndex = 0;
             // 
-            // Form1
+            // FrmTonKho
             // 
             this.ClientSize = new System.Drawing.Size(1090, 650);
             this.Controls.Add(this.pnlNoiDung);
             this.Controls.Add(this.pnlKhoangCach);
             this.Controls.Add(this.pnlLoc);
             this.Font = new System.Drawing.Font("Segoe UI", 10F);
-            this.Name = "Form1";
+            this.Name = "FrmTonKho";
             this.StartPosition = System.Windows.Forms.FormStartPosition.CenterScreen;
             this.Text = "Tồn kho và cảnh báo";
-            this.Load += new System.EventHandler(this.Form1_Load);
+            this.Load += new System.EventHandler(this.FrmTonKho_Load);
             this.pnlLoc.ResumeLayout(false);
             this.pnlTimKiem.ResumeLayout(false);
             this.pnlTimKiem.PerformLayout();
