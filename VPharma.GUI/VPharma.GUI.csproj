@@ -309,10 +309,6 @@
       <Project>{014B9A3D-159C-4C81-BC9C-B80A716060F0}</Project>
       <Name>VPharma.BLL</Name>
     </ProjectReference>
-    <ProjectReference Include="..\VPharma.DAL\VPharma.DAL.csproj">
-      <Project>{9a80a99d-a135-4526-8b8a-2358a45523de}</Project>
-      <Name>VPharma.DAL</Name>
-    </ProjectReference>
     <ProjectReference Include="..\VPharma.DTO\VPharma.DTO.csproj">
       <Project>{C8BBF6C2-D3AE-4B67-917C-E3F3558BCED0}</Project>
       <Name>VPharma.DTO</Name>
