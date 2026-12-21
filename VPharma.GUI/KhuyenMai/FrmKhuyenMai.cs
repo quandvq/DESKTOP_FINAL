@@ -1,13 +1,13 @@
 ﻿using System;
 using System.Windows.Forms;
-using VPharma.DAL.KhuyenMai;
+using VPharma.BLL.KhuyenMai;
 using VPharma.DTO.KhuyenMai;
 
 namespace VPharma.GUI.KhuyenMai
 {
     public partial class FrmKhuyenMai : ModuleFormBase
     {
-        private readonly KhuyenMaiDAL _dal = new KhuyenMaiDAL();
+        private readonly KhuyenMaiBLL _bll = new KhuyenMaiBLL();
         private readonly bool _laChuNhaThuoc;
         private int _maKMChon = 0;
 
@@ -27,7 +27,7 @@ namespace VPharma.GUI.KhuyenMai
 
         private void TaiDuLieu()
         {
-            dgvKhuyenMai.DataSource = _dal.LayTatCaKhuyenMai();
+            dgvKhuyenMai.DataSource = _bll.LayTatCaKhuyenMai();
 
             string[] cotAn = { "MaKhuyenMai", "LoaiApDung", "HinhThucGiam", "GiaTriGiam", "GiamToiDa", "TuNgay", "DenNgay", "DangBat" };
             foreach (string col in cotAn)
@@ -43,7 +43,7 @@ namespace VPharma.GUI.KhuyenMai
             if (dgvKhuyenMai.Columns.Contains("Thời gian")) dgvKhuyenMai.Columns["Thời gian"].FillWeight = 100;
             if (dgvKhuyenMai.Columns.Contains("TT")) dgvKhuyenMai.Columns["TT"].FillWeight = 95;
 
-            dgvVoucher.DataSource = _dal.LayTatCaVoucher();
+            dgvVoucher.DataSource = _bll.LayTatCaVoucher();
         }
 
         // Cột TT vẽ badge qua VGrid.CotTrangThai (Đang chạy = Tốt, Sắp diễn ra = Thông tin,
@@ -81,7 +81,7 @@ namespace VPharma.GUI.KhuyenMai
 
         private void dgvKhuyenMai_CellClick(object sender, DataGridViewCellEventArgs e)
         {
-            if (e.RowIndex < 0) return;
+            if (!UiHelpers.CoDongHopLe(dgvKhuyenMai, e.RowIndex)) return;
             var r = dgvKhuyenMai.Rows[e.RowIndex];
             _maKMChon = Convert.ToInt32(r.Cells["MaKhuyenMai"].Value);
             txtTenKM.Text = r.Cells["Tên chương trình"].Value.ToString();
@@ -96,7 +96,7 @@ namespace VPharma.GUI.KhuyenMai
             lstSanPhamApDung.Items.Clear();
             if (cboLoai.Text == "Sản phẩm")
             {
-                var dtSP = _dal.LaySanPhamTheoKhuyenMai(_maKMChon);
+                var dtSP = _bll.LaySanPhamTheoKhuyenMai(_maKMChon);
                 foreach (System.Data.DataRow rowSP in dtSP.Rows)
                 {
                     lstSanPhamApDung.Items.Add(rowSP["TenSanPham"].ToString());
@@ -111,28 +111,57 @@ namespace VPharma.GUI.KhuyenMai
 
         private void btnLuu_Click(object sender, EventArgs e)
         {
+            decimal giaTri;
+            if (!decimal.TryParse(txtGiaTri.Text.Trim(), out giaTri))
+            {
+                UiHelpers.ShowWarning("Giá trị giảm phải là số.");
+                txtGiaTri.Focus();
+                return;
+            }
+            decimal? giamToiDa = null;
+            if (!string.IsNullOrWhiteSpace(txtGiamToiDa.Text))
+            {
+                decimal toiDa;
+                if (!decimal.TryParse(txtGiamToiDa.Text.Trim(), out toiDa))
+                {
+                    UiHelpers.ShowWarning("Mức giảm tối đa phải là số hoặc để trống.");
+                    txtGiamToiDa.Focus();
+                    return;
+                }
+                giamToiDa = toiDa;
+            }
+
             var km = new KhuyenMaiDTO
             {
                 MaKhuyenMai = _maKMChon,
                 TenKhuyenMai = txtTenKM.Text.Trim(),
                 LoaiApDung = cboLoai.Text,
                 HinhThucGiam = cboHinhThuc.Text,
-                GiaTriGiam = decimal.Parse(txtGiaTri.Text),
-                GiamToiDa = string.IsNullOrWhiteSpace(txtGiamToiDa.Text) ? (decimal?)null : decimal.Parse(txtGiamToiDa.Text),
+                GiaTriGiam = giaTri,
+                GiamToiDa = giamToiDa,
                 TuNgay = dtpTuNgay.Value,
                 DenNgay = dtpDenNgay.Value,
                 DangBat = chkDangBat.Checked
             };
-            _dal.LuuKhuyenMai(km);
-            MessageBox.Show("Đã lưu chương trình khuyến mãi!");
-            TaiDuLieu();
+            var ketQua = _bll.LuuKhuyenMai(km);
+            UiHelpers.ShowResult(ketQua);
+            if (ketQua.Success) TaiDuLieu();
         }
 
         private void btnBatTat_Click(object sender, EventArgs e)
         {
-            if (_maKMChon == 0) return;
-            _dal.BatTatKhuyenMai(_maKMChon, !chkDangBat.Checked);
-            TaiDuLieu();
+            if (_maKMChon == 0)
+            {
+                UiHelpers.WarnSelect("chương trình khuyến mãi");
+                return;
+            }
+            var ketQua = _bll.BatTatKhuyenMai(_maKMChon, !chkDangBat.Checked);
+            UiHelpers.ShowResult(ketQua);
+            if (ketQua.Success)
+            {
+                chkDangBat.Checked = !chkDangBat.Checked;
+                TaiDuLieu();
+            }
         }
 
         private void btnThem_Click(object sender, EventArgs e)

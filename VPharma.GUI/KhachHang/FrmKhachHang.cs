@@ -5,7 +5,7 @@ using System.Windows.Forms;
 using VPharma.BLL;
 using VPharma.DTO;
 
-namespace VPharma.GUI
+namespace VPharma.GUI.KhachHang
 {
     public partial class FrmKhachHang : ModuleFormBase
     {
@@ -143,9 +143,10 @@ namespace VPharma.GUI
         private void dgvKhachHang_SelectionChanged(object sender, EventArgs e)
         {
             if (dangTai) return;
-            if (dgvKhachHang.SelectedRows.Count == 0) return;
+            if (dgvKhachHang.SelectedRows.Count == 0 || !UiHelpers.CoDongHopLe(dgvKhachHang)) return;
 
-            KhachHangDTO k = (KhachHangDTO)dgvKhachHang.SelectedRows[0].DataBoundItem;
+            KhachHangDTO k = dgvKhachHang.SelectedRows[0].DataBoundItem as KhachHangDTO;
+            if (k == null) return;
             HienThongTin(k);
         }
 

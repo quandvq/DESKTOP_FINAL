@@ -242,18 +242,18 @@ namespace VPharma.GUI
                     {
                         { "BAN_HANG",     new MucMenu { TieuDe = "Bán hàng",              TaoForm = () => new BanHang.FrmBanHang(_nguoiDung.MaNhanVien) } },
                         { "HOA_DON",      new MucMenu { TieuDe = "Tra cứu hóa đơn",       TaoForm = () => new BanHang.FrmHoaDon(_nguoiDung.MaNhanVien, LaChuNhaThuoc) } },
-                        { "TRA_HANG",     new MucMenu { TieuDe = "Khách trả hàng",        TaoForm = () => new BanHang.frmTraHang() } },
-                        { "KHACH_HANG",   new MucMenu { TieuDe = "Quản lý khách hàng",    TaoForm = () => new FrmKhachHang() } },
+                        { "TRA_HANG",     new MucMenu { TieuDe = "Khách trả hàng",        TaoForm = () => new BanHang.FrmTraHang() } },
+                        { "KHACH_HANG",   new MucMenu { TieuDe = "Quản lý khách hàng",    TaoForm = () => new KhachHang.FrmKhachHang() } },
                         { "NHAP_KHO",     new MucMenu { TieuDe = "Lập phiếu nhập kho",    TaoForm = () => new Kho.FrmNhapKho() } },
-                        { "TON_KHO",      new MucMenu { TieuDe = "Tồn kho và cảnh báo",   TaoForm = () => new Form1() } },
+                        { "TON_KHO",      new MucMenu { TieuDe = "Tồn kho và cảnh báo",   TaoForm = () => new Kho.FrmTonKho() } },
                         { "XUAT_HUY",     new MucMenu { TieuDe = "Lập phiếu xuất hủy",    TaoForm = () => new Kho.FrmXuatHuy() } },
                         { "NHA_CUNG_CAP", new MucMenu { TieuDe = "Nhà cung cấp",          TaoForm = () => new Kho.FrmNhaCungCap() } },
                         { "SP_TRA_CUU",   new MucMenu { TieuDe = "Quản lý sản phẩm",      TaoForm = () => new SanPham.FrmSanPham() } },
-                        { "DANH_MUC",     new MucMenu { TieuDe = "Quản lý danh mục",      TaoForm = () => new FrmDanhMuc() } },
+                        { "DANH_MUC",     new MucMenu { TieuDe = "Quản lý danh mục",      TaoForm = () => new SanPham.FrmDanhMuc() } },
                         { "KM_XEM",       new MucMenu { TieuDe = "Khuyến mãi và voucher", TaoForm = () => new KhuyenMai.FrmKhuyenMai(LaChuNhaThuoc) } },
                         { "NHAN_VIEN",    new MucMenu { TieuDe = "Quản lý nhân viên",     TaoForm = () => new NhanVien.FrmNhanVien() } },
                         { "PHAN_QUYEN",   new MucMenu { TieuDe = "Phân quyền chức năng",  TaoForm = () => new HeThong.FrmPhanQuyen() } },
-                        { "BAO_CAO",      new MucMenu { TieuDe = "Báo cáo thống kê",      TaoForm = () => new BaoCao.frmBaoCao() } }
+                        { "BAO_CAO",      new MucMenu { TieuDe = "Báo cáo thống kê",      TaoForm = () => new BaoCao.FrmBaoCao() } }
                     };
                 }
                 return _bangMenu;
@@ -286,7 +286,7 @@ namespace VPharma.GUI
                 return;
             }
 
-            MoFormCon(GanNguoiDung(new Form1(loaiCanhBao, tuKhoa)), BangMenu["TON_KHO"].TieuDe, btnMenuTonKho);
+            MoFormCon(GanNguoiDung(new Kho.FrmTonKho(loaiCanhBao, tuKhoa)), BangMenu["TON_KHO"].TieuDe, btnMenuTonKho);
         }
 
         private void MoFormCon(Form frmCon, string tieuDe, Button nutMenu)
@@ -440,7 +440,7 @@ namespace VPharma.GUI
 
         private void DgvCanhBaoKho_CellClick(object sender, DataGridViewCellEventArgs e)
         {
-            if (e.RowIndex < 0) return;
+            if (!UiHelpers.CoDongHopLe(dgvCanhBaoKho, e.RowIndex)) return;
 
             var item = UiHelpers.SelectedItem<CanhBaoKhoDTO>(dgvCanhBaoKho);
             if (item == null) return;

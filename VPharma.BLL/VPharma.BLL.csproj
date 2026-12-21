@@ -46,6 +46,7 @@
     <Compile Include="BanHang\BLLBanHang.cs" />
     <Compile Include="BanHang\VietQR.cs" />
     <Compile Include="BanHang\TraHangBLL.cs" />
+    <Compile Include="BanHang\HoaDonBLL.cs" />
     <Compile Include="BaoCao\BaoCaoBLL.cs" />
     <Compile Include="BaseBLL.cs" />
     <Compile Include="DashboardBLL.cs" />
@@ -57,6 +58,7 @@
     <Compile Include="HeThong\PhanQuyenBLL.cs" />
     <Compile Include="HeThong\TaiKhoanBLL.cs" />
     <Compile Include="KhachHang\KhachHangBLL.cs" />
+    <Compile Include="KhuyenMai\KhuyenMaiBLL.cs" />
     <Compile Include="Kho\XuatHuyBLL.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />
     <Compile Include="SanPham\SanPhamBLL.cs" />

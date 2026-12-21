@@ -138,7 +138,7 @@ namespace VPharma.GUI.NhanVien
 
         private void DgvNhanVien_CellClick(object sender, DataGridViewCellEventArgs e)
         {
-            if (e.RowIndex < 0) return;
+            if (!UiHelpers.CoDongHopLe(_dgvNhanVien, e.RowIndex)) return;
             var row = _dgvNhanVien.Rows[e.RowIndex];
             _maNhanVienDangChon = Convert.ToInt32(row.Cells["MaNhanVien"].Value);
             _txtHoTen.Text = row.Cells["HoTen"].Value?.ToString();

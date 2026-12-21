@@ -48,7 +48,7 @@ namespace VPharma.GUI.Kho
 
         private void dgvNCC_CellClick(object sender, DataGridViewCellEventArgs e)
         {
-            if (e.RowIndex < 0) return; // Bỏ qua nếu bấm trúng thanh tiêu đề cột
+            if (!UiHelpers.CoDongHopLe(dgvNCC, e.RowIndex)) return; // Bỏ qua tiêu đề cột, lưới rỗng hoặc vừa nạp lại
 
             DataGridViewRow row = dgvNCC.Rows[e.RowIndex];
 

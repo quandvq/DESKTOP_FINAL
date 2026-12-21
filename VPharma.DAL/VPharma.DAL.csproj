@@ -36,10 +36,9 @@
     <Reference Include="System.ComponentModel.DataAnnotations" />
     <Reference Include="System.Configuration" />
     <Reference Include="System.Core" />
-    <Reference Include="System.Data.Linq" />
+
     <Reference Include="System.Runtime.Serialization" />
     <Reference Include="System.Security" />
-    <Reference Include="System.Data.Linq" />
     <Reference Include="System.Xml.Linq" />
     <Reference Include="System.Data.DataSetExtensions" />
     <Reference Include="Microsoft.CSharp" />
@@ -69,11 +68,6 @@
       <DesignTimeSharedInput>True</DesignTimeSharedInput>
       <DependentUpon>Settings.settings</DependentUpon>
     </Compile>
-    <Compile Include="VPharma.designer.cs">
-      <AutoGen>True</AutoGen>
-      <DesignTime>True</DesignTime>
-      <DependentUpon>VPharma.dbml</DependentUpon>
-    </Compile>
     <Compile Include="SanPham\SanPhamDAL.cs" />
     <Compile Include="SanPham\DonViTinhDAL.cs" />
     <Compile Include="SanPham\NhaSanXuatDAL.cs" />
@@ -89,14 +83,6 @@
     <None Include="SQL\02_SeedData.sql" />
     <None Include="SQL\03_TruyVanBaoCao.sql" />
     <None Include="SQL\04_CapNhat_ChuyenKhoan.sql" />
-    <None Include="VPharma.dbml">
-      <Generator>MSLinqToSQLGenerator</Generator>
-      <LastGenOutput>VPharma.designer.cs</LastGenOutput>
-      <SubType>Designer</SubType>
-    </None>
-    <None Include="VPharma.dbml.layout">
-      <DependentUpon>VPharma.dbml</DependentUpon>
-    </None>
   </ItemGroup>
   <ItemGroup> 
     <Folder Include="NhanVien\" />

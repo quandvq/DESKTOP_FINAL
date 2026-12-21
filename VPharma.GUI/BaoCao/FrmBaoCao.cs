@@ -9,13 +9,13 @@ using VPharma.BLL;
 
 namespace VPharma.GUI.BaoCao
 {
-    public partial class frmBaoCao : ModuleFormBase
+    public partial class FrmBaoCao : ModuleFormBase
     {
         private readonly BaoCaoBLL _bll = new BaoCaoBLL();
 
         private string _tenFile = "BaoCao";   // tên gợi ý khi xuất file
 
-        public frmBaoCao()
+        public FrmBaoCao()
         {
             InitializeComponent();
             CaiDatDieuKhien();

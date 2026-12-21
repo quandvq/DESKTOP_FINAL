@@ -1,7 +1,9 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Data;
+using System.Linq;
 using VPharma.DAL.BanHang;
+using VPharma.DTO;
 using VPharma.DAL.KhuyenMai;
 using VPharma.DTO.BanHang;
 using VPharma.DTO.KhuyenMai;
@@ -160,6 +162,113 @@ namespace VPharma.BLL.BanHang
 
             TinhKhuyenMaiDong(item);
             return item;
+        }
+
+        // ===== Giỏ hàng theo FEFO (BR-02) =====
+        // Một sản phẩm có thể nằm ở nhiều dòng, mỗi lô một dòng. Mỗi lần thêm hoặc sửa số lượng, tổng số lượng
+        // của sản phẩm được phân bổ lại từ đầu: lấy hết lô hạn gần nhất rồi mới sang lô kế tiếp.
+
+        // Chia soLuongCan cho các lô còn hạn theo thứ tự FEFO; mỗi lô một dòng giỏ hàng đã tính KM sản phẩm.
+        public ServiceResult<List<GioHangItemDTO>> PhanBoTheoFEFO(int maSanPham, int soLuongCan)
+        {
+            try
+            {
+                if (soLuongCan <= 0)
+                    return ServiceResult<List<GioHangItemDTO>>.Fail("Số lượng phải lớn hơn 0.");
+
+                DataTable dtLo = _dal.LayLoConHanTheoSanPham(maSanPham);
+                if (dtLo.Rows.Count == 0)
+                    return ServiceResult<List<GioHangItemDTO>>.Fail("Sản phẩm không còn lô còn hạn để bán.");
+
+                int tongTon = dtLo.Rows.Cast<DataRow>().Sum(r => Convert.ToInt32(r["SoLuongTon"]));
+                if (tongTon < soLuongCan)
+                {
+                    DataRow dau = dtLo.Rows[0];
+                    return ServiceResult<List<GioHangItemDTO>>.Fail("Sản phẩm " + dau["TenSanPham"] + " chỉ còn "
+                        + tongTon + " " + Convert.ToString(dau["TenDVT"]).ToLower() + " còn hạn.");
+                }
+
+                var dsDong = new List<GioHangItemDTO>();
+                int conThieu = soLuongCan;
+                foreach (DataRow r in dtLo.Rows)
+                {
+                    if (conThieu == 0) break;
+                    int tonLo = Convert.ToInt32(r["SoLuongTon"]);
+                    int layTuLo = Math.Min(conThieu, tonLo);
+
+                    GioHangItemDTO dong = TaoDongTuLo(r, layTuLo);
+                    TinhKhuyenMaiDong(dong);
+                    dsDong.Add(dong);
+                    conThieu -= layTuLo;
+                }
+                return ServiceResult<List<GioHangItemDTO>>.Ok(dsDong, null);
+            }
+            catch (Exception ex)
+            {
+                return ServiceResult<List<GioHangItemDTO>>.Fail("Lỗi xử lý dữ liệu: " + ex.Message);
+            }
+        }
+
+        // Thêm soLuongThem của một sản phẩm vào giỏ, rồi phân bổ lại toàn bộ số lượng của sản phẩm đó.
+        public ServiceResult<List<GioHangItemDTO>> ThemVaoGio(List<GioHangItemDTO> gioHang, int maSanPham, int soLuongThem)
+        {
+            if (soLuongThem <= 0)
+                return ServiceResult<List<GioHangItemDTO>>.Fail("Số lượng phải lớn hơn 0.");
+
+            int tongHienCo = gioHang.Where(x => x.MaSanPham == maSanPham).Sum(x => x.SoLuong);
+            return PhanBoLaiSanPham(gioHang, maSanPham, tongHienCo + soLuongThem);
+        }
+
+        // Sửa số lượng ở một dòng (một lô): tổng mới = các dòng khác của sản phẩm + số lượng mới; về 0 thì bỏ sản phẩm.
+        public ServiceResult<List<GioHangItemDTO>> SuaSoLuongDong(List<GioHangItemDTO> gioHang, int maLo, int soLuongMoi)
+        {
+            GioHangItemDTO dong = gioHang.FirstOrDefault(x => x.MaLo == maLo);
+            if (dong == null)
+                return ServiceResult<List<GioHangItemDTO>>.Fail("Không tìm thấy dòng trong giỏ hàng.");
+            if (soLuongMoi < 0)
+                return ServiceResult<List<GioHangItemDTO>>.Fail("Số lượng không được âm.");
+
+            int tongDongKhac = gioHang.Where(x => x.MaSanPham == dong.MaSanPham && x.MaLo != maLo).Sum(x => x.SoLuong);
+            int tongMoi = tongDongKhac + soLuongMoi;
+            if (tongMoi == 0)
+                return ServiceResult<List<GioHangItemDTO>>.Ok(XoaSanPham(gioHang, dong.MaSanPham), null);
+            return PhanBoLaiSanPham(gioHang, dong.MaSanPham, tongMoi);
+        }
+
+        // Bỏ mọi dòng (mọi lô) của một sản phẩm khỏi giỏ.
+        public List<GioHangItemDTO> XoaSanPham(List<GioHangItemDTO> gioHang, int maSanPham)
+        {
+            return gioHang.Where(x => x.MaSanPham != maSanPham).ToList();
+        }
+
+        // Phân bổ lại tổng số lượng của một sản phẩm; các dòng mới đứng ở vị trí dòng đầu tiên cũ của sản phẩm.
+        private ServiceResult<List<GioHangItemDTO>> PhanBoLaiSanPham(List<GioHangItemDTO> gioHang, int maSanPham, int tongSoLuong)
+        {
+            ServiceResult<List<GioHangItemDTO>> phanBo = PhanBoTheoFEFO(maSanPham, tongSoLuong);
+            if (!phanBo.Success) return phanBo;
+
+            int viTri = gioHang.FindIndex(x => x.MaSanPham == maSanPham);
+            List<GioHangItemDTO> gioMoi = XoaSanPham(gioHang, maSanPham);
+            if (viTri < 0) gioMoi.AddRange(phanBo.Data);
+            else gioMoi.InsertRange(viTri, phanBo.Data);
+            return ServiceResult<List<GioHangItemDTO>>.Ok(gioMoi, null);
+        }
+
+        private static GioHangItemDTO TaoDongTuLo(DataRow r, int soLuong)
+        {
+            return new GioHangItemDTO
+            {
+                MaSanPham = Convert.ToInt32(r["MaSanPham"]),
+                MaVach = Convert.ToString(r["MaVach"]),
+                TenSanPham = Convert.ToString(r["TenSanPham"]),
+                LaThuocKeDon = Convert.ToBoolean(r["LaThuocKeDon"]),
+                MaLo = Convert.ToInt32(r["MaLo"]),
+                SoLo = Convert.ToString(r["SoLo"]),
+                HanSuDung = Convert.ToDateTime(r["HanSuDung"]),
+                TonKhoLo = Convert.ToInt32(r["SoLuongTon"]),
+                SoLuong = soLuong,
+                DonGia = Convert.ToDecimal(r["GiaBan"])
+            };
         }
 
         // Tính mức giảm KM sản phẩm cao nhất cho 1 dòng

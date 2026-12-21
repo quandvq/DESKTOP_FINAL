@@ -312,7 +312,7 @@ namespace VPharma.GUI.SanPham
 
         private void dgvSanPham_CellClick(object sender, DataGridViewCellEventArgs e)
         {
-            if (e.RowIndex < 0) return;
+            if (!UiHelpers.CoDongHopLe(dgvSanPham, e.RowIndex)) return;
 
             DataGridViewRow row = dgvSanPham.Rows[e.RowIndex];
             _selectedMaSP = Convert.ToInt32(row.Cells["MaSanPham"].Value);

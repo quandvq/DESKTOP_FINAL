@@ -56,6 +56,28 @@ namespace VPharma.DAL.BanHang
                 new SqlParameter("@Ngay", SqlDbType.Date) { Value = DateTime.Today });
         }
 
+        // Mọi lô còn hạn (HanSuDung >= @Ngay), còn tồn của một sản phẩm đang kinh doanh, theo thứ tự FEFO:
+        // hạn sử dụng gần nhất trước, cùng hạn thì lô nhập trước (MaLo nhỏ) trước. Kèm tên đơn vị tính.
+        public DataTable LayLoConHanTheoSanPham(int maSanPham)
+        {
+            const string sql = @"
+                SELECT sp.MaSanPham, sp.MaVach, sp.TenSanPham, sp.GiaBan, sp.LaThuocKeDon, dvt.TenDVT,
+                       l.MaLo, l.SoLo, l.HanSuDung, l.SoLuongTon
+                FROM dbo.SanPham sp
+                INNER JOIN dbo.LoHang l ON l.MaSanPham = sp.MaSanPham
+                INNER JOIN dbo.DonViTinh dvt ON dvt.MaDVT = sp.MaDVT
+                WHERE sp.MaSanPham = @MaSP
+                  AND sp.TrangThai = @TrangThaiDangKD
+                  AND l.SoLuongTon > 0
+                  AND l.HanSuDung >= @Ngay
+                ORDER BY l.HanSuDung ASC, l.MaLo ASC";
+
+            return DataProvider.Instance.ExecuteQuery(sql,
+                new SqlParameter("@MaSP", SqlDbType.Int) { Value = maSanPham },
+                new SqlParameter("@TrangThaiDangKD", SqlDbType.NVarChar, 20) { Value = AppConstants.TrangThaiDangKinhDoanh },
+                new SqlParameter("@Ngay", SqlDbType.Date) { Value = DateTime.Today });
+        }
+
         // Gợi ý sản phẩm khi gõ: khớp ở bất kỳ vị trí nào trong tên (không phân biệt hoa thường, có dấu / không dấu)
         // hoặc phần đầu mã vạch. Chỉ sản phẩm đang kinh doanh còn lô còn hạn, còn tồn.
         // Tên bắt đầu bằng từ khóa xếp trước. tuKhoa đã được BLL thoát ký tự đại diện của LIKE.
