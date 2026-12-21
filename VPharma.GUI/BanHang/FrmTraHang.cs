@@ -1,5 +1,7 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.Drawing;
+using System.Drawing.Drawing2D;
 using System.Globalization;
 using System.Linq;
 using System.Windows.Forms;
@@ -22,6 +24,10 @@ namespace VPharma.GUI.BanHang
 
         // Ô nhập đang dùng cho cột SL trả (DataGridView dùng lại cùng một TextBox cho mọi ô).
         private TextBox _oNhapSL;
+
+        // Dòng đang rê chuột trên ô SL (-1 = không có) và font số trong ô SL (BodyBoldFont, to hơn chữ bảng 1pt).
+        private int _dongReChuot = -1;
+        private Font _fontOSoLuong;
 
         private readonly int maNhanVien = 1;
 
@@ -51,6 +57,9 @@ namespace VPharma.GUI.BanHang
             dgvSanPham.CellValueChanged += dgvSanPham_CellValueChanged;
             dgvSanPham.CurrentCellDirtyStateChanged += dgvSanPham_CurrentCellDirtyStateChanged;
             dgvSanPham.EditingControlShowing += dgvSanPham_EditingControlShowing;
+            dgvSanPham.CellClick += dgvSanPham_CellClick;
+            dgvSanPham.CellMouseEnter += dgvSanPham_CellMouseEnter;
+            dgvSanPham.CellMouseLeave += dgvSanPham_CellMouseLeave;
         }
 
         protected override void ApplyTheme()
@@ -70,6 +79,25 @@ namespace VPharma.GUI.BanHang
             colDaTra.DefaultCellStyle.Alignment = DataGridViewContentAlignment.MiddleRight;
             colSLTra.DefaultCellStyle.Alignment = DataGridViewContentAlignment.MiddleCenter;
 
+            // Cột "SL trả lần này": tiêu đề nổi (Semibold, Primary, nền MenuActiveBackground), rộng tối thiểu 140px.
+            colSLTra.HeaderText = "SL trả lần này ✎";
+            colSLTra.HeaderCell.Style.Font = ThemeManager.BodyBoldFont;
+            colSLTra.HeaderCell.Style.ForeColor = ThemeManager.Primary;
+            colSLTra.HeaderCell.Style.BackColor = ThemeManager.MenuActiveBackground;
+            colSLTra.HeaderCell.Style.SelectionBackColor = ThemeManager.MenuActiveBackground;
+            colSLTra.HeaderCell.Style.Alignment = DataGridViewContentAlignment.MiddleCenter;
+            colSLTra.HeaderCell.Style.WrapMode = DataGridViewTriState.False;
+            // Đủ rộng cho tiêu đề trên một dòng, không dưới 140px.
+            colSLTra.MinimumWidth = Math.Max(140, TextRenderer.MeasureText(colSLTra.HeaderText, ThemeManager.BodyBoldFont).Width + 32);
+            dgvSanPham.RowTemplate.Height = 40;
+
+            Font fontBang = dgvSanPham.DefaultCellStyle.Font ?? dgvSanPham.Font;
+            _fontOSoLuong = new Font(ThemeManager.BodyBoldFont.FontFamily, fontBang.Size + 1f, ThemeManager.BodyBoldFont.Style);
+            Disposed += (s, e) => _fontOSoLuong.Dispose();
+
+            lblGoiYNhap.Font = ThemeManager.NoteFont;
+            lblGoiYNhap.ForeColor = ThemeManager.TextMuted;
+
             UiHelpers.DatGoiY(txtSoHoaDon, "Nhập số hóa đơn (Enter để tra cứu)");
             UiHelpers.DatGoiY(txtLyDo, "Nhập lý do khách trả hàng");
         }
@@ -77,6 +105,11 @@ namespace VPharma.GUI.BanHang
         // Ô Sản phẩm của thuốc kê đơn: vẽ tên rồi badge "Kê đơn – không nhận trả" mức Lỗi.
         private void dgvSanPham_CellPainting(object sender, DataGridViewCellPaintingEventArgs e)
         {
+            if (e.RowIndex >= 0 && e.ColumnIndex == colSLTra.Index)
+            {
+                VeOSoLuong(e);
+                return;
+            }
             if (e.RowIndex < 0 || e.ColumnIndex != colSanPham.Index) return;
             string giaTri = Convert.ToString(e.Value);
             if (!giaTri.EndsWith(DAU_KE_DON)) return;
@@ -101,6 +134,110 @@ namespace VPharma.GUI.BanHang
             ThemeManager.VeVienThuoc(e.Graphics, khungBadge, nhan, ThemeManager.StatusFont, mau.Nen, mau.Chu,
                 System.Drawing.ContentAlignment.MiddleLeft, 8);
             e.Handled = true;
+        }
+
+        // Ô SL ở dòng được trả: vẽ một ô nhập nổi bo góc 6px, cách mép 6px, số canh giữa.
+        // SL = 0: nền trắng, viền Primary 1.5px, số 0 màu Outline kèm chữ mờ "Nhập SL".
+        // SL > 0: nền MenuActiveBackground, chữ MenuActiveText, viền Primary 2px.
+        // Có lỗi: nền DangerBackground, viền Danger 2px. Rê chuột: viền PrimaryHover.
+        // Dòng không được trả: để lưới vẽ mặc định ("—" màu Outline, không khung).
+        private void VeOSoLuong(DataGridViewCellPaintingEventArgs e)
+        {
+            DataGridViewRow row = dgvSanPham.Rows[e.RowIndex];
+            ChiTietTraDTO ct = row.Tag as ChiTietTraDTO;
+            if (ct == null || !ct.ChoPhepTra || _fontOSoLuong == null) return;
+
+            e.PaintBackground(e.CellBounds, true);
+            Rectangle khung = new Rectangle(e.CellBounds.X + 6, e.CellBounds.Y + 6, e.CellBounds.Width - 13, e.CellBounds.Height - 13);
+            if (khung.Width < 12 || khung.Height < 12)
+            {
+                e.Handled = true;
+                return;
+            }
+
+            bool coLoi = !string.IsNullOrEmpty(row.Cells[colSLTra.Index].ErrorText);
+            bool coSo = !coLoi && ct.SoLuongTra > 0;
+            bool dangRe = e.RowIndex == _dongReChuot;
+
+            Color nen = ThemeManager.Surface, vien = dangRe ? ThemeManager.PrimaryHover : ThemeManager.Primary, mauChu = ThemeManager.Outline;
+            float doDay = 1.5f;
+            if (coLoi)
+            {
+                nen = ThemeManager.DangerBackground; vien = ThemeManager.Danger; mauChu = ThemeManager.OnDanger; doDay = 2f;
+            }
+            else if (coSo)
+            {
+                nen = ThemeManager.MenuActiveBackground; mauChu = ThemeManager.MenuActiveText; doDay = 2f;
+            }
+
+            Graphics g = e.Graphics;
+            SmoothingMode cu = g.SmoothingMode;
+            g.SmoothingMode = SmoothingMode.AntiAlias;
+            using (GraphicsPath duong = ThemeManager.TaoDuongBoGoc(khung, 6))
+            using (SolidBrush coNen = new SolidBrush(nen))
+            using (Pen but = new Pen(vien, doDay))
+            {
+                g.FillPath(coNen, duong);
+                g.DrawPath(but, duong);
+            }
+            g.SmoothingMode = cu;
+
+            const TextFormatFlags canhGiua = TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter
+                | TextFormatFlags.EndEllipsis | TextFormatFlags.NoPrefix | TextFormatFlags.NoPadding;
+            if (coLoi || coSo)
+            {
+                TextRenderer.DrawText(g, Convert.ToString(e.Value), _fontOSoLuong, khung, mauChu, canhGiua);
+            }
+            else
+            {
+                // "0" cùng chữ mờ "Nhập SL", cả cụm canh giữa trong ô.
+                const string goiY = "Nhập SL";
+                const TextFormatFlags trai = TextFormatFlags.Left | TextFormatFlags.VerticalCenter | TextFormatFlags.NoPrefix | TextFormatFlags.NoPadding;
+                Size coSoKhong = TextRenderer.MeasureText(g, "0", _fontOSoLuong, Size.Empty, trai);
+                Size coGoiY = TextRenderer.MeasureText(g, goiY, ThemeManager.CaptionFont, Size.Empty, trai);
+                int x = khung.X + Math.Max(0, (khung.Width - coSoKhong.Width - 6 - coGoiY.Width) / 2);
+                TextRenderer.DrawText(g, "0", _fontOSoLuong, new Rectangle(x, khung.Y, coSoKhong.Width, khung.Height), ThemeManager.Outline, trai);
+                Rectangle khungGoiY = new Rectangle(x + coSoKhong.Width + 6, khung.Y, Math.Max(0, khung.Right - x - coSoKhong.Width - 6), khung.Height);
+                TextRenderer.DrawText(g, goiY, ThemeManager.CaptionFont, khungGoiY, ControlPaint.Light(ThemeManager.Outline), trai | TextFormatFlags.EndEllipsis);
+            }
+            e.Handled = true;
+        }
+
+        private bool LaOSoLuongDuocTra(int dong, int cot)
+        {
+            if (cot != colSLTra.Index || dong < 0 || dong >= dgvSanPham.Rows.Count) return false;
+            ChiTietTraDTO ct = dgvSanPham.Rows[dong].Tag as ChiTietTraDTO;
+            return ct != null && ct.ChoPhepTra;
+        }
+
+        // Một cú click vào ô SL là vào chế độ sửa ngay.
+        private void dgvSanPham_CellClick(object sender, DataGridViewCellEventArgs e)
+        {
+            if (!LaOSoLuongDuocTra(e.RowIndex, e.ColumnIndex) || dgvSanPham.IsCurrentCellInEditMode) return;
+            dgvSanPham.BeginEdit(true);
+        }
+
+        private void dgvSanPham_CellMouseEnter(object sender, DataGridViewCellEventArgs e)
+        {
+            if (LaOSoLuongDuocTra(e.RowIndex, e.ColumnIndex))
+            {
+                _dongReChuot = e.RowIndex;
+                dgvSanPham.Cursor = Cursors.IBeam;
+                dgvSanPham.InvalidateCell(e.ColumnIndex, e.RowIndex);
+            }
+            else
+            {
+                dgvSanPham.Cursor = Cursors.Default;
+            }
+        }
+
+        private void dgvSanPham_CellMouseLeave(object sender, DataGridViewCellEventArgs e)
+        {
+            if (_dongReChuot < 0) return;
+            int dongCu = _dongReChuot;
+            _dongReChuot = -1;
+            dgvSanPham.Cursor = Cursors.Default;
+            if (dongCu < dgvSanPham.Rows.Count) dgvSanPham.InvalidateCell(colSLTra.Index, dongCu);
         }
 
         private void txtSoHoaDon_KeyDown(object sender, KeyEventArgs e)
@@ -242,6 +379,13 @@ namespace VPharma.GUI.BanHang
 
             _oNhapSL = o;
             _oNhapSL.KeyPress += oNhapSL_KeyPress;
+
+            // Ô đang sửa: nền trắng, chữ như ô nổi, canh giữa; chọn sẵn toàn bộ để gõ đè.
+            e.CellStyle.BackColor = ThemeManager.Surface;
+            e.CellStyle.ForeColor = ThemeManager.TextMain;
+            e.CellStyle.Alignment = DataGridViewContentAlignment.MiddleCenter;
+            if (_fontOSoLuong != null) e.CellStyle.Font = _fontOSoLuong;
+            o.BeginInvoke(new Action(o.SelectAll));
         }
 
         private void oNhapSL_KeyPress(object sender, KeyPressEventArgs e)
@@ -282,6 +426,9 @@ namespace VPharma.GUI.BanHang
             ct.TinhTrang = Convert.ToString(row.Cells[colTinhTrang.Index].Value);
             ct.TienHoan = _bll.TinhTienHoan(ct);
             row.Cells[colTienHoan.Index].Value = ct.TienHoan.ToString("N0", VN);
+            // Dòng đã nhập số hợp lệ: cả dòng đổi nền nhẹ.
+            bool hopLe = string.IsNullOrEmpty(row.Cells[colSLTra.Index].ErrorText);
+            row.DefaultCellStyle.BackColor = hopLe && ct.SoLuongTra > 0 ? ThemeManager.MenuActiveBackground : Color.Empty;
             _dangNap = false;
         }
 
@@ -367,6 +514,9 @@ namespace VPharma.GUI.BanHang
             row.Cells["colTienHoan"].Value = GachNgang;
             row.Cells["colSLTra"].ReadOnly = true;
             row.Cells["colTinhTrang"].ReadOnly = true;
+            // "—" màu Outline, không khung (VeOSoLuong bỏ qua dòng này).
+            row.Cells["colSLTra"].Style.ForeColor = ThemeManager.Outline;
+            row.Cells["colSLTra"].Style.SelectionForeColor = ThemeManager.Outline;
         }
 
         private void CapNhatTong()
