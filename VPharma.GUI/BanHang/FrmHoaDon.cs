@@ -1,13 +1,14 @@
 ﻿using System;
 using System.Windows.Forms;
 using VPharma.BLL.BanHang;
-using VPharma.DAL.BanHang;
 
 namespace VPharma.GUI.BanHang
 {
     public partial class FrmHoaDon : ModuleFormBase
     {
-        private readonly DALHoaDon _dal = new DALHoaDon();
+        private const string LyDoHuyMacDinh = "Nhân viên gửi yêu cầu hủy từ màn hình tra cứu";
+
+        private readonly HoaDonBLL _bll = new HoaDonBLL();
         private readonly int _maNhanVien;
         private readonly bool _laChuNhaThuoc;
         private int _maHoaDonChon = 0;
@@ -60,8 +61,12 @@ namespace VPharma.GUI.BanHang
             DatCot(g, "TongThanhToan", "Phải trả");
             DatCot(g, "PhuongThucTT", "Thanh toán");
             DatCot(g, "TrangThai", "Trạng thái");
+            DatCot(g, "NguoiYeuCau", "Người yêu cầu");
+            DatCot(g, "NgayYeuCau", "Ngày yêu cầu");
+            DatCot(g, "LyDo", "Lý do");
             if (g.Columns.Contains("SoHoaDon")) g.Columns["SoHoaDon"].DefaultCellStyle.Font = ThemeManager.MonoFont;
             if (g.Columns.Contains("NgayLap")) g.Columns["NgayLap"].DefaultCellStyle.Format = "dd/MM/yyyy HH:mm";
+            if (g.Columns.Contains("NgayYeuCau")) g.Columns["NgayYeuCau"].DefaultCellStyle.Format = "dd/MM/yyyy HH:mm";
         }
 
         private void DgvChiTiet_DataBindingComplete(object sender, DataGridViewBindingCompleteEventArgs e)
@@ -87,17 +92,23 @@ namespace VPharma.GUI.BanHang
 
         private void TaiDanhSach()
         {
-            dgvHoaDon.DataSource = _dal.TraCuuHoaDon(
-                dtpTuNgay.Value, dtpDenNgay.Value, null,
-                txtSDT.Text.Trim(), cboTrangThai.Text);
-
-            if (_laChuNhaThuoc)
+            try
             {
-                var dtChoDuyet = _dal.TraCuuHoaDon(
+                dgvHoaDon.DataSource = _bll.TraCuuHoaDon(
                     dtpTuNgay.Value, dtpDenNgay.Value, null,
-                    "", "Chờ duyệt hủy");
-                dgvYeuCauHuy.DataSource = dtChoDuyet;
-                tpYeuCauHuy.Text = $"Yêu cầu hủy ({dtChoDuyet.Rows.Count} chờ duyệt)";
+                    txtSDT.Text.Trim(), cboTrangThai.Text);
+
+                if (_laChuNhaThuoc)
+                {
+                    // Yêu cầu chờ duyệt hiện đủ, không phụ thuộc khoảng ngày đang lọc.
+                    var dtChoDuyet = _bll.LayYeuCauHuyChoDuyet();
+                    dgvYeuCauHuy.DataSource = dtChoDuyet;
+                    tpYeuCauHuy.Text = "Yêu cầu hủy (" + dtChoDuyet.Rows.Count + " chờ duyệt)";
+                }
+            }
+            catch (Exception ex)
+            {
+                UiHelpers.ShowWarning(ex.Message);
             }
         }
 
@@ -108,7 +119,7 @@ namespace VPharma.GUI.BanHang
             _maHoaDonChon = Convert.ToInt32(row.Cells["MaHoaDon"].Value);
             string soHD = row.Cells["SoHoaDon"].Value?.ToString() ?? "";
             lblChiTietTitle.Text = $"Chi tiết {soHD}";
-            dgvChiTiet.DataSource = _dal.LayChiTietHoaDon(_maHoaDonChon);
+            dgvChiTiet.DataSource = _bll.LayChiTietHoaDon(_maHoaDonChon);
         }
 
         private void dgvYeuCauHuy_CellClick(object sender, DataGridViewCellEventArgs e)
@@ -145,16 +156,12 @@ namespace VPharma.GUI.BanHang
         {
             if (_maHoaDonChon == 0)
             {
-                MessageBox.Show("Vui lòng chọn một hóa đơn trên bảng.");
+                UiHelpers.WarnSelect("hóa đơn");
                 return;
             }
-            try
-            {
-                _dal.GuiYeuCauHuy(_maHoaDonChon, _maNhanVien, "Nhân viên gửi yêu cầu hủy từ màn hình tra cứu");
-                MessageBox.Show("Đã gửi yêu cầu hủy hóa đơn, chờ Chủ nhà thuốc duyệt.");
-                TaiDanhSach();
-            }
-            catch (Exception ex) { MessageBox.Show(ex.Message); }
+            var ketQua = _bll.GuiYeuCauHuy(_maHoaDonChon, _maNhanVien, LyDoHuyMacDinh);
+            UiHelpers.ShowResult(ketQua);
+            if (ketQua.Success) TaiDanhSach();
         }
 
         private void btnDuyetHuy_Click(object sender, EventArgs e)
@@ -162,9 +169,9 @@ namespace VPharma.GUI.BanHang
             if (_maHoaDonChon == 0 || !_laChuNhaThuoc) return;
             if (MessageBox.Show("Duyệt hủy sẽ hoàn tồn kho, trừ điểm KH và hoàn lượt voucher. Tiếp tục?", "Xác nhận", MessageBoxButtons.YesNo) == DialogResult.Yes)
             {
-                _dal.DuyetHuyHoaDon(_maHoaDonChon, _maNhanVien);
-                MessageBox.Show("Đã duyệt hủy hóa đơn thành công!");
-                TaiDanhSach();
+                var ketQua = _bll.DuyetHuyHoaDon(_maHoaDonChon, _maNhanVien);
+                UiHelpers.ShowResult(ketQua);
+                if (ketQua.Success) TaiDanhSach();
             }
         }
     }
