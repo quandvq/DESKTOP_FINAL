@@ -104,7 +104,7 @@ namespace VPharma.BLL
         private void KiemTraDanhSachTra(List<ChiTietTraDTO> dsTra)
         {
             if (dsTra.Count == 0)
-                throw new Exception("Chưa chọn sản phẩm nào để trả.");
+                throw new Exception("Vui lòng nhập số lượng trả (lớn hơn 0) cho ít nhất một sản phẩm.");
 
             foreach (ChiTietTraDTO ct in dsTra)
             {

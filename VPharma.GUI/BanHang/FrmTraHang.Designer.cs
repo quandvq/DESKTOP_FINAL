@@ -33,10 +33,12 @@
             this.pnlSoHoaDon = new VPharma.GUI.VInputPanel();
             this.txtSoHoaDon = new System.Windows.Forms.TextBox();
             this.btnTraCuu = new VPharma.GUI.VButton();
+            this.btnTraTatCa = new VPharma.GUI.VButton();
             this.lblThongTinHoaDon = new VPharma.GUI.VChip();
             this.pnlKhoangCach = new System.Windows.Forms.Panel();
             this.pnlChiTiet = new VPharma.GUI.VCard();
             this.dgvSanPham = new VPharma.GUI.VGrid();
+            this.lblGoiYNhap = new System.Windows.Forms.Label();
             this.colSanPham = new System.Windows.Forms.DataGridViewTextBoxColumn();
             this.colDaMua = new System.Windows.Forms.DataGridViewTextBoxColumn();
             this.colDaTra = new System.Windows.Forms.DataGridViewTextBoxColumn();
@@ -70,6 +72,7 @@
             this.groupBox1.Controls.Add(this.label3);
             this.groupBox1.Controls.Add(this.pnlSoHoaDon);
             this.groupBox1.Controls.Add(this.btnTraCuu);
+            this.groupBox1.Controls.Add(this.btnTraTatCa);
             this.groupBox1.Controls.Add(this.lblThongTinHoaDon);
             this.groupBox1.Dock = System.Windows.Forms.DockStyle.Top;
             this.groupBox1.Location = new System.Drawing.Point(0, 0);
@@ -114,14 +117,25 @@
             this.btnTraCuu.TabIndex = 2;
             this.btnTraCuu.Text = "Tra cứu";
             //
+            // btnTraTatCa
+            //
+            this.btnTraTatCa.Enabled = false;
+            this.btnTraTatCa.Icon = VPharma.GUI.VIcon.TraHang;
+            this.btnTraTatCa.Kind = VPharma.GUI.ThemeManager.ButtonKind.Tonal;
+            this.btnTraTatCa.Location = new System.Drawing.Point(400, 72);
+            this.btnTraTatCa.Name = "btnTraTatCa";
+            this.btnTraTatCa.Size = new System.Drawing.Size(140, 40);
+            this.btnTraTatCa.TabIndex = 3;
+            this.btnTraTatCa.Text = "Trả tất cả";
+            //
             // lblThongTinHoaDon
             //
             this.lblThongTinHoaDon.Icon = VPharma.GUI.VIcon.ThongTin;
-            this.lblThongTinHoaDon.Location = new System.Drawing.Point(400, 76);
+            this.lblThongTinHoaDon.Location = new System.Drawing.Point(552, 76);
             this.lblThongTinHoaDon.Name = "lblThongTinHoaDon";
             this.lblThongTinHoaDon.Nen = VPharma.GUI.VNenChip.ThongTin;
             this.lblThongTinHoaDon.Size = new System.Drawing.Size(140, 32);
-            this.lblThongTinHoaDon.TabIndex = 3;
+            this.lblThongTinHoaDon.TabIndex = 4;
             this.lblThongTinHoaDon.Text = "Thông tin hóa đơn";
             this.lblThongTinHoaDon.Visible = false;
             //
@@ -136,6 +150,7 @@
             // pnlChiTiet
             //
             this.pnlChiTiet.Controls.Add(this.dgvSanPham);
+            this.pnlChiTiet.Controls.Add(this.lblGoiYNhap);
             this.pnlChiTiet.Controls.Add(this.tlpDuoi);
             this.pnlChiTiet.Dock = System.Windows.Forms.DockStyle.Fill;
             this.pnlChiTiet.Location = new System.Drawing.Point(0, 154);
@@ -194,6 +209,16 @@
             this.colTienHoan.HeaderText = "Tiền hoàn";
             this.colTienHoan.Name = "colTienHoan";
             this.colTienHoan.ReadOnly = true;
+            //
+            // lblGoiYNhap
+            //
+            this.lblGoiYNhap.Dock = System.Windows.Forms.DockStyle.Bottom;
+            this.lblGoiYNhap.Location = new System.Drawing.Point(16, 342);
+            this.lblGoiYNhap.Name = "lblGoiYNhap";
+            this.lblGoiYNhap.Padding = new System.Windows.Forms.Padding(0, 8, 0, 0);
+            this.lblGoiYNhap.Size = new System.Drawing.Size(1058, 30);
+            this.lblGoiYNhap.TabIndex = 2;
+            this.lblGoiYNhap.Text = "Nhập số lượng vào cột SL trả lần này, hoặc bấm “Trả tất cả”.";
             //
             // tlpDuoi
             //
@@ -353,6 +378,8 @@
         private System.Windows.Forms.TextBox txtSoHoaDon;
         private VPharma.GUI.VChip lblThongTinHoaDon;
         private VPharma.GUI.VButton btnTraCuu;
+        private VPharma.GUI.VButton btnTraTatCa;
+        private System.Windows.Forms.Label lblGoiYNhap;
         private System.Windows.Forms.Panel pnlKhoangCach;
         private VPharma.GUI.VCard pnlChiTiet;
         private VPharma.GUI.VGrid dgvSanPham;
