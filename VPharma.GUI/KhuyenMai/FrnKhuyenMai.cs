@@ -81,7 +81,7 @@ namespace VPharma.GUI.KhuyenMai
 
         private void dgvKhuyenMai_CellClick(object sender, DataGridViewCellEventArgs e)
         {
-            if (e.RowIndex < 0) return;
+            if (!UiHelpers.CoDongHopLe(dgvKhuyenMai, e.RowIndex)) return;
             var r = dgvKhuyenMai.Rows[e.RowIndex];
             _maKMChon = Convert.ToInt32(r.Cells["MaKhuyenMai"].Value);
             txtTenKM.Text = r.Cells["Tên chương trình"].Value.ToString();
