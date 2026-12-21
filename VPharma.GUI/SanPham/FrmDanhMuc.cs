@@ -215,9 +215,10 @@ namespace VPharma.GUI
 
         private void dgvNSX_SelectionChanged(object sender, EventArgs e)
         {
-            if (dgvNSX.SelectedRows.Count == 0) return;
+            if (dgvNSX.SelectedRows.Count == 0 || !UiHelpers.CoDongHopLe(dgvNSX)) return;
 
-            NhaSanXuatDTO nsx = (NhaSanXuatDTO)dgvNSX.SelectedRows[0].DataBoundItem;
+            NhaSanXuatDTO nsx = dgvNSX.SelectedRows[0].DataBoundItem as NhaSanXuatDTO;
+            if (nsx == null) return;
 
             maNSXDangChon = nsx.MaNSX;
             txtTenNSX.Text = nsx.TenNSX;
@@ -283,9 +284,10 @@ namespace VPharma.GUI
 
         private void dgvDVT_SelectionChanged(object sender, EventArgs e)
         {
-            if (dgvDVT.SelectedRows.Count == 0) return;
+            if (dgvDVT.SelectedRows.Count == 0 || !UiHelpers.CoDongHopLe(dgvDVT)) return;
 
-            DonViTinhDTO dvt = (DonViTinhDTO)dgvDVT.SelectedRows[0].DataBoundItem;
+            DonViTinhDTO dvt = dgvDVT.SelectedRows[0].DataBoundItem as DonViTinhDTO;
+            if (dvt == null) return;
 
             maDVTDangChon = dvt.MaDVT;
             txtTenDVT.Text = dvt.TenDVT;
