@@ -31,7 +31,7 @@ namespace VPharma.GUI.Kho
         // Cột "Xóa" trong lưới: chọn dòng đó rồi xóa như nút Xóa dòng.
         private void dgvChiTiet_CellContentClick(object sender, DataGridViewCellEventArgs e)
         {
-            if (e.RowIndex < 0 || dgvChiTiet.Columns[e.ColumnIndex].Name != "Xoa") return;
+            if (!UiHelpers.CoDongHopLe(dgvChiTiet, e.RowIndex) || dgvChiTiet.Columns[e.ColumnIndex].Name != "Xoa") return;
             dgvChiTiet.CurrentCell = dgvChiTiet.Rows[e.RowIndex].Cells[0];
             btnXoaDong_Click(sender, e);
         }
