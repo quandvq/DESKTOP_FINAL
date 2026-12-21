@@ -101,11 +101,11 @@
     <Compile Include="BanHang\FrmTraHang.Designer.cs">
       <DependentUpon>FrmTraHang.cs</DependentUpon>
     </Compile>
-    <Compile Include="BaoCao\frmBaoCao.cs">
+    <Compile Include="BaoCao\FrmBaoCao.cs">
       <SubType>Form</SubType>
     </Compile>
-    <Compile Include="BaoCao\frmBaoCao.Designer.cs">
-      <DependentUpon>frmBaoCao.cs</DependentUpon>
+    <Compile Include="BaoCao\FrmBaoCao.Designer.cs">
+      <DependentUpon>FrmBaoCao.cs</DependentUpon>
     </Compile>
     <Compile Include="Kho\FrmTonKho.cs">
       <SubType>Form</SubType>
@@ -251,8 +251,8 @@
     <EmbeddedResource Include="BanHang\FrmTraHang.resx">
       <DependentUpon>FrmTraHang.cs</DependentUpon>
     </EmbeddedResource>
-    <EmbeddedResource Include="BaoCao\frmBaoCao.resx">
-      <DependentUpon>frmBaoCao.cs</DependentUpon>
+    <EmbeddedResource Include="BaoCao\FrmBaoCao.resx">
+      <DependentUpon>FrmBaoCao.cs</DependentUpon>
     </EmbeddedResource>
     <EmbeddedResource Include="BaoCao\rptBanChay.rdlc">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>

@@ -1,6 +1,6 @@
 namespace VPharma.GUI.BaoCao
 {
-    partial class frmBaoCao
+    partial class FrmBaoCao
     {
         /// <summary>
         /// Required designer variable.
@@ -326,12 +326,12 @@ namespace VPharma.GUI.BaoCao
             this.rpvBaoCao.RenderingComplete += new Microsoft.Reporting.WinForms.RenderingCompleteEventHandler(this.rpvBaoCao_RenderingComplete);
             this.rpvBaoCao.PageNavigation += new Microsoft.Reporting.WinForms.PageNavigationEventHandler(this.rpvBaoCao_PageNavigation);
             // 
-            // frmBaoCao
+            // FrmBaoCao
             // 
             this.ClientSize = new System.Drawing.Size(1090, 650);
             this.Controls.Add(this.tlpChinh);
             this.Font = new System.Drawing.Font("Segoe UI", 10F);
-            this.Name = "frmBaoCao";
+            this.Name = "FrmBaoCao";
             this.Text = "Báo cáo";
             this.tlpChinh.ResumeLayout(false);
             this.pnlTrai.ResumeLayout(false);

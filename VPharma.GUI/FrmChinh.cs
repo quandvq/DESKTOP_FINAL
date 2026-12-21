@@ -253,7 +253,7 @@ namespace VPharma.GUI
                         { "KM_XEM",       new MucMenu { TieuDe = "Khuyến mãi và voucher", TaoForm = () => new KhuyenMai.FrmKhuyenMai(LaChuNhaThuoc) } },
                         { "NHAN_VIEN",    new MucMenu { TieuDe = "Quản lý nhân viên",     TaoForm = () => new NhanVien.FrmNhanVien() } },
                         { "PHAN_QUYEN",   new MucMenu { TieuDe = "Phân quyền chức năng",  TaoForm = () => new HeThong.FrmPhanQuyen() } },
-                        { "BAO_CAO",      new MucMenu { TieuDe = "Báo cáo thống kê",      TaoForm = () => new BaoCao.frmBaoCao() } }
+                        { "BAO_CAO",      new MucMenu { TieuDe = "Báo cáo thống kê",      TaoForm = () => new BaoCao.FrmBaoCao() } }
                     };
                 }
                 return _bangMenu;
