@@ -238,7 +238,7 @@ namespace VPharma.GUI.BanHang
         // Sửa SL ở một dòng: BLL tính tổng mới của sản phẩm và phân bổ lại các lô.
         private void dgvGioHang_CellEndEdit(object sender, DataGridViewCellEventArgs e)
         {
-            if (e.RowIndex < 0 || e.RowIndex >= _gioHang.Count) return;
+            if (!UiHelpers.CoDongHopLe(dgvGioHang, e.RowIndex) || e.RowIndex >= _gioHang.Count) return;
             if (dgvGioHang.Columns[e.ColumnIndex].Name != "SL") return;
 
             var dong = dgvGioHang.Rows[e.RowIndex].DataBoundItem as DongGioHienThi;
@@ -267,7 +267,7 @@ namespace VPharma.GUI.BanHang
 
         private void dgvGioHang_CellContentClick(object sender, DataGridViewCellEventArgs e)
         {
-            if (e.RowIndex < 0 || dgvGioHang.Columns[e.ColumnIndex].Name != COT_XOA) return;
+            if (!UiHelpers.CoDongHopLe(dgvGioHang, e.RowIndex) || dgvGioHang.Columns[e.ColumnIndex].Name != COT_XOA) return;
             XoaSanPhamCuaDong(e.RowIndex);
         }
 
