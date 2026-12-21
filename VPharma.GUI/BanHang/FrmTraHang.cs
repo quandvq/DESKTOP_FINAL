@@ -408,9 +408,9 @@ namespace VPharma.GUI.BanHang
             }
             if (sl > ct.ConLai)
             {
-                // Giữ nguyên số đã nhập để nhân viên tự sửa.
+                // Giữ nguyên số đã nhập trong ô để nhân viên tự sửa, nhưng không tính vào tiền hoàn/điểm.
                 o.ErrorText = "Còn trả được tối đa " + ct.ConLai;
-                return sl;
+                return 0;
             }
 
             o.ErrorText = "";
