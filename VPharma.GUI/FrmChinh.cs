@@ -440,7 +440,7 @@ namespace VPharma.GUI
 
         private void DgvCanhBaoKho_CellClick(object sender, DataGridViewCellEventArgs e)
         {
-            if (e.RowIndex < 0) return;
+            if (!UiHelpers.CoDongHopLe(dgvCanhBaoKho, e.RowIndex)) return;
 
             var item = UiHelpers.SelectedItem<CanhBaoKhoDTO>(dgvCanhBaoKho);
             if (item == null) return;
