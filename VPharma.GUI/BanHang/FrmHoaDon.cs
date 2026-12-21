@@ -114,7 +114,7 @@ namespace VPharma.GUI.BanHang
 
         private void dgvHoaDon_CellClick(object sender, DataGridViewCellEventArgs e)
         {
-            if (e.RowIndex < 0) return;
+            if (!UiHelpers.CoDongHopLe(dgvHoaDon, e.RowIndex)) return;
             var row = dgvHoaDon.Rows[e.RowIndex];
             _maHoaDonChon = Convert.ToInt32(row.Cells["MaHoaDon"].Value);
             string soHD = row.Cells["SoHoaDon"].Value?.ToString() ?? "";
@@ -124,7 +124,7 @@ namespace VPharma.GUI.BanHang
 
         private void dgvYeuCauHuy_CellClick(object sender, DataGridViewCellEventArgs e)
         {
-            if (e.RowIndex < 0) return;
+            if (!UiHelpers.CoDongHopLe(dgvYeuCauHuy, e.RowIndex)) return;
             _maHoaDonChon = Convert.ToInt32(dgvYeuCauHuy.Rows[e.RowIndex].Cells["MaHoaDon"].Value);
         }
 
