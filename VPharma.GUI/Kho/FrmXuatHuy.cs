@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Windows.Forms;
 using VPharma.BLL.Kho;
 using VPharma.DTO.Kho;
@@ -105,10 +106,14 @@ namespace VPharma.GUI.Kho
         }
 
      
+        // Gán bản sao mới mỗi lần: dsHuy bị Clear/Add tại chỗ, nếu bind thẳng thì lưới dùng lại
+        // CurrencyManager cũ (Position = -1) và văng "Index -1 does not have a value" khi bấm dòng.
         private void LamMoiLuoi()
         {
+            dgvChiTiet.CurrentCell = null;
             dgvChiTiet.DataSource = null;
-            dgvChiTiet.DataSource = dsHuy;
+            dgvChiTiet.DataSource = dsHuy.ToList();
+            dgvChiTiet.ClearSelection();
             lblTongGiaTri.Text = bll.TinhTongGiaTri(dsHuy).ToString("N0") + " đ";
         }
 
