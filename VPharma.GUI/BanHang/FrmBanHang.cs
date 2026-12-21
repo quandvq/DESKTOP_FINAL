@@ -394,6 +394,10 @@ namespace VPharma.GUI.BanHang
                 decimal phaiTra = Math.Max(0, tongHang - _tienGiamKMDon - _tienGiamVoucher);
                 decimal khachDua = rdoChuyenKhoan.Checked ? phaiTra : decimal.Parse(txtKhachDua.Text.Replace(",", "").Replace(".", ""));
 
+                // Chuyển khoản: hiện mã VietQR, chỉ lưu hóa đơn khi thu ngân xác nhận đã nhận tiền.
+                if (rdoChuyenKhoan.Checked && phaiTra > 0 && _gioHang.Count > 0 && !XacNhanChuyenKhoan(phaiTra))
+                    return;
+
                 var hd = new HoaDonDTO
                 {
                     MaNhanVien = _maNhanVienHienTai,
@@ -421,6 +425,25 @@ namespace VPharma.GUI.BanHang
             catch (Exception ex)
             {
                 MessageBox.Show("Lỗi: " + ex.Message, "Lỗi thanh toán", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            }
+        }
+
+        // Mở hộp mã QR chuyển khoản; true nếu thu ngân bấm "Đã nhận tiền".
+        private bool XacNhanChuyenKhoan(decimal soTien)
+        {
+            var tk = _bll.LayTaiKhoanNhanTien();
+            if (tk == null)
+            {
+                UiHelpers.ShowWarning("Chưa cấu hình tài khoản nhận tiền chuyển khoản.\n"
+                    + "Chạy script VPharma.DAL\\SQL\\04_CapNhat_ChuyenKhoan.sql hoặc thêm NGAN_HANG_BIN, NGAN_HANG_SO_TK vào ThamSoHeThong.");
+                return false;
+            }
+
+            string noiDung = _bll.TaoNoiDungChuyenKhoan(DateTime.Now);
+            string chuoiQR = _bll.TaoChuoiVietQR(tk, soTien, noiDung);
+            using (var frm = new FrmQRChuyenKhoan(tk, soTien, VPharma.BLL.BanHang.VietQR.ChuanHoaNoiDung(noiDung), chuoiQR))
+            {
+                return frm.ShowDialog(FindForm()) == DialogResult.OK;
             }
         }
 

@@ -3,6 +3,15 @@ using System.Collections.Generic;
 
 namespace VPharma.DTO.BanHang
 {
+    // Tài khoản nhận tiền chuyển khoản (ThamSoHeThong: NGAN_HANG_TEN, NGAN_HANG_BIN, NGAN_HANG_SO_TK, NGAN_HANG_CHU_TK).
+    public class TaiKhoanNhanTienDTO
+    {
+        public string TenNganHang { get; set; }
+        public string MaBin { get; set; }
+        public string SoTaiKhoan { get; set; }
+        public string TenChuTaiKhoan { get; set; }
+    }
+
     // Dữ liệu một hóa đơn để in (đầu hóa đơn + các dòng + thông tin nhà thuốc).
     public class HoaDonInDTO
     {

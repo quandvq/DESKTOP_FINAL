@@ -123,6 +123,17 @@ namespace VPharma.DAL.BanHang
                 new SqlParameter("@MaHD", SqlDbType.Int) { Value = maHoaDon });
         }
 
+        // Các tham số tài khoản nhận tiền chuyển khoản (MaThamSo -> GiaTri).
+        public DataTable LayThamSoChuyenKhoan()
+        {
+            const string sql = @"
+                SELECT MaThamSo, GiaTri
+                FROM dbo.ThamSoHeThong
+                WHERE MaThamSo IN ('NGAN_HANG_TEN', 'NGAN_HANG_BIN', 'NGAN_HANG_SO_TK', 'NGAN_HANG_CHU_TK')";
+
+            return DataProvider.Instance.ExecuteQuery(sql);
+        }
+
         // Tìm khách hàng theo số điện thoại.
         public DataTable TimKhachHangTheoSDT(string sdt)
         {

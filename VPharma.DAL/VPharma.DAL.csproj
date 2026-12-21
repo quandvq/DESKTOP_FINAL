@@ -88,6 +88,7 @@
     <None Include="SQL\01_Schema.sql" />
     <None Include="SQL\02_SeedData.sql" />
     <None Include="SQL\03_TruyVanBaoCao.sql" />
+    <None Include="SQL\04_CapNhat_ChuyenKhoan.sql" />
     <None Include="VPharma.dbml">
       <Generator>MSLinqToSQLGenerator</Generator>
       <LastGenOutput>VPharma.designer.cs</LastGenOutput>
