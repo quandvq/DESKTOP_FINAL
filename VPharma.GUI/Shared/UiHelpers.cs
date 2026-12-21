@@ -103,6 +103,21 @@ namespace VPharma.GUI
             return grid.CurrentRow.DataBoundItem as T;
         }
 
+        // Có dòng dữ liệu hợp lệ tại rowIndex và dòng hiện tại còn gắn với dữ liệu không.
+        // Dùng ở đầu CellClick/CellEndEdit/CellContentClick: bỏ qua tiêu đề cột, dòng ngoài phạm vi,
+        // lưới rỗng hoặc vừa nạp lại (CurrentRow/DataBoundItem null).
+        public static bool CoDongHopLe(DataGridView grid, int rowIndex)
+        {
+            if (grid == null || rowIndex < 0 || rowIndex >= grid.Rows.Count) return false;
+            return CoDongHopLe(grid);
+        }
+
+        // Như trên, cho SelectionChanged (không có rowIndex).
+        public static bool CoDongHopLe(DataGridView grid)
+        {
+            return grid != null && grid.CurrentRow != null && grid.CurrentRow.DataBoundItem != null;
+        }
+
         // Lấy mã đang chọn trên ô chọn; trả về 0 khi chưa chọn hoặc giá trị không phải số.
         public static int SelectedId(ComboBox combo)
         {
