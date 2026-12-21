@@ -88,7 +88,56 @@ namespace VPharma.DAL.Kho
                 // 3. Mỗi dòng: tạo lô mới hoặc cộng tồn lô đã có, rồi thêm ChiTietPhieuNhap.
                 foreach (ChiTietNhapDTO ct in phieu.ChiTiet)
                 {
-                    int maLo = LayHoacTaoLo(conn, tran, ct);
+                    // Tìm lô theo (MaSanPham, SoLo): chưa có thì thêm mới, đã có thì cộng tồn.
+                    int maLo;
+                    string soLo = ct.SoLo.Trim();
+
+                    const string sqlTimLo = @"
+                        SELECT MaLo, HanSuDung
+                        FROM dbo.LoHang WITH (UPDLOCK, HOLDLOCK)
+                        WHERE MaSanPham = @MaSanPham AND SoLo = @SoLo";
+                    DataTable dtLo = DataProvider.Instance.ExecuteQuery(conn, tran, sqlTimLo,
+                        new SqlParameter("@MaSanPham", ct.MaSanPham),
+                        new SqlParameter("@SoLo", soLo));
+
+                    if (dtLo.Rows.Count == 0)
+                    {
+                        const string sqlThemLo = @"
+                            INSERT INTO dbo.LoHang (MaSanPham, SoLo, NgaySanXuat, HanSuDung, GiaNhap, SoLuongTon)
+                            VALUES (@MaSanPham, @SoLo, @NgaySanXuat, @HanSuDung, @GiaNhap, @SoLuongTon);
+                            SELECT CAST(SCOPE_IDENTITY() AS INT);";
+                        object ngaySanXuat = ct.NgaySanXuat.HasValue ? (object)ct.NgaySanXuat.Value.Date : DBNull.Value;
+                        maLo = Convert.ToInt32(DataProvider.Instance.ExecuteScalar(conn, tran, sqlThemLo,
+                            new SqlParameter("@MaSanPham", ct.MaSanPham),
+                            new SqlParameter("@SoLo", soLo),
+                            new SqlParameter("@NgaySanXuat", ngaySanXuat),
+                            new SqlParameter("@HanSuDung", ct.HanSuDung.Date),
+                            new SqlParameter("@GiaNhap", ct.GiaNhap),
+                            new SqlParameter("@SoLuongTon", ct.SoLuong)));
+                    }
+                    else
+                    {
+                        maLo = Convert.ToInt32(dtLo.Rows[0]["MaLo"]);
+                        DateTime hanSuDungLoCu = Convert.ToDateTime(dtLo.Rows[0]["HanSuDung"]);
+
+                        // Cùng số lô thì phải cùng hạn sử dụng, nếu không thứ tự FEFO sẽ sai.
+                        if (hanSuDungLoCu.Date != ct.HanSuDung.Date)
+                            throw new InvalidOperationException(string.Format(
+                                "Số lô '{0}' của sản phẩm '{1}' đã có trong kho với hạn sử dụng {2:dd/MM/yyyy}, khác hạn {3:dd/MM/yyyy} vừa nhập.",
+                                soLo, ct.TenSanPham, hanSuDungLoCu, ct.HanSuDung));
+
+                        const string sqlCongTon = @"
+                            UPDATE dbo.LoHang
+                            SET SoLuongTon = SoLuongTon + @SoLuong,
+                                GiaNhap = @GiaNhap
+                            WHERE MaLo = @MaLo";
+                        int soDong = DataProvider.Instance.ExecuteNonQuery(conn, tran, sqlCongTon,
+                            new SqlParameter("@SoLuong", ct.SoLuong),
+                            new SqlParameter("@GiaNhap", ct.GiaNhap),
+                            new SqlParameter("@MaLo", maLo));
+                        if (soDong == 0)
+                            throw new InvalidOperationException("Không cập nhật được tồn của lô '" + soLo + "'.");
+                    }
 
                     // Không ghi ThanhTien vì là cột tính toán PERSISTED.
                     const string sqlChiTiet = @"
@@ -102,58 +151,6 @@ namespace VPharma.DAL.Kho
                 }
             });
             return maPhieuNhap;
-        }
-
-        // Tìm lô theo (MaSanPham, SoLo): chưa có thì thêm mới, đã có thì cộng tồn; trả về MaLo.
-        private static int LayHoacTaoLo(SqlConnection conn, SqlTransaction tran, ChiTietNhapDTO ct)
-        {
-            string soLo = ct.SoLo.Trim();
-
-            const string sqlTimLo = @"
-                SELECT MaLo, HanSuDung
-                FROM dbo.LoHang WITH (UPDLOCK, HOLDLOCK)
-                WHERE MaSanPham = @MaSanPham AND SoLo = @SoLo";
-            DataTable dtLo = DataProvider.Instance.ExecuteQuery(conn, tran, sqlTimLo,
-                new SqlParameter("@MaSanPham", ct.MaSanPham),
-                new SqlParameter("@SoLo", soLo));
-
-            if (dtLo.Rows.Count == 0)
-            {
-                const string sqlThemLo = @"
-                    INSERT INTO dbo.LoHang (MaSanPham, SoLo, NgaySanXuat, HanSuDung, GiaNhap, SoLuongTon)
-                    VALUES (@MaSanPham, @SoLo, @NgaySanXuat, @HanSuDung, @GiaNhap, @SoLuongTon);
-                    SELECT CAST(SCOPE_IDENTITY() AS INT);";
-                object ngaySanXuat = ct.NgaySanXuat.HasValue ? (object)ct.NgaySanXuat.Value.Date : DBNull.Value;
-                return Convert.ToInt32(DataProvider.Instance.ExecuteScalar(conn, tran, sqlThemLo,
-                    new SqlParameter("@MaSanPham", ct.MaSanPham),
-                    new SqlParameter("@SoLo", soLo),
-                    new SqlParameter("@NgaySanXuat", ngaySanXuat),
-                    new SqlParameter("@HanSuDung", ct.HanSuDung.Date),
-                    new SqlParameter("@GiaNhap", ct.GiaNhap),
-                    new SqlParameter("@SoLuongTon", ct.SoLuong)));
-            }
-
-            int maLo = Convert.ToInt32(dtLo.Rows[0]["MaLo"]);
-            DateTime hanSuDungLoCu = Convert.ToDateTime(dtLo.Rows[0]["HanSuDung"]);
-
-            // Cùng số lô thì phải cùng hạn sử dụng, nếu không thứ tự FEFO sẽ sai.
-            if (hanSuDungLoCu.Date != ct.HanSuDung.Date)
-                throw new InvalidOperationException(string.Format(
-                    "Số lô '{0}' của sản phẩm '{1}' đã có trong kho với hạn sử dụng {2:dd/MM/yyyy}, khác hạn {3:dd/MM/yyyy} vừa nhập.",
-                    soLo, ct.TenSanPham, hanSuDungLoCu, ct.HanSuDung));
-
-            const string sqlCongTon = @"
-                UPDATE dbo.LoHang
-                SET SoLuongTon = SoLuongTon + @SoLuong,
-                    GiaNhap = @GiaNhap
-                WHERE MaLo = @MaLo";
-            int soDong = DataProvider.Instance.ExecuteNonQuery(conn, tran, sqlCongTon,
-                new SqlParameter("@SoLuong", ct.SoLuong),
-                new SqlParameter("@GiaNhap", ct.GiaNhap),
-                new SqlParameter("@MaLo", maLo));
-            if (soDong == 0)
-                throw new InvalidOperationException("Không cập nhật được tồn của lô '" + soLo + "'.");
-            return maLo;
         }
 
         // Chuỗi rỗng hoặc toàn khoảng trắng thì lưu NULL.
