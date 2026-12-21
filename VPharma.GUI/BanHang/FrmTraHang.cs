@@ -1,5 +1,7 @@
 ﻿using System;
+using System.Collections.Generic;
 using System.Globalization;
+using System.Linq;
 using System.Windows.Forms;
 using VPharma.BLL;
 using VPharma.DTO;
@@ -12,15 +14,16 @@ namespace VPharma.GUI.BanHang
         private const string GachNgang = "—";
         // Đuôi đánh dấu thuốc kê đơn trong ô Sản phẩm; được vẽ thành badge mức Lỗi.
         private const string DAU_KE_DON = "  [Kê đơn – không nhận trả]";
+        private const string LOI_KHONG_PHAI_SO = "Số lượng phải là số nguyên ≥ 0";
 
         private readonly TraHangBLL _bll = new TraHangBLL();
-        private HoaDonTraDTO _hoaDon;  
-        private bool _dangNap;         
+        private HoaDonTraDTO _hoaDon;
+        private bool _dangNap;
 
-        
+        // Ô nhập đang dùng cho cột SL trả (DataGridView dùng lại cùng một TextBox cho mọi ô).
+        private TextBox _oNhapSL;
+
         private readonly int maNhanVien = 1;
-
-        
 
         public FrmTraHang()
         {
@@ -41,11 +44,13 @@ namespace VPharma.GUI.BanHang
         private void GanSuKien()
         {
             btnTraCuu.Click += btnTraCuu_Click;
+            btnTraTatCa.Click += btnTraTatCa_Click;
             btnLuuPhieu.Click += btnLuuPhieu_Click;
             btnLamLai.Click += btnLamLai_Click;
             txtSoHoaDon.KeyDown += txtSoHoaDon_KeyDown;
             dgvSanPham.CellValueChanged += dgvSanPham_CellValueChanged;
             dgvSanPham.CurrentCellDirtyStateChanged += dgvSanPham_CurrentCellDirtyStateChanged;
+            dgvSanPham.EditingControlShowing += dgvSanPham_EditingControlShowing;
         }
 
         protected override void ApplyTheme()
@@ -98,12 +103,11 @@ namespace VPharma.GUI.BanHang
             e.Handled = true;
         }
 
-      
         private void txtSoHoaDon_KeyDown(object sender, KeyEventArgs e)
         {
             if (e.KeyCode != Keys.Enter) return;
 
-            e.SuppressKeyPress = true;   
+            e.SuppressKeyPress = true;
             btnTraCuu.PerformClick();
         }
 
@@ -115,6 +119,8 @@ namespace VPharma.GUI.BanHang
                 HienThongTinHoaDon();
                 NapLuoi();
                 CapNhatTong();
+                btnTraTatCa.Enabled = true;
+                DuaConTroVaoOSoLuong(null);
             }
             catch (Exception ex)
             {
@@ -123,11 +129,73 @@ namespace VPharma.GUI.BanHang
             }
         }
 
+        // Trả tất cả: mỗi dòng được trả lấy đủ số còn trả được; dòng kê đơn hoặc đã trả hết giữ nguyên.
+        private void btnTraTatCa_Click(object sender, EventArgs e)
+        {
+            if (_hoaDon == null) return;
+            dgvSanPham.EndEdit();
+
+            foreach (DataGridViewRow row in dgvSanPham.Rows)
+            {
+                ChiTietTraDTO ct = row.Tag as ChiTietTraDTO;
+                if (ct == null || !ct.ChoPhepTra) continue;
+
+                _dangNap = true;
+                row.Cells[colSLTra.Index].Value = ct.ConLai;
+                _dangNap = false;
+                CapNhatDong(row, ct);
+            }
+            CapNhatTong();
+        }
+
         private void btnLuuPhieu_Click(object sender, EventArgs e)
         {
+            if (_hoaDon == null)
+            {
+                MessageBox.Show("Vui lòng tra cứu hóa đơn gốc trước.", "Khách trả hàng", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                txtSoHoaDon.Focus();
+                return;
+            }
+
+            // Ghi nhận số đang gõ dở trong ô (CellValueChanged cập nhật dòng và báo lỗi ô nếu có).
+            dgvSanPham.EndEdit();
+
+            DataGridViewCell oLoi = TimOSoLuongLoi();
+            if (oLoi != null)
+            {
+                MessageBox.Show("Có số lượng trả không hợp lệ, vui lòng kiểm tra các ô tô đỏ.", "Khách trả hàng",
+                    MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                dgvSanPham.CurrentCell = oLoi;
+                dgvSanPham.Focus();
+                return;
+            }
+
+            List<ChiTietTraDTO> dsTra = _hoaDon.ChiTiet.Where(ct => ct.ChoPhepTra && ct.SoLuongTra > 0).ToList();
+            if (dsTra.Count == 0)
+            {
+                MessageBox.Show("Vui lòng nhập số lượng trả hoặc bấm “Trả tất cả”.", "Khách trả hàng",
+                    MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                DuaConTroVaoOSoLuong(null);
+                return;
+            }
+
+            if (string.IsNullOrWhiteSpace(txtLyDo.Text))
+            {
+                MessageBox.Show("Vui lòng nhập lý do trả.", "Khách trả hàng", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                txtLyDo.Focus();
+                return;
+            }
+
+            int soLuong = dsTra.Sum(ct => ct.SoLuongTra);
+            decimal tongHoan = _bll.TinhTongHoan(dsTra);
+            int diem = _bll.TinhDiemThuHoi(_hoaDon, tongHoan);
+            string cauHoi = "Trả " + soLuong + " sản phẩm, hoàn " + tongHoan.ToString("N0", VN) + " đ, thu hồi "
+                + diem + " điểm. Lưu phiếu trả?";
+            if (MessageBox.Show(cauHoi, "Xác nhận trả hàng", MessageBoxButtons.YesNo, MessageBoxIcon.Question) != DialogResult.Yes)
+                return;
+
             try
             {
-                dgvSanPham.EndEdit();   
                 string soPhieu = _bll.LuuPhieu(_hoaDon, txtLyDo.Text, maNhanVien);
                 MessageBox.Show("Đã lưu phiếu trả " + soPhieu + ".", "Khách trả hàng",
                     MessageBoxButtons.OK, MessageBoxIcon.Information);
@@ -144,52 +212,109 @@ namespace VPharma.GUI.BanHang
             LamLai();
         }
 
-       
-
         private void dgvSanPham_CurrentCellDirtyStateChanged(object sender, EventArgs e)
         {
-           
+            // Ô chọn tình trạng: ghi nhận ngay khi chọn để tiền hoàn cập nhật luôn.
             if (dgvSanPham.IsCurrentCellDirty && dgvSanPham.CurrentCell is DataGridViewComboBoxCell)
                 dgvSanPham.CommitEdit(DataGridViewDataErrorContexts.Commit);
         }
 
         private void dgvSanPham_CellValueChanged(object sender, DataGridViewCellEventArgs e)
         {
-            if (_dangNap || e.RowIndex < 0) return;
+            if (_dangNap || e.RowIndex < 0 || e.RowIndex >= dgvSanPham.Rows.Count) return;
 
             DataGridViewRow row = dgvSanPham.Rows[e.RowIndex];
             ChiTietTraDTO ct = row.Tag as ChiTietTraDTO;
             if (ct == null || !ct.ChoPhepTra) return;
 
-            _dangNap = true;
-            ct.SoLuongTra = DocSoLuongTra(row, ct);
-            ct.TinhTrang = Convert.ToString(row.Cells["colTinhTrang"].Value);
-            ct.TienHoan = _bll.TinhTienHoan(ct);
-
-            row.Cells["colSLTra"].Value = ct.SoLuongTra;
-            row.Cells["colTienHoan"].Value = ct.TienHoan.ToString("N0", VN);
-            _dangNap = false;
-
+            CapNhatDong(row, ct);
             CapNhatTong();
         }
 
-      
+        // Cột SL trả chỉ nhận chữ số; gỡ handler cũ trước khi gắn vì TextBox sửa ô được dùng lại.
+        private void dgvSanPham_EditingControlShowing(object sender, DataGridViewEditingControlShowingEventArgs e)
+        {
+            if (_oNhapSL != null) _oNhapSL.KeyPress -= oNhapSL_KeyPress;
+            _oNhapSL = null;
+
+            TextBox o = e.Control as TextBox;
+            if (o == null || dgvSanPham.CurrentCell == null || dgvSanPham.CurrentCell.ColumnIndex != colSLTra.Index) return;
+
+            _oNhapSL = o;
+            _oNhapSL.KeyPress += oNhapSL_KeyPress;
+        }
+
+        private void oNhapSL_KeyPress(object sender, KeyPressEventArgs e)
+        {
+            if (!char.IsDigit(e.KeyChar) && !char.IsControl(e.KeyChar)) e.Handled = true;
+        }
+
+        // Đọc số lượng trả và đánh dấu lỗi ngay trên ô (không bật hộp thoại).
         private int DocSoLuongTra(DataGridViewRow row, ChiTietTraDTO ct)
         {
-            int sl;
-            if (!int.TryParse(Convert.ToString(row.Cells["colSLTra"].Value), out sl) || sl < 0)
-                return 0;
+            DataGridViewCell o = row.Cells[colSLTra.Index];
+            string chu = Convert.ToString(o.Value).Trim();
+            if (chu.Length == 0) chu = "0";
 
+            int sl;
+            if (!int.TryParse(chu, NumberStyles.None, CultureInfo.InvariantCulture, out sl))
+            {
+                o.ErrorText = LOI_KHONG_PHAI_SO;
+                return 0;
+            }
             if (sl > ct.ConLai)
             {
-                MessageBox.Show("\"" + ct.TenSanPham + "\" chỉ còn trả được tối đa " + ct.ConLai + ".",
-                    "Số lượng trả", MessageBoxButtons.OK, MessageBoxIcon.Warning);
-                return ct.ConLai;
+                // Giữ nguyên số đã nhập để nhân viên tự sửa.
+                o.ErrorText = "Còn trả được tối đa " + ct.ConLai;
+                return sl;
             }
+
+            o.ErrorText = "";
+            o.Value = sl;   // chuẩn hóa ("007" → 7, ô rỗng → 0)
             return sl;
         }
 
-       
+        // Cập nhật số lượng, tình trạng và tiền hoàn của một dòng từ các ô của nó.
+        private void CapNhatDong(DataGridViewRow row, ChiTietTraDTO ct)
+        {
+            _dangNap = true;
+            ct.SoLuongTra = DocSoLuongTra(row, ct);
+            ct.TinhTrang = Convert.ToString(row.Cells[colTinhTrang.Index].Value);
+            ct.TienHoan = _bll.TinhTienHoan(ct);
+            row.Cells[colTienHoan.Index].Value = ct.TienHoan.ToString("N0", VN);
+            _dangNap = false;
+        }
+
+        private DataGridViewCell TimOSoLuongLoi()
+        {
+            foreach (DataGridViewRow row in dgvSanPham.Rows)
+            {
+                ChiTietTraDTO ct = row.Tag as ChiTietTraDTO;
+                if (ct == null || !ct.ChoPhepTra) continue;
+                DataGridViewCell o = row.Cells[colSLTra.Index];
+                if (!string.IsNullOrEmpty(o.ErrorText)) return o;
+            }
+            return null;
+        }
+
+        // Đặt con trỏ vào ô SL của dòng được trả đầu tiên và mở sửa ngay để nhân viên gõ số.
+        private void DuaConTroVaoOSoLuong(DataGridViewRow dong)
+        {
+            if (dong == null)
+            {
+                foreach (DataGridViewRow row in dgvSanPham.Rows)
+                {
+                    ChiTietTraDTO ct = row.Tag as ChiTietTraDTO;
+                    if (ct != null && ct.ChoPhepTra) { dong = row; break; }
+                }
+            }
+            if (dong == null) return;
+
+            dgvSanPham.Focus();
+            dgvSanPham.CurrentCell = dong.Cells[colSLTra.Index];
+            dgvSanPham.BeginEdit(true);
+        }
+
         private void HienThongTinHoaDon()
         {
             string hanTra = "Còn " + _hoaDon.SoNgayConLai + " ngày được trả";
@@ -254,13 +379,15 @@ namespace VPharma.GUI.BanHang
             lblGiaTriDiem.Text = _bll.TinhDiemThuHoi(_hoaDon, tong) + " điểm";
         }
 
-       
         private void XoaHoaDon()
         {
             _hoaDon = null;
+            if (dgvSanPham.IsCurrentCellInEditMode) dgvSanPham.CancelEdit();
+            dgvSanPham.CurrentCell = null;
             dgvSanPham.Rows.Clear();
             lblThongTinHoaDon.Text = "";
             lblThongTinHoaDon.Visible = false;
+            btnTraTatCa.Enabled = false;
             CapNhatTong();
         }
 
