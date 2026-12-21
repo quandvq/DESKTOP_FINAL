@@ -4,6 +4,7 @@ using System.Globalization;
 using System.Linq;
 using System.Windows.Forms;
 using VPharma.BLL.BanHang;
+using VPharma.DTO;
 using VPharma.DTO.BanHang;
 using VPharma.DTO.KhuyenMai;
 
@@ -27,7 +28,28 @@ namespace VPharma.GUI.BanHang
             _maNhanVienHienTai = maNhanVien;
             this.KeyPreview = true;
             this.KeyDown += (s, e) => { if (e.KeyCode == Keys.F9) btnThanhToan.PerformClick(); };
+
+            // Giỏ hàng: chỉ cột SL sửa được; Delete hoặc cột "Xóa" bỏ mọi dòng (mọi lô) của sản phẩm.
+            dgvGioHang.ReadOnly = false;
+            dgvGioHang.CellEndEdit += dgvGioHang_CellEndEdit;
+            dgvGioHang.DataError += dgvGioHang_DataError;
+            dgvGioHang.KeyDown += dgvGioHang_KeyDown;
+            dgvGioHang.CellContentClick += dgvGioHang_CellContentClick;
         }
+
+        // Một dòng hiển thị trong lưới giỏ hàng (mỗi lô một dòng); chỉ SL có setter để sửa trực tiếp.
+        private sealed class DongGioHienThi
+        {
+            public string SanPham { get; set; }
+            public string Lo { get; set; }
+            public DateTime HSD { get; set; }
+            public int SL { get; set; }
+            public decimal DonGia { get; set; }
+            public decimal Giam { get; set; }
+            public decimal ThanhTien { get; set; }
+        }
+
+        private const string COT_XOA = "Xoa";
 
         // Đánh dấu tên sản phẩm kê đơn trong lưới; phần đuôi này được vẽ thành badge "Kê đơn".
         private const string DAU_KE_DON = " [Kê đơn]";
@@ -185,7 +207,7 @@ namespace VPharma.GUI.BanHang
             }
         }
 
-        // Thêm một dòng vào giỏ (lô FEFO); lô đã có trong giỏ thì tăng số lượng.
+        // Thêm 1 đơn vị của sản phẩm tìm được; BLL phân bổ lại theo FEFO (hết lô gần hạn thì sang lô kế tiếp).
         private void ThemVaoGio(GioHangItemDTO sp)
         {
             if (sp == null)
@@ -194,23 +216,68 @@ namespace VPharma.GUI.BanHang
                 return;
             }
 
-            var exist = _gioHang.FirstOrDefault(x => x.MaLo == sp.MaLo);
-            if (exist != null)
-            {
-                if (exist.SoLuong + 1 > exist.TonKhoLo)
-                {
-                    MessageBox.Show($"Lô {exist.SoLo} chỉ còn {exist.TonKhoLo} sản phẩm!", "Cảnh báo");
-                    return;
-                }
-                exist.SoLuong++;
-                _bll.TinhKhuyenMaiDong(exist);
-            }
-            else
-            {
-                _gioHang.Add(sp);
-            }
+            if (ApDungGioMoi(_bll.ThemVaoGio(_gioHang, sp.MaSanPham, 1)))
+                txtTimSP.Clear();
+        }
 
-            txtTimSP.Clear();
+        // Thay giỏ hàng bằng kết quả BLL trả về; thất bại thì báo và giữ nguyên giỏ.
+        private bool ApDungGioMoi(ServiceResult<List<GioHangItemDTO>> ketQua)
+        {
+            if (!ketQua.Success)
+            {
+                UiHelpers.ShowWarning(ketQua.Message);
+                CapNhatGiaoDienGioHang();
+                return false;
+            }
+            _gioHang.Clear();
+            _gioHang.AddRange(ketQua.Data);
+            CapNhatGiaoDienGioHang();
+            return true;
+        }
+
+        // Sửa SL ở một dòng: BLL tính tổng mới của sản phẩm và phân bổ lại các lô.
+        private void dgvGioHang_CellEndEdit(object sender, DataGridViewCellEventArgs e)
+        {
+            if (e.RowIndex < 0 || e.RowIndex >= _gioHang.Count) return;
+            if (dgvGioHang.Columns[e.ColumnIndex].Name != "SL") return;
+
+            var dong = dgvGioHang.Rows[e.RowIndex].DataBoundItem as DongGioHienThi;
+            if (dong == null) return;
+            int maLo = _gioHang[e.RowIndex].MaLo;
+            int soLuongMoi = dong.SL;
+            // Nạp lại lưới sau khi ô thoát hẳn chế độ sửa.
+            BeginInvoke(new Action(() => ApDungGioMoi(_bll.SuaSoLuongDong(_gioHang, maLo, soLuongMoi))));
+        }
+
+        // Ô SL nhập chữ hoặc số quá lớn: báo và trả lại giá trị cũ.
+        private void dgvGioHang_DataError(object sender, DataGridViewDataErrorEventArgs e)
+        {
+            e.ThrowException = false;
+            e.Cancel = false;
+            dgvGioHang.CancelEdit();
+            UiHelpers.ShowWarning("Số lượng phải là số nguyên không âm.");
+        }
+
+        private void dgvGioHang_KeyDown(object sender, KeyEventArgs e)
+        {
+            if (e.KeyCode != Keys.Delete || dgvGioHang.IsCurrentCellInEditMode || dgvGioHang.CurrentRow == null) return;
+            e.Handled = true;
+            XoaSanPhamCuaDong(dgvGioHang.CurrentRow.Index);
+        }
+
+        private void dgvGioHang_CellContentClick(object sender, DataGridViewCellEventArgs e)
+        {
+            if (e.RowIndex < 0 || dgvGioHang.Columns[e.ColumnIndex].Name != COT_XOA) return;
+            XoaSanPhamCuaDong(e.RowIndex);
+        }
+
+        // Xóa một dòng là xóa mọi dòng (mọi lô) của sản phẩm đó.
+        private void XoaSanPhamCuaDong(int chiSoDong)
+        {
+            if (chiSoDong < 0 || chiSoDong >= _gioHang.Count) return;
+            List<GioHangItemDTO> gioMoi = _bll.XoaSanPham(_gioHang, _gioHang[chiSoDong].MaSanPham);
+            _gioHang.Clear();
+            _gioHang.AddRange(gioMoi);
             CapNhatGiaoDienGioHang();
         }
 
@@ -300,10 +367,11 @@ namespace VPharma.GUI.BanHang
         private void CapNhatGiaoDienGioHang()
         {
             dgvGioHang.DataSource = null;
-            dgvGioHang.DataSource = _gioHang.Select(x => new
+            dgvGioHang.DataSource = _gioHang.Select(x => new DongGioHienThi
             {
                 SanPham = x.TenSanPham + (x.LaThuocKeDon ? DAU_KE_DON : ""),
-                LoFEFO = x.SoLo,
+                Lo = x.SoLo,
+                HSD = x.HanSuDung,
                 SL = x.SoLuong,
                 DonGia = x.DonGia,
                 Giam = x.GiamGiaDong,
@@ -319,24 +387,65 @@ namespace VPharma.GUI.BanHang
             CapNhatTongTien();
         }
 
-        // Tiêu đề cột và kiểu chữ: Lô dùng phông đơn cách, Thành tiền đậm.
+        // Tiêu đề cột và kiểu chữ: Lô dùng phông đơn cách, Thành tiền đậm; chỉ SL sửa được; cột Xóa ở cuối.
         private void DatTieuDeCotGioHang()
         {
-            if (dgvGioHang.Columns.Count < 6) return;
+            if (!dgvGioHang.Columns.Contains("SL")) return;
+            foreach (DataGridViewColumn cot in dgvGioHang.Columns)
+                cot.ReadOnly = cot.Name != "SL";
+
+            if (!dgvGioHang.Columns.Contains(COT_XOA))
+            {
+                var cotXoa = new DataGridViewLinkColumn
+                {
+                    Name = COT_XOA,
+                    HeaderText = "",
+                    Text = "Xóa",
+                    UseColumnTextForLinkValue = true,
+                    LinkBehavior = LinkBehavior.NeverUnderline,
+                    LinkColor = ThemeManager.Danger,
+                    ActiveLinkColor = ThemeManager.Danger,
+                    VisitedLinkColor = ThemeManager.Danger,
+                    TrackVisitedState = false,
+                    ReadOnly = true
+                };
+                cotXoa.DefaultCellStyle.Alignment = DataGridViewContentAlignment.MiddleCenter;
+                dgvGioHang.Columns.Add(cotXoa);
+            }
+            dgvGioHang.Columns[COT_XOA].DisplayIndex = dgvGioHang.Columns.Count - 1;
+
             dgvGioHang.Columns["SanPham"].HeaderText = "Sản phẩm";
-            dgvGioHang.Columns["SanPham"].FillWeight = 300;
-            dgvGioHang.Columns["LoFEFO"].FillWeight = 90;
-            dgvGioHang.Columns["SL"].FillWeight = 50;
-            dgvGioHang.Columns["DonGia"].FillWeight = 90;
-            dgvGioHang.Columns["Giam"].FillWeight = 80;
-            dgvGioHang.Columns["ThanhTien"].FillWeight = 100;
-            dgvGioHang.Columns["LoFEFO"].HeaderText = "Lô (FEFO)";
-            dgvGioHang.Columns["LoFEFO"].DefaultCellStyle.Font = ThemeManager.MonoFont;
+            dgvGioHang.Columns["Lo"].HeaderText = "Lô";
+            dgvGioHang.Columns["Lo"].DefaultCellStyle.Font = ThemeManager.MonoFont;
+            dgvGioHang.Columns["HSD"].DefaultCellStyle.Format = "dd/MM/yyyy";
             dgvGioHang.Columns["SL"].DefaultCellStyle.Alignment = DataGridViewContentAlignment.MiddleCenter;
+            dgvGioHang.Columns["SL"].ToolTipText = "Bấm vào ô để sửa số lượng";
             dgvGioHang.Columns["DonGia"].HeaderText = "Đơn giá";
             dgvGioHang.Columns["Giam"].HeaderText = "Giảm";
             dgvGioHang.Columns["ThanhTien"].HeaderText = "Thành tiền";
             dgvGioHang.Columns["ThanhTien"].DefaultCellStyle.Font = ThemeManager.BodyBoldFont;
+
+            // Mọi cột giãn theo khung (không cuộn ngang); cột ngắn lề hẹp, rộng tối thiểu bằng nội dung
+            // hoặc từ dài nhất của tiêu đề; cột Sản phẩm nhận phần còn lại.
+            System.Drawing.Font fontTieuDe = dgvGioHang.ColumnHeadersDefaultCellStyle.Font ?? dgvGioHang.Font;
+            foreach (DataGridViewColumn cot in dgvGioHang.Columns)
+            {
+                cot.AutoSizeMode = DataGridViewAutoSizeColumnMode.Fill;
+                if (cot.Name == "SanPham")
+                {
+                    cot.MinimumWidth = 90;
+                    cot.FillWeight = 1000;
+                    continue;
+                }
+                cot.DefaultCellStyle.Padding = new Padding(4, 0, 4, 0);
+                cot.HeaderCell.Style.Padding = new Padding(4, 0, 4, 0);
+                int rongNoiDung = cot.GetPreferredWidth(DataGridViewAutoSizeColumnMode.AllCellsExceptHeader, true);
+                int rongTieuDe = cot.HeaderText.Split(' ')
+                    .Select(tu => TextRenderer.MeasureText(tu, fontTieuDe).Width)
+                    .DefaultIfEmpty(0).Max() + 12;
+                cot.MinimumWidth = Math.Max(30, Math.Max(rongNoiDung, rongTieuDe));
+                cot.FillWeight = 1;
+            }
         }
 
         private void CapNhatTongTien()
