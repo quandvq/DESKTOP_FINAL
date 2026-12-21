@@ -13,6 +13,41 @@ namespace VPharma.BLL.BanHang
         private readonly BanHangDAL _dal = new BanHangDAL();
         private readonly KhuyenMaiDAL _kmDal = new KhuyenMaiDAL();
 
+        // ===== Chuyển khoản (VietQR) =====
+        // Tài khoản nhận tiền; null nếu ThamSoHeThong chưa cấu hình đủ hoặc sai định dạng.
+        public TaiKhoanNhanTienDTO LayTaiKhoanNhanTien()
+        {
+            var ts = new Dictionary<string, string>();
+            foreach (DataRow r in _dal.LayThamSoChuyenKhoan().Rows)
+                ts[r["MaThamSo"].ToString()] = r["GiaTri"].ToString().Trim();
+
+            string ten, bin, soTk, chuTk;
+            ts.TryGetValue("NGAN_HANG_TEN", out ten);
+            ts.TryGetValue("NGAN_HANG_BIN", out bin);
+            ts.TryGetValue("NGAN_HANG_SO_TK", out soTk);
+            ts.TryGetValue("NGAN_HANG_CHU_TK", out chuTk);
+            if (string.IsNullOrEmpty(bin) || string.IsNullOrEmpty(soTk)) return null;
+
+            return new TaiKhoanNhanTienDTO
+            {
+                TenNganHang = string.IsNullOrEmpty(ten) ? "Mã ngân hàng " + bin : ten,
+                MaBin = bin,
+                SoTaiKhoan = soTk,
+                TenChuTaiKhoan = chuTk ?? ""
+            };
+        }
+
+        // Nội dung chuyển khoản cho một lần thanh toán: "VPHARMA yyMMddHHmmss" (số hóa đơn chỉ có sau khi lưu).
+        public string TaoNoiDungChuyenKhoan(DateTime thoiDiem)
+        {
+            return "VPHARMA " + thoiDiem.ToString("yyMMddHHmmss");
+        }
+
+        public string TaoChuoiVietQR(TaiKhoanNhanTienDTO tk, decimal soTien, string noiDung)
+        {
+            return VietQR.TaoChuoi(tk.MaBin, tk.SoTaiKhoan, soTien, noiDung);
+        }
+
         // ===== In hóa đơn =====
         public HoaDonInDTO LayHoaDonDeIn(string soHoaDon)
         {

@@ -15321,7 +15321,7 @@ INSERT INTO dbo.ChiTietTraHang (MaPhieuTra, MaCTHD, SoLuongTra, TienHoan, TinhTr
 (69, 8582, 1, 190000, N'Nguyên vẹn', 1),
 (70, 8831, 2, 95700, N'Nguyên vẹn', 1);
 
--- ThamSoHeThong: 9 dòng
+-- ThamSoHeThong: 13 dòng
 INSERT INTO dbo.ThamSoHeThong (MaThamSo, GiaTri, MoTa) VALUES
 ('SO_LAN_SAI_TOI_DA', N'5', N'Số lần nhập sai mật khẩu liên tiếp trước khi khóa tài khoản'),
 ('MAT_KHAU_TOI_THIEU', N'6', N'Độ dài tối thiểu của mật khẩu'),
@@ -15331,7 +15331,11 @@ INSERT INTO dbo.ThamSoHeThong (MaThamSo, GiaTri, MoTa) VALUES
 ('SO_NGAY_TRA_HANG', N'7', N'Số ngày tối đa kể từ ngày mua được nhận trả hàng'),
 ('SO_DONG_MOI_TRANG', N'20', N'Số dòng mỗi trang trên các bảng danh sách'),
 ('TEN_NHA_THUOC', N'Nhà thuốc V-Pharma', N'Tên in trên hóa đơn và báo cáo'),
-('DIA_CHI_NHA_THUOC', N'123 Đường Mẫu, P. Bến Nghé, Q.1, TP.HCM', N'Địa chỉ in trên hóa đơn (dữ liệu mẫu)');
+('DIA_CHI_NHA_THUOC', N'123 Đường Mẫu, P. Bến Nghé, Q.1, TP.HCM', N'Địa chỉ in trên hóa đơn (dữ liệu mẫu)'),
+('NGAN_HANG_TEN', N'Sacombank', N'Tên ngân hàng nhận tiền chuyển khoản (hiện trên mã QR)'),
+('NGAN_HANG_BIN', N'970403', N'Mã BIN NAPAS của ngân hàng nhận tiền (Sacombank = 970403)'),
+('NGAN_HANG_SO_TK', N'413191', N'Số tài khoản nhận tiền chuyển khoản'),
+('NGAN_HANG_CHU_TK', N'DINH VIET QUAN', N'Tên chủ tài khoản nhận tiền (không dấu, chữ hoa)');
 COMMIT TRANSACTION;
 PRINT N'Đã nạp dữ liệu mẫu V-Pharma.';
 GO
