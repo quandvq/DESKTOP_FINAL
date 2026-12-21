@@ -137,11 +137,11 @@
     <Compile Include="FrmChinh.Designer.cs">
       <DependentUpon>FrmChinh.cs</DependentUpon>
     </Compile>
-    <Compile Include="KhuyenMai\FrnKhuyenMai.cs">
+    <Compile Include="KhuyenMai\FrmKhuyenMai.cs">
       <SubType>Form</SubType>
     </Compile>
-    <Compile Include="KhuyenMai\FrnKhuyenMai.Designer.cs">
-      <DependentUpon>FrnKhuyenMai.cs</DependentUpon>
+    <Compile Include="KhuyenMai\FrmKhuyenMai.Designer.cs">
+      <DependentUpon>FrmKhuyenMai.cs</DependentUpon>
     </Compile>
     <Compile Include="HeThong\FrmDangNhap.cs">
       <SubType>Form</SubType>
