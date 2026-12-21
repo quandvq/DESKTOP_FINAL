@@ -6,7 +6,7 @@ using VPharma.DTO;
 
 namespace VPharma.GUI.BanHang
 {
-    public partial class frmTraHang : ModuleFormBase
+    public partial class FrmTraHang : ModuleFormBase
     {
         private static readonly CultureInfo VN = new CultureInfo("vi-VN");
         private const string GachNgang = "—";
@@ -22,7 +22,7 @@ namespace VPharma.GUI.BanHang
 
         
 
-        public frmTraHang()
+        public FrmTraHang()
         {
             InitializeComponent();
             CaiDatLuoi();

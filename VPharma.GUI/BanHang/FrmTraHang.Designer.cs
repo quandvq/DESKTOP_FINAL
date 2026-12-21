@@ -1,6 +1,6 @@
 ﻿namespace VPharma.GUI.BanHang
 {
-    partial class frmTraHang
+    partial class FrmTraHang
     {
         /// <summary>
         /// Required designer variable.
@@ -321,14 +321,14 @@
             this.btnLuuPhieu.TabIndex = 5;
             this.btnLuuPhieu.Text = "Lưu phiếu trả";
             //
-            // frmTraHang
+            // FrmTraHang
             //
             this.ClientSize = new System.Drawing.Size(1090, 650);
             this.Controls.Add(this.pnlChiTiet);
             this.Controls.Add(this.pnlKhoangCach);
             this.Controls.Add(this.groupBox1);
             this.Font = new System.Drawing.Font("Segoe UI", 10F);
-            this.Name = "frmTraHang";
+            this.Name = "FrmTraHang";
             this.Text = "Khách trả hàng";
             this.groupBox1.ResumeLayout(false);
             this.pnlSoHoaDon.ResumeLayout(false);
