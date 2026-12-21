@@ -1,101 +1,129 @@
-﻿using System;
+﻿// Lớp truy cập dữ liệu XuatHuyDAL
+// Chức năng:
+// - Lấy các lô còn tồn để chọn hủy, sắp theo hạn sử dụng gần nhất trước.
+// - Gợi ý số phiếu hủy kế tiếp (định dạng XH00001).
+// - Lưu phiếu hủy trong một giao dịch: thêm PhieuXuatHuy, ChiTietXuatHuy và trừ tồn từng lô.
+// - Mọi lệnh SQL chạy qua DataProvider.
+
+using System;
 using System.Collections.Generic;
-using System.Configuration;
-using System.Linq;
+using System.Data;
+using System.Data.SqlClient;
 using VPharma.DTO.Kho;
 
 namespace VPharma.DAL.Kho
 {
     public class XuatHuyDAL
     {
-        private static VPharmaDataContext TaoContext()
-        {
-            return new VPharmaDataContext(
-                ConfigurationManager.ConnectionStrings["VPharmaConn"].ConnectionString);
-        }
+        private const string TienToSoPhieu = "XH";
 
-     
+        // Các lô còn tồn (SoLuongTon > 0), hạn sử dụng gần nhất lên trước.
         public List<LoHangDTO> LayLoConTon()
         {
-            using (VPharmaDataContext db = TaoContext())
-            {
-                
-                var query = from l in db.LoHangs
-                            join s in db.SanPhams on l.MaSanPham equals s.MaSanPham
-                            where l.SoLuongTon > 0
-                            orderby l.HanSuDung
-                            select new LoHangDTO
-                            {
-                                MaLo = l.MaLo,
-                                SoLo = l.SoLo,
-                                TenSanPham = s.TenSanPham,
-                                HanSuDung = l.HanSuDung,
-                                GiaNhap = l.GiaNhap,
-                                SoLuongTon = l.SoLuongTon
-                            };
+            const string sql = @"
+                SELECT l.MaLo, l.SoLo, s.TenSanPham, l.HanSuDung, l.GiaNhap, l.SoLuongTon
+                FROM dbo.LoHang l
+                INNER JOIN dbo.SanPham s ON s.MaSanPham = l.MaSanPham
+                WHERE l.SoLuongTon > 0
+                ORDER BY l.HanSuDung, l.MaLo";
+            DataTable dt = DataProvider.Instance.ExecuteQuery(sql);
 
-               
-                return query.ToList();
+            var ketQua = new List<LoHangDTO>();
+            foreach (DataRow row in dt.Rows)
+            {
+                ketQua.Add(MapLoHang(row));
             }
+            return ketQua;
         }
 
-       
+        // Số phiếu hủy kế tiếp, chỉ để hiển thị; khi lưu, số phiếu được khóa lại trong giao dịch.
         public string LaySoPhieuMoi()
         {
-            using (VPharmaDataContext db = TaoContext())
-            {
-                if (!db.PhieuXuatHuys.Any())
-                    return "XH" + 1.ToString("D5");
-
-               
-                string soLonNhat = db.PhieuXuatHuys.Max(p => p.SoPhieu);
-                int so = int.Parse(soLonNhat.Substring(2)); // bỏ chữ "XH"
-
-                return "XH" + (so + 1).ToString("D5");
-            }
+            const string sql = "SELECT MAX(SoPhieu) FROM dbo.PhieuXuatHuy";
+            return TaoSoPhieuKeTiep(DataProvider.Instance.ExecuteScalar(sql));
         }
 
-      
+        // Lưu phiếu hủy, chi tiết và trừ tồn từng lô trong một giao dịch.
         public void LuuPhieu(string soPhieu, DateTime ngayLap, int maNhanVien, string ghiChu,
                              decimal tongGiaTri, List<ChiTietHuyDTO> dsHuy)
         {
-            using (VPharmaDataContext db = TaoContext())
-            {
-                PhieuXuatHuy phieu = new PhieuXuatHuy();
-                phieu.SoPhieu = soPhieu;
-                phieu.NgayLap = ngayLap;
-                phieu.MaNhanVien = maNhanVien;
-                phieu.TongGiaTri = tongGiaTri;
-                phieu.GhiChu = string.IsNullOrWhiteSpace(ghiChu) ? null : ghiChu.Trim();
+            if (string.IsNullOrWhiteSpace(soPhieu)) throw new ArgumentException("Số phiếu không được để trống.", "soPhieu");
+            if (dsHuy == null) throw new ArgumentNullException("dsHuy");
 
+            DataProvider.Instance.ExecuteTransaction((conn, tran) =>
+            {
+                string so = soPhieu.Trim();
+
+                // 1. Giữ khóa bảng số phiếu đến hết giao dịch; số đã có người dùng thì báo để tạo phiếu mới.
+                const string sqlKhoaSoPhieu = @"
+                    SELECT COUNT(1)
+                    FROM dbo.PhieuXuatHuy WITH (UPDLOCK, HOLDLOCK)
+                    WHERE SoPhieu = @SoPhieu";
+                int daCo = Convert.ToInt32(DataProvider.Instance.ExecuteScalar(conn, tran, sqlKhoaSoPhieu,
+                    new SqlParameter("@SoPhieu", so)));
+                if (daCo > 0)
+                    throw new InvalidOperationException("Số phiếu '" + so + "' đã được dùng. Bấm \"Phiếu mới\" để lấy số khác.");
+
+                // 2. Thêm PhieuXuatHuy, lấy MaPhieuHuy bằng SCOPE_IDENTITY().
+                const string sqlPhieu = @"
+                    INSERT INTO dbo.PhieuXuatHuy (SoPhieu, NgayLap, MaNhanVien, TongGiaTri, GhiChu)
+                    VALUES (@SoPhieu, @NgayLap, @MaNhanVien, @TongGiaTri, @GhiChu);
+                    SELECT CAST(SCOPE_IDENTITY() AS INT);";
+                object giaTriGhiChu = string.IsNullOrWhiteSpace(ghiChu) ? (object)DBNull.Value : ghiChu.Trim();
+                int maPhieuHuy = Convert.ToInt32(DataProvider.Instance.ExecuteScalar(conn, tran, sqlPhieu,
+                    new SqlParameter("@SoPhieu", so),
+                    new SqlParameter("@NgayLap", ngayLap),
+                    new SqlParameter("@MaNhanVien", maNhanVien),
+                    new SqlParameter("@TongGiaTri", tongGiaTri),
+                    new SqlParameter("@GhiChu", giaTriGhiChu)));
+
+                // 3. Mỗi dòng: trừ tồn lô (chỉ khi đủ tồn), rồi thêm ChiTietXuatHuy.
                 foreach (ChiTietHuyDTO dong in dsHuy)
                 {
-                    ChiTietXuatHuy chiTiet = new ChiTietXuatHuy();
-                    chiTiet.MaLo = dong.MaLo;
-                    chiTiet.SoLuong = dong.SoLuong;
-                    chiTiet.GiaNhap = dong.GiaNhap;
-                    chiTiet.LyDo = dong.LyDo;
+                    const string sqlTruTon = @"
+                        UPDATE dbo.LoHang
+                        SET SoLuongTon = SoLuongTon - @SoLuong
+                        WHERE MaLo = @MaLo AND SoLuongTon >= @SoLuong";
+                    int soDong = DataProvider.Instance.ExecuteNonQuery(conn, tran, sqlTruTon,
+                        new SqlParameter("@SoLuong", dong.SoLuong),
+                        new SqlParameter("@MaLo", dong.MaLo));
+                    if (soDong == 0)
+                        throw new InvalidOperationException("Số lượng hủy vượt quá tồn của lô " + dong.SoLo + ".");
 
-                    TruTon(db, dong.MaLo, dong.SoLuong);
-                    phieu.ChiTietXuatHuys.Add(chiTiet);
+                    const string sqlChiTiet = @"
+                        INSERT INTO dbo.ChiTietXuatHuy (MaPhieuHuy, MaLo, SoLuong, GiaNhap, LyDo)
+                        VALUES (@MaPhieuHuy, @MaLo, @SoLuong, @GiaNhap, @LyDo)";
+                    DataProvider.Instance.ExecuteNonQuery(conn, tran, sqlChiTiet,
+                        new SqlParameter("@MaPhieuHuy", maPhieuHuy),
+                        new SqlParameter("@MaLo", dong.MaLo),
+                        new SqlParameter("@SoLuong", dong.SoLuong),
+                        new SqlParameter("@GiaNhap", dong.GiaNhap),
+                        new SqlParameter("@LyDo", dong.LyDo));
                 }
-
-                db.PhieuXuatHuys.InsertOnSubmit(phieu);
-                db.SubmitChanges();
-            }
+            });
         }
 
-        private static void TruTon(VPharmaDataContext db, int maLo, int soLuong)
+        // Từ số phiếu lớn nhất (hoặc NULL khi chưa có phiếu) tạo số kế tiếp: XH00001, XH00002...
+        private static string TaoSoPhieuKeTiep(object soLonNhat)
         {
-            LoHang lo = (from l in db.LoHangs
-                         where l.MaLo == maLo
-                         select l).Single<LoHang>();
+            if (soLonNhat == null || soLonNhat == DBNull.Value)
+                return TienToSoPhieu + 1.ToString("D5");
 
-          
-            if (lo.SoLuongTon < soLuong)
-                throw new InvalidOperationException("Số lượng hủy vượt quá tồn của lô.");
+            int so = int.Parse(Convert.ToString(soLonNhat).Substring(TienToSoPhieu.Length));
+            return TienToSoPhieu + (so + 1).ToString("D5");
+        }
 
-            lo.SoLuongTon -= soLuong;
+        private static LoHangDTO MapLoHang(DataRow row)
+        {
+            return new LoHangDTO
+            {
+                MaLo = Convert.ToInt32(row["MaLo"]),
+                SoLo = Convert.ToString(row["SoLo"]),
+                TenSanPham = Convert.ToString(row["TenSanPham"]),
+                HanSuDung = Convert.ToDateTime(row["HanSuDung"]),
+                GiaNhap = Convert.ToDecimal(row["GiaNhap"]),
+                SoLuongTon = Convert.ToInt32(row["SoLuongTon"])
+            };
         }
     }
 }
