@@ -1,4 +1,4 @@
-namespace VPharma.GUI
+namespace VPharma.GUI.SanPham
 {
     partial class FrmDanhMuc
     {

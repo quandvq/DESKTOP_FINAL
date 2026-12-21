@@ -5,7 +5,7 @@ using System.Windows.Forms;
 using VPharma.BLL;
 using VPharma.DTO;
 
-namespace VPharma.GUI
+namespace VPharma.GUI.SanPham
 {
     public partial class FrmDanhMuc : ModuleFormBase
     {
