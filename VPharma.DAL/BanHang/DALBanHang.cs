@@ -1,7 +1,6 @@
 ﻿// Lớp truy cập dữ liệu BanHangDAL
 // Chức năng:
-// - Lấy danh sách sản phẩm đang kinh doanh để nạp gợi ý tìm kiếm.
-// - Tìm lô hàng để bán theo nguyên tắc FEFO và tìm/thêm khách hàng theo số điện thoại.
+// - Tìm lô hàng để bán theo nguyên tắc FEFO và tìm khách hàng theo số điện thoại.
 // - Lưu hóa đơn trong một giao dịch: sinh số hóa đơn, thêm hóa đơn và chi tiết, trừ tồn lô,
 //   cộng điểm khách hàng, tăng lượt dùng voucher.
 // - Mọi lệnh SQL chạy qua DataProvider.
@@ -10,6 +9,7 @@ using System;
 using System.Collections.Generic;
 using System.Data;
 using System.Data.SqlClient;
+using VPharma.DTO;
 using VPharma.DTO.BanHang;
 
 namespace VPharma.DAL.BanHang
@@ -17,18 +17,6 @@ namespace VPharma.DAL.BanHang
     // Lớp truy cập dữ liệu cho màn hình Bán hàng.
     public class BanHangDAL
     {
-        // Lấy danh sách tên và mã vạch sản phẩm đang kinh doanh để nạp gợi ý tìm kiếm.
-        public DataTable LayDanhSachSanPham()
-        {
-            const string sql = @"
-                SELECT TenSanPham, MaVach
-                FROM dbo.SanPham
-                WHERE TrangThai = N'Đang kinh doanh'
-                ORDER BY TenSanPham";
-
-            return DataProvider.Instance.ExecuteQuery(sql);
-        }
-
         // Lấy lô hàng bán theo nguyên tắc FEFO (hạn sử dụng gần nhất, còn hạn, tồn > 0).
         public DataTable TimSanPhamFEFO(string tuKhoa)
         {
@@ -41,10 +29,98 @@ namespace VPharma.DAL.BanHang
                 WHERE sp.TrangThai = N'Đang kinh doanh'
                   AND l.SoLuongTon > 0
                   AND l.HanSuDung >= CAST(GETDATE() AS DATE)
-                  AND (sp.MaVach = @kw OR sp.TenSanPham LIKE N'%' + @kw + N'%')
+                  AND (sp.MaVach = @kw OR sp.TenSanPham COLLATE Latin1_General_CI_AI LIKE N'%' + @kw + N'%')
                 ORDER BY l.HanSuDung ASC, l.MaLo ASC";
 
             return DataProvider.Instance.ExecuteQuery(sql, new SqlParameter("@kw", tuKhoa));
+        }
+
+        // Lô FEFO (hạn gần nhất, còn tồn, còn hạn) của đúng một sản phẩm: dùng khi chọn từ danh sách gợi ý.
+        public DataTable TimSanPhamFEFOTheoMa(int maSanPham)
+        {
+            const string sql = @"
+                SELECT TOP 1
+                    sp.MaSanPham, sp.MaVach, sp.TenSanPham, sp.GiaBan, sp.LaThuocKeDon,
+                    l.MaLo, l.SoLo, l.HanSuDung, l.SoLuongTon
+                FROM dbo.SanPham sp
+                INNER JOIN dbo.LoHang l ON sp.MaSanPham = l.MaSanPham
+                WHERE sp.MaSanPham = @MaSP
+                  AND sp.TrangThai = @TrangThaiDangKD
+                  AND l.SoLuongTon > 0
+                  AND l.HanSuDung >= @Ngay
+                ORDER BY l.HanSuDung ASC, l.MaLo ASC";
+
+            return DataProvider.Instance.ExecuteQuery(sql,
+                new SqlParameter("@MaSP", SqlDbType.Int) { Value = maSanPham },
+                new SqlParameter("@TrangThaiDangKD", SqlDbType.NVarChar, 20) { Value = AppConstants.TrangThaiDangKinhDoanh },
+                new SqlParameter("@Ngay", SqlDbType.Date) { Value = DateTime.Today });
+        }
+
+        // Gợi ý sản phẩm khi gõ: khớp ở bất kỳ vị trí nào trong tên (không phân biệt hoa thường, có dấu / không dấu)
+        // hoặc phần đầu mã vạch. Chỉ sản phẩm đang kinh doanh còn lô còn hạn, còn tồn.
+        // Tên bắt đầu bằng từ khóa xếp trước. tuKhoa đã được BLL thoát ký tự đại diện của LIKE.
+        public DataTable GoiYSanPham(string tuKhoa, int soDong)
+        {
+            const string sql = @"
+                SELECT TOP (@SoDong)
+                    sp.MaSanPham, sp.MaVach, sp.TenSanPham, sp.GiaBan, sp.LaThuocKeDon,
+                    SUM(l.SoLuongTon) AS TonBanDuoc,
+                    MIN(l.HanSuDung) AS HanGanNhat
+                FROM dbo.SanPham sp
+                INNER JOIN dbo.LoHang l ON l.MaSanPham = sp.MaSanPham
+                WHERE sp.TrangThai = @TrangThaiDangKD
+                  AND l.SoLuongTon > 0
+                  AND l.HanSuDung >= @Ngay
+                  AND (sp.TenSanPham COLLATE Latin1_General_CI_AI LIKE N'%' + @kw + N'%'
+                       OR sp.MaVach LIKE @kw + '%')
+                GROUP BY sp.MaSanPham, sp.MaVach, sp.TenSanPham, sp.GiaBan, sp.LaThuocKeDon
+                ORDER BY CASE WHEN sp.TenSanPham COLLATE Latin1_General_CI_AI LIKE @kw + N'%' THEN 0 ELSE 1 END,
+                         sp.TenSanPham";
+
+            return DataProvider.Instance.ExecuteQuery(sql,
+                new SqlParameter("@kw", SqlDbType.NVarChar, 200) { Value = tuKhoa },
+                new SqlParameter("@SoDong", SqlDbType.Int) { Value = soDong },
+                new SqlParameter("@TrangThaiDangKD", SqlDbType.NVarChar, 20) { Value = AppConstants.TrangThaiDangKinhDoanh },
+                new SqlParameter("@Ngay", SqlDbType.Date) { Value = DateTime.Today });
+        }
+
+        // Đầu hóa đơn để in, kèm tên / địa chỉ nhà thuốc (ThamSoHeThong). Truyền mã hoặc số hóa đơn.
+        public DataTable LayDauHoaDonDeIn(int? maHoaDon, string soHoaDon)
+        {
+            const string sql = @"
+                SELECT hd.MaHoaDon, hd.SoHoaDon, hd.NgayLap,
+                       nv.HoTen AS TenNhanVien, kh.HoTen AS TenKhachHang, kh.SoDienThoai,
+                       hd.TongTienHang, hd.TienGiamKhuyenMai, km.TenKhuyenMai,
+                       hd.TienGiamVoucher, vc.MaCode,
+                       hd.TongThanhToan, hd.PhuongThucTT, hd.TienKhachDua, hd.TienThoi, hd.DiemCong, hd.TrangThai,
+                       (SELECT GiaTri FROM dbo.ThamSoHeThong WHERE MaThamSo = 'TEN_NHA_THUOC') AS TenNhaThuoc,
+                       (SELECT GiaTri FROM dbo.ThamSoHeThong WHERE MaThamSo = 'DIA_CHI_NHA_THUOC') AS DiaChiNhaThuoc
+                FROM dbo.HoaDon hd
+                INNER JOIN dbo.NhanVien nv ON nv.MaNhanVien = hd.MaNhanVien
+                LEFT JOIN dbo.KhachHang kh ON kh.MaKhachHang = hd.MaKhachHang
+                LEFT JOIN dbo.KhuyenMai km ON km.MaKhuyenMai = hd.MaKhuyenMai
+                LEFT JOIN dbo.Voucher vc ON vc.MaVoucher = hd.MaVoucher
+                WHERE (@MaHD IS NOT NULL AND hd.MaHoaDon = @MaHD)
+                   OR (@SoHD IS NOT NULL AND hd.SoHoaDon = @SoHD)";
+
+            return DataProvider.Instance.ExecuteQuery(sql,
+                new SqlParameter("@MaHD", SqlDbType.Int) { Value = (object)maHoaDon ?? DBNull.Value },
+                new SqlParameter("@SoHD", SqlDbType.VarChar, 30) { Value = (object)soHoaDon ?? DBNull.Value });
+        }
+
+        // Các dòng của hóa đơn để in, theo thứ tự đã bán.
+        public DataTable LayDongHoaDonDeIn(int maHoaDon)
+        {
+            const string sql = @"
+                SELECT sp.TenSanPham, l.SoLo, ct.SoLuong, ct.DonGia, ct.TienGiam, ct.ThanhTien
+                FROM dbo.ChiTietHoaDon ct
+                INNER JOIN dbo.LoHang l ON l.MaLo = ct.MaLo
+                INNER JOIN dbo.SanPham sp ON sp.MaSanPham = l.MaSanPham
+                WHERE ct.MaHoaDon = @MaHD
+                ORDER BY ct.MaCTHD";
+
+            return DataProvider.Instance.ExecuteQuery(sql,
+                new SqlParameter("@MaHD", SqlDbType.Int) { Value = maHoaDon });
         }
 
         // Tìm khách hàng theo số điện thoại.
@@ -101,12 +177,13 @@ namespace VPharma.DAL.BanHang
                     new SqlParameter("@ThoiDiemXN", hd.ThoiDiemXacNhan)));
 
                 // 3. Trừ tồn đúng lô rồi thêm chi tiết; lô không đủ tồn thì hủy cả giao dịch.
+                // ThanhTien là cột tính toán PERSISTED (SoLuong * DonGia - TienGiam) nên không ghi vào.
                 const string sqlTruLo = @"
                     UPDATE dbo.LoHang SET SoLuongTon = SoLuongTon - @SL
                     WHERE MaLo = @MaLo AND SoLuongTon >= @SL";
                 const string sqlCT = @"
-                    INSERT INTO dbo.ChiTietHoaDon (MaHoaDon, MaLo, SoLuong, DonGia, TienGiam, ThanhTien, SoLuongDaTra)
-                    VALUES (@MaHD, @MaLo, @SL, @DonGia, @Giam, @ThanhTien, 0)";
+                    INSERT INTO dbo.ChiTietHoaDon (MaHoaDon, MaLo, SoLuong, DonGia, TienGiam, SoLuongDaTra)
+                    VALUES (@MaHD, @MaLo, @SL, @DonGia, @Giam, 0)";
 
                 foreach (var item in items)
                 {
@@ -121,8 +198,7 @@ namespace VPharma.DAL.BanHang
                         new SqlParameter("@MaLo", item.MaLo),
                         new SqlParameter("@SL", item.SoLuong),
                         new SqlParameter("@DonGia", item.DonGia),
-                        new SqlParameter("@Giam", item.GiamGiaDong),
-                        new SqlParameter("@ThanhTien", item.ThanhTien));
+                        new SqlParameter("@Giam", item.GiamGiaDong));
                 }
 
                 // 4. Cộng điểm khách hàng (10.000đ = 1 điểm).
@@ -144,24 +220,6 @@ namespace VPharma.DAL.BanHang
             });
 
             return soHoaDon;
-        }
-
-        // Thêm khách hàng mới vào bảng KhachHang, trả về MaKhachHang vừa tạo.
-        public int ThemKhachHang(string hoTen, string sdt)
-        {
-            const string sqlCheck = "SELECT COUNT(1) FROM dbo.KhachHang WHERE SoDienThoai = @sdt";
-            int daTonTai = Convert.ToInt32(DataProvider.Instance.ExecuteScalar(sqlCheck, new SqlParameter("@sdt", sdt)));
-            if (daTonTai > 0)
-                throw new Exception("Số điện thoại này đã tồn tại trong hệ thống!");
-
-            const string sqlInsert = @"
-                INSERT INTO dbo.KhachHang (HoTen, SoDienThoai, DiemTichLuy)
-                VALUES (@hoTen, @sdt, 0);
-                SELECT CAST(SCOPE_IDENTITY() AS INT);";
-
-            return Convert.ToInt32(DataProvider.Instance.ExecuteScalar(sqlInsert,
-                new SqlParameter("@hoTen", hoTen),
-                new SqlParameter("@sdt", sdt)));
         }
     }
 }

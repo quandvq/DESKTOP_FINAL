@@ -313,6 +313,7 @@ namespace VPharma.GUI.BanHang
             this.btnInLai.Size = new System.Drawing.Size(150, 40);
             this.btnInLai.TabIndex = 1;
             this.btnInLai.Text = "In lại hóa đơn";
+            this.btnInLai.Click += new System.EventHandler(this.btnInLai_Click);
             //
             // btnGuiYeuCauHuy
             //

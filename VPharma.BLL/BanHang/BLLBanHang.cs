@@ -13,12 +13,99 @@ namespace VPharma.BLL.BanHang
         private readonly BanHangDAL _dal = new BanHangDAL();
         private readonly KhuyenMaiDAL _kmDal = new KhuyenMaiDAL();
 
-        // Lấy danh sách sản phẩm đang kinh doanh để nạp gợi ý tìm kiếm
-        public DataTable LayDanhSachSanPham() => _dal.LayDanhSachSanPham();
+        // ===== In hóa đơn =====
+        public HoaDonInDTO LayHoaDonDeIn(string soHoaDon)
+        {
+            return TaoHoaDonIn(_dal.LayDauHoaDonDeIn(null, soHoaDon));
+        }
+
+        public HoaDonInDTO LayHoaDonDeIn(int maHoaDon)
+        {
+            return TaoHoaDonIn(_dal.LayDauHoaDonDeIn(maHoaDon, null));
+        }
+
+        private HoaDonInDTO TaoHoaDonIn(DataTable dtDau)
+        {
+            if (dtDau.Rows.Count == 0) return null;
+            DataRow r = dtDau.Rows[0];
+            var hd = new HoaDonInDTO
+            {
+                TenNhaThuoc = r["TenNhaThuoc"] == DBNull.Value ? "Nhà thuốc V-Pharma" : r["TenNhaThuoc"].ToString(),
+                DiaChiNhaThuoc = r["DiaChiNhaThuoc"] == DBNull.Value ? null : r["DiaChiNhaThuoc"].ToString(),
+                MaHoaDon = (int)r["MaHoaDon"],
+                SoHoaDon = r["SoHoaDon"].ToString(),
+                NgayLap = (DateTime)r["NgayLap"],
+                TenNhanVien = r["TenNhanVien"].ToString(),
+                TenKhachHang = r["TenKhachHang"] == DBNull.Value ? null : r["TenKhachHang"].ToString(),
+                SoDienThoaiKhach = r["SoDienThoai"] == DBNull.Value ? null : r["SoDienThoai"].ToString(),
+                TongTienHang = Convert.ToDecimal(r["TongTienHang"]),
+                TienGiamKhuyenMai = Convert.ToDecimal(r["TienGiamKhuyenMai"]),
+                TenKhuyenMai = r["TenKhuyenMai"] == DBNull.Value ? null : r["TenKhuyenMai"].ToString(),
+                TienGiamVoucher = Convert.ToDecimal(r["TienGiamVoucher"]),
+                MaVoucher = r["MaCode"] == DBNull.Value ? null : r["MaCode"].ToString(),
+                TongThanhToan = Convert.ToDecimal(r["TongThanhToan"]),
+                PhuongThucTT = r["PhuongThucTT"].ToString(),
+                TienKhachDua = Convert.ToDecimal(r["TienKhachDua"]),
+                TienThoi = Convert.ToDecimal(r["TienThoi"]),
+                DiemCong = Convert.ToInt32(r["DiemCong"]),
+                TrangThai = r["TrangThai"].ToString()
+            };
+
+            foreach (DataRow d in _dal.LayDongHoaDonDeIn(hd.MaHoaDon).Rows)
+            {
+                hd.Dong.Add(new HoaDonInDongDTO
+                {
+                    TenSanPham = d["TenSanPham"].ToString(),
+                    SoLo = d["SoLo"].ToString(),
+                    SoLuong = Convert.ToInt32(d["SoLuong"]),
+                    DonGia = Convert.ToDecimal(d["DonGia"]),
+                    TienGiam = Convert.ToDecimal(d["TienGiam"]),
+                    ThanhTien = Convert.ToDecimal(d["ThanhTien"])
+                });
+            }
+            return hd;
+        }
+
+        // Số dòng tối đa của danh sách gợi ý khi gõ tìm sản phẩm.
+        public const int SO_DONG_GOI_Y = 10;
+
+        // Gợi ý sản phẩm khi gõ (từ 2 ký tự). Thoát ký tự đại diện của LIKE để gõ "%" hay "_" vẫn tìm đúng chữ đó.
+        public List<GoiYSanPhamDTO> GoiYSanPham(string tuKhoa)
+        {
+            var ds = new List<GoiYSanPhamDTO>();
+            tuKhoa = (tuKhoa ?? "").Trim();
+            if (tuKhoa.Length < 2) return ds;
+
+            string kw = tuKhoa.Replace("[", "[[]").Replace("%", "[%]").Replace("_", "[_]");
+            foreach (DataRow r in _dal.GoiYSanPham(kw, SO_DONG_GOI_Y).Rows)
+            {
+                ds.Add(new GoiYSanPhamDTO
+                {
+                    MaSanPham = (int)r["MaSanPham"],
+                    MaVach = r["MaVach"].ToString(),
+                    TenSanPham = r["TenSanPham"].ToString(),
+                    GiaBan = (decimal)r["GiaBan"],
+                    LaThuocKeDon = (bool)r["LaThuocKeDon"],
+                    TonBanDuoc = Convert.ToInt32(r["TonBanDuoc"]),
+                    HanGanNhat = (DateTime)r["HanGanNhat"]
+                });
+            }
+            return ds;
+        }
+
+        // Thêm đúng sản phẩm đã chọn trong danh sách gợi ý (lô FEFO của sản phẩm đó).
+        public GioHangItemDTO TimSanPhamThemVaoGio(int maSanPham)
+        {
+            return TaoDongGioHang(_dal.TimSanPhamFEFOTheoMa(maSanPham));
+        }
 
         public GioHangItemDTO TimSanPhamThemVaoGio(string tuKhoa)
         {
-            DataTable dt = _dal.TimSanPhamFEFO(tuKhoa);
+            return TaoDongGioHang(_dal.TimSanPhamFEFO(tuKhoa));
+        }
+
+        private GioHangItemDTO TaoDongGioHang(DataTable dt)
+        {
             if (dt.Rows.Count == 0) return null;
 
             DataRow r = dt.Rows[0];
@@ -115,16 +202,6 @@ namespace VPharma.BLL.BanHang
         }
 
         public DataTable TimKhachHang(string sdt) => _dal.TimKhachHangTheoSDT(sdt);
-
-        public int ThemKhachHang(string hoTen, string sdt)
-        {
-            if (string.IsNullOrWhiteSpace(sdt))
-                throw new Exception("Vui lòng nhập số điện thoại!");
-            if (string.IsNullOrWhiteSpace(hoTen))
-                hoTen = "Khách hàng " + sdt;
-
-            return _dal.ThemKhachHang(hoTen.Trim(), sdt.Trim());
-        }
 
         public string ThanhToan(HoaDonDTO hd, List<GioHangItemDTO> gioHang)
         {

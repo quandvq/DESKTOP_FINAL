@@ -1,7 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
-using System.Data;
-using System.Drawing;
+using System.Globalization;
 using System.Linq;
 using System.Windows.Forms;
 using VPharma.BLL.BanHang;
@@ -14,15 +13,13 @@ namespace VPharma.GUI.BanHang
     {
         private readonly BanHangBLL _bll = new BanHangBLL();
         private readonly List<GioHangItemDTO> _gioHang = new List<GioHangItemDTO>();
-        private readonly ListBox _lstGoiY = new ListBox();
-        private DataTable _dtDanhSachSP;
-
         private int _maNhanVienHienTai;
         private int? _maKhachHang = null;
         private VoucherDTO _voucherApDung = null;
         private decimal _tienGiamVoucher = 0;
         private int? _maKMDon = null;
         private decimal _tienGiamKMDon = 0;
+        private string _soHoaDonVuaLap = null;      // hóa đơn thanh toán gần nhất trong phiên, để nút In hóa đơn in lại
 
         public FrmBanHang(int maNhanVien)
         {
@@ -30,103 +27,6 @@ namespace VPharma.GUI.BanHang
             _maNhanVienHienTai = maNhanVien;
             this.KeyPreview = true;
             this.KeyDown += (s, e) => { if (e.KeyCode == Keys.F9) btnThanhToan.PerformClick(); };
-            this.Load += FrmBanHang_Load;
-        }
-
-        private void FrmBanHang_Load(object sender, EventArgs e)
-        {
-            NapGoiYTimKiemSanPham();
-        }
-
-        // Cấu hình ListBox danh sách gợi ý thả xuống ngay dưới ô txtTimSP
-        private void NapGoiYTimKiemSanPham()
-        {
-            try
-            {
-                _dtDanhSachSP = _bll.LayDanhSachSanPham();
-            }
-            catch
-            {
-                _dtDanhSachSP = new DataTable();
-            }
-
-            txtTimSP.AutoCompleteMode = AutoCompleteMode.None;
-
-            _lstGoiY.Visible = false;
-            _lstGoiY.Font = ThemeManager.BodyFont;
-            _lstGoiY.Height = 180;
-            _lstGoiY.Width = txtTimSP.Width;
-            _lstGoiY.IntegralHeight = false;
-
-            if (!this.Controls.Contains(_lstGoiY))
-            {
-                this.Controls.Add(_lstGoiY);
-                _lstGoiY.BringToFront();
-            }
-
-            txtTimSP.TextChanged += TxtTimSP_TextChanged;
-            txtTimSP.Leave += (s, e) =>
-            {
-                if (!_lstGoiY.Focused) _lstGoiY.Visible = false;
-            };
-
-            _lstGoiY.Click += (s, e) => ChonSanPhamTuGoiY();
-            _lstGoiY.KeyDown += (s, e) =>
-            {
-                if (e.KeyCode == Keys.Enter)
-                {
-                    e.SuppressKeyPress = true;
-                    ChonSanPhamTuGoiY();
-                }
-                else if (e.KeyCode == Keys.Escape)
-                {
-                    _lstGoiY.Visible = false;
-                    txtTimSP.Focus();
-                }
-            };
-        }
-
-        private void TxtTimSP_TextChanged(object sender, EventArgs e)
-        {
-            string kw = txtTimSP.Text.Trim().ToLower();
-            if (string.IsNullOrEmpty(kw) || _dtDanhSachSP == null || _dtDanhSachSP.Rows.Count == 0)
-            {
-                _lstGoiY.Visible = false;
-                return;
-            }
-
-            var ketQua = _dtDanhSachSP.AsEnumerable()
-                .Where(r =>
-                    (r.Table.Columns.Contains("TenSanPham") && r["TenSanPham"] != DBNull.Value && r["TenSanPham"].ToString().ToLower().Contains(kw)) ||
-                    (r.Table.Columns.Contains("MaVach") && r["MaVach"] != DBNull.Value && r["MaVach"].ToString().ToLower().Contains(kw)))
-                .Select(r => r["TenSanPham"].ToString())
-                .Distinct()
-                .Take(15)
-                .ToList();
-
-            if (ketQua.Count == 0)
-            {
-                _lstGoiY.Visible = false;
-                return;
-            }
-
-            Point viTri = this.PointToClient(txtTimSP.Parent.PointToScreen(
-                new Point(txtTimSP.Left, txtTimSP.Bottom + 2)));
-            _lstGoiY.Location = viTri;
-            _lstGoiY.Width = txtTimSP.Width;
-
-            _lstGoiY.DataSource = null;
-            _lstGoiY.DataSource = ketQua;
-            _lstGoiY.BringToFront();
-            _lstGoiY.Visible = true;
-        }
-
-        private void ChonSanPhamTuGoiY()
-        {
-            if (_lstGoiY.SelectedItem == null) return;
-            txtTimSP.Text = _lstGoiY.SelectedItem.ToString();
-            _lstGoiY.Visible = false;
-            btnThemSP.PerformClick();
         }
 
         // Đánh dấu tên sản phẩm kê đơn trong lưới; phần đuôi này được vẽ thành badge "Kê đơn".
@@ -134,6 +34,7 @@ namespace VPharma.GUI.BanHang
 
         protected override void ApplyTheme()
         {
+            // Số tiền khách phải trả: chữ lớn màu Primary; tiền thối là ô chỉ đọc (nền HeaderBackground).
             lblKhachPhaiTra.Font = ThemeManager.AmountFont;
             lblKhachPhaiTra.ForeColor = ThemeManager.Primary;
             lblKhachPhaiTraTitle.ForeColor = ThemeManager.TextMain;
@@ -142,13 +43,14 @@ namespace VPharma.GUI.BanHang
             lblTienThoi.BackColor = ThemeManager.HeaderBackground;
             lblTienThoi.Font = ThemeManager.BodyBoldFont;
 
-            UiHelpers.DatGoiY(txtTimSP, "Quét mã vạch hoặc gõ tên sản phẩm (Enter để thêm)");
+            UiHelpers.DatGoiY(txtTimSP, "Quét mã vạch hoặc gõ tên sản phẩm (↑↓ chọn gợi ý, Enter để thêm)");
             UiHelpers.DatGoiY(txtSDTKH, "Số điện thoại");
             UiHelpers.DatGoiY(txtMaVoucher, "Mã voucher");
 
             ToMauNutPhuongThuc();
         }
 
+        // Tiền mặt / Chuyển khoản là 2 nút chọn một: nút đang chọn nền Tonal viền Primary, nút còn lại kiểu Secondary.
         private void ToMauNutPhuongThuc()
         {
             ToMauNutChon(rdoTienMat);
@@ -173,6 +75,7 @@ namespace VPharma.GUI.BanHang
             ToMauNutPhuongThuc();
         }
 
+        // Hộp kê đơn: Chú ý khi chưa xác nhận; Tốt kèm giờ xác nhận khi đã tích.
         private void chkXacNhanKeDon_CheckedChanged(object sender, EventArgs e)
         {
             CapNhatHopKeDon();
@@ -193,6 +96,7 @@ namespace VPharma.GUI.BanHang
             }
         }
 
+        // Cột Sản phẩm: vẽ tên rồi badge "Kê đơn" (mức Chú ý) ngay sau tên.
         private void dgvGioHang_CellPainting(object sender, DataGridViewCellPaintingEventArgs e)
         {
             if (e.RowIndex < 0 || e.ColumnIndex != 0) return;
@@ -203,6 +107,7 @@ namespace VPharma.GUI.BanHang
             e.PaintBackground(e.CellBounds, true);
             bool dangChon = (e.State & DataGridViewElementStates.Selected) != 0;
             var mauChu = dangChon ? e.CellStyle.SelectionForeColor : e.CellStyle.ForeColor;
+            // Chừa chỗ cho badge ở bên phải; tên dài thì cắt bằng dấu "…".
             const int RONG_BADGE = 66;
             int rongToiDa = Math.Max(20, e.CellBounds.Width - 6 - RONG_BADGE - 8);
             int rongTen = Math.Min(rongToiDa, TextRenderer.MeasureText(e.Graphics, ten, e.CellStyle.Font,
@@ -218,7 +123,7 @@ namespace VPharma.GUI.BanHang
                 System.Drawing.ContentAlignment.MiddleLeft, 8);
             e.Handled = true;
         }
-
+        // Bấm nút quét: đưa con trỏ về ô tìm sản phẩm để nhận mã từ máy quét.
         private void btnScan_Click(object sender, EventArgs e)
         {
             txtTimSP.Focus();
@@ -226,22 +131,12 @@ namespace VPharma.GUI.BanHang
 
         private void txtTimSP_KeyDown(object sender, KeyEventArgs e)
         {
-            if (e.KeyCode == Keys.Down && _lstGoiY.Visible && _lstGoiY.Items.Count > 0)
-            {
-                e.SuppressKeyPress = true;
-                _lstGoiY.Focus();
-                _lstGoiY.SelectedIndex = 0;
-                return;
-            }
-            if (e.KeyCode == Keys.Escape && _lstGoiY.Visible)
-            {
-                _lstGoiY.Visible = false;
-                return;
-            }
+            // Danh sách gợi ý đang mở thì ↑/↓/Enter/Esc thuộc về danh sách.
+            if (goiYSanPham.XuLyPhim(e)) return;
+
             if (e.KeyCode == Keys.Enter)
             {
                 e.SuppressKeyPress = true;
-                _lstGoiY.Visible = false;
                 btnThemSP.PerformClick();
             }
         }
@@ -251,7 +146,48 @@ namespace VPharma.GUI.BanHang
             string kw = txtTimSP.Text.Trim();
             if (string.IsNullOrEmpty(kw)) return;
 
-            var sp = _bll.TimSanPhamThemVaoGio(kw);
+            ThemVaoGio(_bll.TimSanPhamThemVaoGio(kw));
+        }
+
+        // ===== Gợi ý sản phẩm khi gõ =====
+        private static readonly CultureInfo ViVN = new CultureInfo("vi-VN");
+
+        private void goiYSanPham_TimGoiY(object sender, VGoiYTimEventArgs e)
+        {
+            try
+            {
+                e.KetQua = _bll.GoiYSanPham(e.TuKhoa).Select(sp => new VGoiYMuc
+                {
+                    Ten = sp.TenSanPham,
+                    MoTa = sp.MaVach + "  ·  Tồn " + sp.TonBanDuoc.ToString("N0", ViVN)
+                           + "  ·  HSD gần nhất " + sp.HanGanNhat.ToString("dd/MM/yyyy"),
+                    GiaTri = sp.GiaBan.ToString("N0", ViVN) + " ₫",
+                    Nhan = sp.LaThuocKeDon ? "Kê đơn" : null,
+                    Tag = sp.MaSanPham
+                }).ToList();
+            }
+            catch (Exception)
+            {
+                // Lỗi khi đang gõ thì chỉ không hiện gợi ý; Enter vẫn tìm theo cách cũ và báo lỗi nếu có.
+                e.KetQua = new List<VGoiYMuc>();
+            }
+        }
+
+        private void goiYSanPham_DaChon(object sender, VGoiYChonEventArgs e)
+        {
+            try
+            {
+                ThemVaoGio(_bll.TimSanPhamThemVaoGio((int)e.Muc.Tag));
+            }
+            catch (Exception ex)
+            {
+                UiHelpers.ShowError("Không thêm được sản phẩm: " + ex.Message);
+            }
+        }
+
+        // Thêm một dòng vào giỏ (lô FEFO); lô đã có trong giỏ thì tăng số lượng.
+        private void ThemVaoGio(GioHangItemDTO sp)
+        {
             if (sp == null)
             {
                 MessageBox.Show("Không tìm thấy sản phẩm còn hạn/tồn kho!", "Thông báo", MessageBoxButtons.OK, MessageBoxIcon.Warning);
@@ -275,76 +211,69 @@ namespace VPharma.GUI.BanHang
             }
 
             txtTimSP.Clear();
-            _lstGoiY.Visible = false;
             CapNhatGiaoDienGioHang();
         }
 
         private void btnTimKH_Click(object sender, EventArgs e)
         {
-            lblTenKH.Visible = true;
-            lblTenKH.AutoSize = true;
-            lblTenKH.BringToFront();
-
-            string sdt = txtSDTKH.Text.Trim();
-            if (string.IsNullOrEmpty(sdt))
+            var dt = _bll.TimKhachHang(txtSDTKH.Text.Trim());
+            if (dt.Rows.Count > 0)
+            {
+                _maKhachHang = (int)dt.Rows[0]["MaKhachHang"];
+                lblTenKH.Text = $"{dt.Rows[0]["HoTen"]} · {dt.Rows[0]["DiemTichLuy"]} điểm tích lũy";
+            }
+            else
             {
                 _maKhachHang = null;
-                lblTenKH.ForeColor = Color.Red;
-                lblTenKH.Text = "Tìm thất bại: Vui lòng nhập số điện thoại!";
-                return;
-            }
-
-            try
-            {
-                var dt = _bll.TimKhachHang(sdt);
-                if (dt.Rows.Count > 0)
-                {
-                    _maKhachHang = (int)dt.Rows[0]["MaKhachHang"];
-                    lblTenKH.ForeColor = Color.Green;
-                    lblTenKH.Text = $"Tìm thấy: {dt.Rows[0]["HoTen"]} · {dt.Rows[0]["DiemTichLuy"]} điểm tích lũy";
-                }
-                else
-                {
-                    _maKhachHang = null;
-                    lblTenKH.ForeColor = Color.Red;
-                    lblTenKH.Text = "Không tìm thấy khách hàng với SĐT này (Khách lẻ)";
-                }
-            }
-            catch (Exception ex)
-            {
-                _maKhachHang = null;
-                lblTenKH.ForeColor = Color.Red;
-                lblTenKH.Text = "Tìm thất bại: " + ex.Message;
+                lblTenKH.Text = "Khách lẻ (không tìm thấy SĐT)";
             }
         }
 
+        // "+ Khách mới": thêm nhanh khách (điền sẵn SĐT đang gõ) rồi gán luôn cho đơn hiện tại.
         private void btnKhachMoi_Click(object sender, EventArgs e)
         {
-            lblTenKH.Visible = true;
-            lblTenKH.AutoSize = true;
-            lblTenKH.BringToFront();
-
-            string sdt = txtSDTKH.Text.Trim();
-            if (string.IsNullOrEmpty(sdt))
+            using (var frm = new FrmKhachMoi(txtSDTKH.Text))
             {
-                lblTenKH.ForeColor = Color.Red;
-                lblTenKH.Text = "Thêm thất bại: Vui lòng nhập số điện thoại!";
+                if (frm.ShowDialog(FindForm()) != DialogResult.OK || frm.KhachMoi == null) return;
+
+                var kh = frm.KhachMoi;
+                _maKhachHang = kh.MaKhachHang;
+                txtSDTKH.Text = kh.SoDienThoai;
+                lblTenKH.Text = $"{kh.HoTen} · 0 điểm tích lũy";
+            }
+        }
+
+        // In hóa đơn vừa thanh toán. Đơn đang trong giỏ chưa có số hóa đơn nên phải thanh toán trước.
+        private void btnInHoaDon_Click(object sender, EventArgs e)
+        {
+            if (_gioHang.Count > 0)
+            {
+                UiHelpers.ShowWarning("Đơn hiện tại chưa thanh toán. Bấm Thanh toán (F9) trước, sau đó in hóa đơn.");
                 return;
             }
+            if (_soHoaDonVuaLap == null)
+            {
+                UiHelpers.ShowInfo("Chưa có hóa đơn nào được thanh toán trong phiên bán hàng này.");
+                return;
+            }
+            InHoaDon(_soHoaDonVuaLap);
+        }
 
+        private void InHoaDon(string soHoaDon)
+        {
             try
             {
-                string hoTen = "Khách hàng " + sdt;
-                int maKH = _bll.ThemKhachHang(hoTen, sdt);
-                _maKhachHang = maKH;
-
-                lblTenKH.ForeColor = Color.Green;
-                lblTenKH.Text = $"Thêm khách hàng thành công: {hoTen} · 0 điểm";
+                var hd = _bll.LayHoaDonDeIn(soHoaDon);
+                if (hd == null)
+                {
+                    UiHelpers.ShowWarning("Không tìm thấy hóa đơn " + soHoaDon + ".");
+                    return;
+                }
+                HoaDonIn.XemVaIn(FindForm(), hd, false);
             }
             catch (Exception ex)
             {
-                lblTenKH.ForeColor = Color.Red;
-                lblTenKH.Text = "Thêm thất bại: " + ex.Message;
+                UiHelpers.ShowError("Không in được hóa đơn: " + ex.Message);
             }
         }
 
@@ -390,6 +319,7 @@ namespace VPharma.GUI.BanHang
             CapNhatTongTien();
         }
 
+        // Tiêu đề cột và kiểu chữ: Lô dùng phông đơn cách, Thành tiền đậm.
         private void DatTieuDeCotGioHang()
         {
             if (dgvGioHang.Columns.Count < 6) return;
@@ -414,6 +344,7 @@ namespace VPharma.GUI.BanHang
             decimal tongHang = _gioHang.Sum(x => x.ThanhTien);
             var kmDon = _bll.TinhKMDonHangTotNhat(tongHang);
 
+            // Voucher không cộng dồn với KM đơn hàng
             if (_voucherApDung != null)
             {
                 _maKMDon = null;
@@ -481,8 +412,11 @@ namespace VPharma.GUI.BanHang
                 };
 
                 string soHD = _bll.ThanhToan(hd, _gioHang);
-                MessageBox.Show($"Thanh toán thành công! Số hóa đơn: {soHD}", "Thành công", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                _soHoaDonVuaLap = soHD;
                 btnDonMoi.PerformClick();
+                var chon = MessageBox.Show($"Thanh toán thành công! Số hóa đơn: {soHD}\n\nIn hóa đơn ngay?", "Thành công",
+                                           MessageBoxButtons.YesNo, MessageBoxIcon.Information);
+                if (chon == DialogResult.Yes) InHoaDon(soHD);
             }
             catch (Exception ex)
             {
@@ -499,9 +433,7 @@ namespace VPharma.GUI.BanHang
             txtSDTKH.Clear();
             txtMaVoucher.Clear();
             txtKhachDua.Clear();
-            lblTenKH.ForeColor = ThemeManager.TextMain;
             lblTenKH.Text = "Khách lẻ";
-            _lstGoiY.Visible = false;
             CapNhatGiaoDienGioHang();
         }
     }

@@ -12,6 +12,7 @@
 
         private void InitializeComponent()
         {
+            this.components = new System.ComponentModel.Container();
             this.tlpChinh = new System.Windows.Forms.TableLayoutPanel();
             this.pnlGioHang = new VPharma.GUI.VCard();
             this.dgvGioHang = new VPharma.GUI.VGrid();
@@ -20,6 +21,7 @@
             this.pnlTimSP = new VPharma.GUI.VInputPanel();
             this.txtTimSP = new System.Windows.Forms.TextBox();
             this.btnThemSP = new VPharma.GUI.VButton();
+            this.goiYSanPham = new VPharma.GUI.VGoiYTimKiem(this.components);
             this.pnlKeDon = new System.Windows.Forms.Panel();
             this.chkXacNhanKeDon = new System.Windows.Forms.CheckBox();
             this.pnlKeDonInfo = new VPharma.GUI.VInfoBox();
@@ -163,6 +165,12 @@
             this.btnThemSP.TabIndex = 2;
             this.btnThemSP.Text = "Thêm";
             this.btnThemSP.Click += new System.EventHandler(this.btnThemSP_Click);
+            // 
+            // goiYSanPham
+            // 
+            this.goiYSanPham.HopNhap = this.txtTimSP;
+            this.goiYSanPham.TimGoiY += new System.EventHandler<VPharma.GUI.VGoiYTimEventArgs>(this.goiYSanPham_TimGoiY);
+            this.goiYSanPham.DaChon += new System.EventHandler<VPharma.GUI.VGoiYChonEventArgs>(this.goiYSanPham_DaChon);
             //
             // pnlKeDon
             //
@@ -306,6 +314,7 @@
             this.btnKhachMoi.Size = new System.Drawing.Size(102, 36);
             this.btnKhachMoi.TabIndex = 2;
             this.btnKhachMoi.Text = "+ Khách mới";
+            this.btnKhachMoi.Click += new System.EventHandler(this.btnKhachMoi_Click);
             //
             // lblTenKH
             //
@@ -536,6 +545,7 @@
             this.btnInHoaDon.Size = new System.Drawing.Size(124, 40);
             this.btnInHoaDon.TabIndex = 12;
             this.btnInHoaDon.Text = "In hóa đơn";
+            this.btnInHoaDon.Click += new System.EventHandler(this.btnInHoaDon_Click);
             //
             // btnThanhToan
             //
@@ -587,6 +597,7 @@
         private VPharma.GUI.VInputPanel pnlTimSP;
         private System.Windows.Forms.TextBox txtTimSP;
         private VPharma.GUI.VButton btnThemSP;
+        private VPharma.GUI.VGoiYTimKiem goiYSanPham;
         private VPharma.GUI.VGrid dgvGioHang;
         private System.Windows.Forms.Panel pnlKeDon;
         private VPharma.GUI.VInfoBox pnlKeDonInfo;
