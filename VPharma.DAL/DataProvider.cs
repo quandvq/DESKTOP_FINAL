@@ -1,9 +1,3 @@
-// Lớp truy cập dữ liệu DataProvider
-// Chức năng:
-// - Là lớp duy nhất mở kết nối và chạy lệnh SQL tới cơ sở dữ liệu VPharmaDB.
-// - Đọc chuỗi kết nối "VPharmaConn" trong App.config của tầng giao diện.
-// - Chạy SELECT, INSERT/UPDATE/DELETE, lệnh trả một giá trị và nhóm lệnh trong một giao dịch.
-
 using System;
 using System.Configuration;
 using System.Data;
@@ -18,8 +12,6 @@ namespace VPharma.DAL
 
         private static readonly object _lock = new object();
         private static DataProvider _instance;
-
-        // Lấy thể hiện duy nhất của lớp truy cập dữ liệu.
         public static DataProvider Instance
         {
             get
