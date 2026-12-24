@@ -17,6 +17,8 @@ namespace VPharma.DAL
     {
         private const string TienToSoPhieu = "TH";
         private const string TenKhachLe = "Khách lẻ";
+        private const string SqlDemYeuCauHuyChoDuyet =
+            "SELECT COUNT(1) FROM dbo.YeuCauHuyHoaDon WHERE MaHoaDon = @MaHoaDon AND TrangThai = @ChoDuyet";
 
         // Giá trị tham số trong ThamSoHeThong; không có thì trả về giá trị mặc định.
         public string LayThamSo(string maThamSo, string macDinh)
@@ -38,6 +40,15 @@ namespace VPharma.DAL
             DataTable dt = DataProvider.Instance.ExecuteQuery(sql, new SqlParameter("@SoHoaDon", soHoaDon));
             if (dt.Rows.Count == 0) return null;
             return MapHoaDon(dt.Rows[0]);
+        }
+
+        // Hóa đơn đang có yêu cầu hủy chờ duyệt hay không.
+        public bool CoYeuCauHuyChoDuyet(int maHoaDon)
+        {
+            object soDong = DataProvider.Instance.ExecuteScalar(SqlDemYeuCauHuyChoDuyet,
+                new SqlParameter("@MaHoaDon", maHoaDon),
+                new SqlParameter("@ChoDuyet", AppConstants.TrangThaiChoDuyet));
+            return Convert.ToInt32(soDong) > 0;
         }
 
         // Chi tiết hóa đơn; đơn giá hoàn chia theo tỷ lệ số tiền khách thực trả sau mọi khoản giảm.
@@ -83,6 +94,9 @@ namespace VPharma.DAL
             string soPhieu = null;
             DataProvider.Instance.ExecuteTransaction((conn, tran) =>
             {
+                // 0. Khóa dòng hóa đơn đến hết giao dịch rồi kiểm tra lại, để máy khác không hủy cùng lúc.
+                KhoaVaKiemTraHoaDon(conn, tran, hd.MaHoaDon);
+
                 // 1. Sinh số phiếu trong giao dịch, khóa bảng để hai máy lưu cùng lúc không trùng số.
                 const string sqlSoLonNhat = "SELECT MAX(SoPhieu) FROM dbo.PhieuTraHang WITH (UPDLOCK, HOLDLOCK)";
                 soPhieu = TaoSoPhieuKeTiep(DataProvider.Instance.ExecuteScalar(conn, tran, sqlSoLonNhat));
@@ -155,6 +169,22 @@ namespace VPharma.DAL
                 }
             });
             return soPhieu;
+        }
+
+        // Khóa dòng hóa đơn; hóa đơn không còn "Đã thanh toán" hoặc đang chờ duyệt hủy thì ném lỗi để hoàn tác.
+        private static void KhoaVaKiemTraHoaDon(SqlConnection conn, SqlTransaction tran, int maHoaDon)
+        {
+            const string sqlKhoa = "SELECT TrangThai FROM dbo.HoaDon WITH (UPDLOCK, HOLDLOCK) WHERE MaHoaDon = @MaHoaDon";
+            object trangThai = DataProvider.Instance.ExecuteScalar(conn, tran, sqlKhoa,
+                new SqlParameter("@MaHoaDon", maHoaDon));
+            if (Convert.ToString(trangThai) != AppConstants.TrangThaiDaThanhToan)
+                throw new InvalidOperationException("Hóa đơn không còn ở trạng thái Đã thanh toán, không thể trả hàng.");
+
+            object soYeuCau = DataProvider.Instance.ExecuteScalar(conn, tran, SqlDemYeuCauHuyChoDuyet,
+                new SqlParameter("@MaHoaDon", maHoaDon),
+                new SqlParameter("@ChoDuyet", AppConstants.TrangThaiChoDuyet));
+            if (Convert.ToInt32(soYeuCau) > 0)
+                throw new InvalidOperationException("Hóa đơn đang chờ duyệt hủy, không thể trả hàng.");
         }
 
         // Từ số phiếu lớn nhất (hoặc NULL khi chưa có phiếu) tạo số kế tiếp: TH00001, TH00002...

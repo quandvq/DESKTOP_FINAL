@@ -112,6 +112,14 @@ namespace VPharma.DAL.BanHang
             return Convert.ToInt32(soDong) > 0;
         }
 
+        // Hóa đơn đã có phiếu trả hàng hay chưa.
+        public bool CoPhieuTraHang(int maHoaDon)
+        {
+            const string sql = "SELECT COUNT(1) FROM dbo.PhieuTraHang WHERE MaHoaDon = @MaHD";
+            object soDong = DataProvider.Instance.ExecuteScalar(sql, new SqlParameter("@MaHD", maHoaDon));
+            return Convert.ToInt32(soDong) > 0;
+        }
+
         // Tên vai trò của nhân viên; không có nhân viên thì trả về null.
         public string LayTenVaiTro(int maNhanVien)
         {
@@ -128,14 +136,17 @@ namespace VPharma.DAL.BanHang
         // Gửi yêu cầu hủy: thêm một yêu cầu "Chờ duyệt"; hóa đơn giữ trạng thái "Đã thanh toán".
         public void GuiYeuCauHuy(int maHoaDon, int maNhanVien, string lyDo)
         {
-            // Chỉ thêm khi hóa đơn còn "Đã thanh toán" và chưa có yêu cầu chờ duyệt (chặn hai máy gửi cùng lúc).
+            // Chỉ thêm khi hóa đơn còn "Đã thanh toán", chưa có yêu cầu chờ duyệt và chưa có phiếu trả hàng
+            // (chặn hai máy thao tác cùng lúc).
             const string sql = @"
                 INSERT INTO dbo.YeuCauHuyHoaDon (MaHoaDon, MaNVYeuCau, NgayYeuCau, LyDo, TrangThai)
                 SELECT hd.MaHoaDon, @MaNV, GETDATE(), @LyDo, @ChoDuyet
                 FROM dbo.HoaDon hd WITH (UPDLOCK, HOLDLOCK)
                 WHERE hd.MaHoaDon = @MaHD AND hd.TrangThai = @DaThanhToan
                   AND NOT EXISTS (SELECT 1 FROM dbo.YeuCauHuyHoaDon yc WITH (UPDLOCK, HOLDLOCK)
-                                  WHERE yc.MaHoaDon = hd.MaHoaDon AND yc.TrangThai = @ChoDuyet)";
+                                  WHERE yc.MaHoaDon = hd.MaHoaDon AND yc.TrangThai = @ChoDuyet)
+                  AND NOT EXISTS (SELECT 1 FROM dbo.PhieuTraHang pt WITH (UPDLOCK, HOLDLOCK)
+                                  WHERE pt.MaHoaDon = hd.MaHoaDon)";
             int soDong = DataProvider.Instance.ExecuteNonQuery(sql,
                 new SqlParameter("@MaHD", maHoaDon),
                 new SqlParameter("@MaNV", maNhanVien),
@@ -164,14 +175,20 @@ namespace VPharma.DAL.BanHang
                 if (soYeuCau == 0)
                     throw new InvalidOperationException("Hóa đơn không còn yêu cầu hủy chờ duyệt.");
 
-                // 2. Đổi hóa đơn sang "Đã hủy" chỉ khi còn "Đã thanh toán", để không hoàn tồn hai lần.
-                const string sqlHuy = "UPDATE dbo.HoaDon SET TrangThai = @DaHuy WHERE MaHoaDon = @MaHD AND TrangThai = @DaThanhToan";
+                // 2. Đổi hóa đơn sang "Đã hủy" chỉ khi còn "Đã thanh toán" và chưa có phiếu trả hàng,
+                //    để không hoàn tồn và trừ điểm hai lần.
+                const string sqlHuy = @"
+                    UPDATE dbo.HoaDon
+                    SET TrangThai = @DaHuy
+                    WHERE MaHoaDon = @MaHD AND TrangThai = @DaThanhToan
+                      AND NOT EXISTS (SELECT 1 FROM dbo.PhieuTraHang pt WITH (UPDLOCK, HOLDLOCK)
+                                      WHERE pt.MaHoaDon = @MaHD)";
                 int soHoaDon = DataProvider.Instance.ExecuteNonQuery(conn, tran, sqlHuy,
                     new SqlParameter("@DaHuy", AppConstants.TrangThaiDaHuy),
                     new SqlParameter("@MaHD", maHoaDon),
                     new SqlParameter("@DaThanhToan", AppConstants.TrangThaiDaThanhToan));
                 if (soHoaDon == 0)
-                    throw new InvalidOperationException("Hóa đơn đã bị hủy hoặc không còn ở trạng thái Đã thanh toán.");
+                    throw new InvalidOperationException("Hóa đơn đã bị hủy, không còn ở trạng thái Đã thanh toán hoặc đã có phiếu trả hàng.");
 
                 DataTable dtHD = DataProvider.Instance.ExecuteQuery(conn, tran,
                     "SELECT MaKhachHang, MaVoucher, DiemCong FROM dbo.HoaDon WHERE MaHoaDon = @MaHD",

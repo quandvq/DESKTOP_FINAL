@@ -1,8 +1,8 @@
 // Lớp nghiệp vụ HoaDonBLL
 // Chức năng:
 // - Tra cứu hóa đơn, chi tiết hóa đơn và danh sách yêu cầu hủy chờ duyệt cho FrmHoaDon.
-// - Gửi yêu cầu hủy: lý do không rỗng, hóa đơn đang "Đã thanh toán", chưa có yêu cầu chờ duyệt.
-// - Duyệt hủy: chỉ Chủ nhà thuốc, hóa đơn đang có yêu cầu chờ duyệt.
+// - Gửi yêu cầu hủy: lý do không rỗng, hóa đơn đang "Đã thanh toán", chưa có yêu cầu chờ duyệt, chưa có phiếu trả hàng.
+// - Duyệt hủy: chỉ Chủ nhà thuốc, hóa đơn đang có yêu cầu chờ duyệt và chưa có phiếu trả hàng.
 // - Kết quả trả về dạng ServiceResult để giao diện hiển thị qua UiHelpers.ShowResult.
 
 using System;
@@ -16,6 +16,7 @@ namespace VPharma.BLL.BanHang
     {
         private const string TenVaiTroChuNhaThuoc = "Chủ nhà thuốc";
         private const int DoDaiLyDoToiDa = 200;
+        private const string LoiDaCoPhieuTra = "Hóa đơn đã có phiếu trả hàng, không thể hủy.";
 
         private readonly DALHoaDon _dal = new DALHoaDon();
 
@@ -59,6 +60,8 @@ namespace VPharma.BLL.BanHang
                         + "\". Hóa đơn này đang \"" + trangThai + "\".");
                 if (_dal.CoYeuCauHuyChoDuyet(maHoaDon))
                     return ServiceResult.Fail("Hóa đơn đã có yêu cầu hủy đang chờ duyệt.");
+                if (_dal.CoPhieuTraHang(maHoaDon))
+                    return ServiceResult.Fail(LoiDaCoPhieuTra);
 
                 _dal.GuiYeuCauHuy(maHoaDon, maNhanVien, lyDo.Trim());
                 return ServiceResult.Ok("Đã gửi yêu cầu hủy hóa đơn, chờ Chủ nhà thuốc duyệt.");
@@ -76,6 +79,8 @@ namespace VPharma.BLL.BanHang
                     return ServiceResult.Fail("Chỉ " + TenVaiTroChuNhaThuoc + " mới được duyệt hủy hóa đơn.");
                 if (!_dal.CoYeuCauHuyChoDuyet(maHoaDon))
                     return ServiceResult.Fail("Hóa đơn không có yêu cầu hủy đang chờ duyệt.");
+                if (_dal.CoPhieuTraHang(maHoaDon))
+                    return ServiceResult.Fail(LoiDaCoPhieuTra);
 
                 _dal.DuyetHuyHoaDon(maHoaDon, maQuanLy);
                 return ServiceResult.Ok("Đã duyệt hủy hóa đơn.");

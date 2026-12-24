@@ -24,6 +24,7 @@ namespace VPharma.BLL
                 throw new Exception("Không tìm thấy hóa đơn " + soHoaDon.Trim() + ".");
             if (hd.TrangThai != AppConstants.TrangThaiDaThanhToan)
                 throw new Exception("Chỉ nhận trả hàng với hóa đơn đã thanh toán.");
+            KiemTraChoDuyetHuy(hd);
 
             KiemTraHanTra(hd);
 
@@ -66,6 +67,7 @@ namespace VPharma.BLL
         {
             if (hd == null)
                 throw new Exception("Chưa tra cứu hóa đơn gốc.");
+            KiemTraChoDuyetHuy(hd);
             KiemTraHanTra(hd);
 
             List<ChiTietTraDTO> dsTra = hd.ChiTiet.Where(ct => ct.SoLuongTra > 0).ToList();
@@ -89,6 +91,13 @@ namespace VPharma.BLL
                 return giaTri;
 
             return macDinh;
+        }
+
+        // Hóa đơn đang chờ duyệt hủy thì không nhận trả hàng.
+        private void KiemTraChoDuyetHuy(HoaDonTraDTO hd)
+        {
+            if (_dal.CoYeuCauHuyChoDuyet(hd.MaHoaDon))
+                throw new Exception("Hóa đơn đang chờ duyệt hủy, không thể trả hàng.");
         }
 
         private void KiemTraHanTra(HoaDonTraDTO hd)
