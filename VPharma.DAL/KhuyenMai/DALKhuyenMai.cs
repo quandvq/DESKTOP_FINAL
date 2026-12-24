@@ -34,7 +34,7 @@ namespace VPharma.DAL.KhuyenMai
                         WHEN GETDATE() > DenNgay THEN N'Đã kết thúc'
                         ELSE N'Đang chạy'
                     END AS [TT],
-                    LoaiApDung, HinhThucGiam, GiaTriGiam, GiamToiDa, TuNgay, DenNgay, DangBat
+                    LoaiApDung, HinhThucGiam, GiaTriGiam, GiamToiDa, DonToiThieu, TuNgay, DenNgay, DangBat
                 FROM dbo.KhuyenMai
                 ORDER BY DenNgay DESC";
 

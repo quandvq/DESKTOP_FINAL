@@ -10,6 +10,8 @@ namespace VPharma.GUI.KhuyenMai
         private readonly KhuyenMaiBLL _bll = new KhuyenMaiBLL();
         private readonly bool _laChuNhaThuoc;
         private int _maKMChon = 0;
+        // Mức đơn tối thiểu của chương trình đang chọn; form không có ô nhập nên giữ lại để khi lưu không bị mất.
+        private decimal? _donToiThieu;
 
         public FrmKhuyenMai(bool laChuNhaThuoc)
         {
@@ -29,7 +31,7 @@ namespace VPharma.GUI.KhuyenMai
         {
             dgvKhuyenMai.DataSource = _bll.LayTatCaKhuyenMai();
 
-            string[] cotAn = { "MaKhuyenMai", "LoaiApDung", "HinhThucGiam", "GiaTriGiam", "GiamToiDa", "TuNgay", "DenNgay", "DangBat" };
+            string[] cotAn = { "MaKhuyenMai", "LoaiApDung", "HinhThucGiam", "GiaTriGiam", "GiamToiDa", "DonToiThieu", "TuNgay", "DenNgay", "DangBat" };
             foreach (string col in cotAn)
             {
                 if (dgvKhuyenMai.Columns.Contains(col))
@@ -89,6 +91,8 @@ namespace VPharma.GUI.KhuyenMai
             cboHinhThuc.Text = r.Cells["HinhThucGiam"].Value.ToString();
             txtGiaTri.Text = r.Cells["GiaTriGiam"].Value.ToString();
             txtGiamToiDa.Text = r.Cells["GiamToiDa"].Value?.ToString() ?? "";
+            object donToiThieu = r.Cells["DonToiThieu"].Value;
+            _donToiThieu = donToiThieu == null || donToiThieu == DBNull.Value ? (decimal?)null : Convert.ToDecimal(donToiThieu);
             dtpTuNgay.Value = Convert.ToDateTime(r.Cells["TuNgay"].Value);
             dtpDenNgay.Value = Convert.ToDateTime(r.Cells["DenNgay"].Value);
             chkDangBat.Checked = Convert.ToBoolean(r.Cells["DangBat"].Value);
@@ -139,6 +143,7 @@ namespace VPharma.GUI.KhuyenMai
                 HinhThucGiam = cboHinhThuc.Text,
                 GiaTriGiam = giaTri,
                 GiamToiDa = giamToiDa,
+                DonToiThieu = cboLoai.Text == KhuyenMaiBLL.LoaiDonHang ? _donToiThieu : null,
                 TuNgay = dtpTuNgay.Value,
                 DenNgay = dtpDenNgay.Value,
                 DangBat = chkDangBat.Checked
@@ -167,6 +172,7 @@ namespace VPharma.GUI.KhuyenMai
         private void btnThem_Click(object sender, EventArgs e)
         {
             _maKMChon = 0;
+            _donToiThieu = null;
             txtTenKM.Clear();
             txtGiaTri.Clear();
             txtGiamToiDa.Clear();
