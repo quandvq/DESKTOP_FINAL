@@ -9,6 +9,7 @@ namespace VPharma.GUI.SanPham
     public partial class FrmSanPham : ModuleFormBase
     {
         private readonly SanPhamBLL _bll = new SanPhamBLL();
+        private readonly bool _duocQuanLy;
         private int _selectedMaSP = 0;
         private string _selectedTrangThai = "";
 
@@ -100,9 +101,27 @@ namespace VPharma.GUI.SanPham
 
             return true;
         }
-        public FrmSanPham()
+
+        // Constructor không tham số để Designer mở được form; mặc định không có quyền quản lý.
+        public FrmSanPham() : this(false)
+        {
+        }
+
+        // duocQuanLy: người dùng có quyền SP_QUAN_LY; không có thì chỉ tìm, lọc và xem chi tiết.
+        public FrmSanPham(bool duocQuanLy)
         {
             InitializeComponent();
+            _duocQuanLy = duocQuanLy;
+            btnThemMoi.Enabled = btnThem.Enabled = btnSua.Enabled = btnNgungKinhDoanh.Enabled = _duocQuanLy;
+        }
+
+        // Kiểm tra quyền quản lý sản phẩm; không có thì cảnh báo và trả về false.
+        private bool KiemTraQuyenQuanLy()
+        {
+            if (_duocQuanLy) return true;
+
+            UiHelpers.ShowWarning("Bạn không có quyền quản lý sản phẩm.");
+            return false;
         }
 
         private void FrmSanPham_Load(object sender, EventArgs e)
@@ -127,6 +146,8 @@ namespace VPharma.GUI.SanPham
 
         private void btnThem_Click(object sender, EventArgs e)
         {
+            if (!KiemTraQuyenQuanLy()) return;
+
             if (!KiemTraNhapLieu(out decimal giaBan, out int mucTon)) return;
 
             var sp = new SanPhamDTO
@@ -168,6 +189,8 @@ namespace VPharma.GUI.SanPham
         // Nút "Lưu": chưa chọn sản phẩm (đang Thêm mới) thì thêm, đã chọn thì cập nhật.
         private void btnSua_Click(object sender, EventArgs e)
         {
+            if (!KiemTraQuyenQuanLy()) return;
+
             if (_selectedMaSP == 0)
             {
                 btnThem_Click(sender, e);
@@ -216,6 +239,8 @@ namespace VPharma.GUI.SanPham
 
         private void btnNgungKinhDoanh_Click(object sender, EventArgs e)
         {
+            if (!KiemTraQuyenQuanLy()) return;
+
             if (_selectedMaSP == 0)
             {
                 MessageBox.Show("Vui lòng chọn sản phẩm cần đổi trạng thái!", "Chưa chọn dòng",
