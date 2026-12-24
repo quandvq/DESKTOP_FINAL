@@ -26,10 +26,23 @@ namespace VPharma.DAL
 
             var parameters = new List<SqlParameter>();
 
-            if (!string.IsNullOrWhiteSpace(keyword))
+            string tu = (keyword ?? "").Trim();
+            decimal gia;
+
+            if (tu.StartsWith(">") && decimal.TryParse(tu.Substring(1), out gia))
+            {
+                sql += " AND sp.GiaBan > @Gia";
+                parameters.Add(new SqlParameter("@Gia", gia));
+            }
+            else if (tu.StartsWith("<") && decimal.TryParse(tu.Substring(1), out gia))
+            {
+                sql += " AND sp.GiaBan < @Gia";
+                parameters.Add(new SqlParameter("@Gia", gia));
+            }
+            else if (tu != "")
             {
                 sql += " AND (sp.MaVach LIKE @kw OR sp.TenSanPham LIKE @kw OR sp.HoatChat LIKE @kw)";
-                parameters.Add(new SqlParameter("@kw", "%" + keyword.Trim() + "%"));
+                parameters.Add(new SqlParameter("@kw", "%" + tu + "%"));
             }
 
             if (maNhom > 0)
