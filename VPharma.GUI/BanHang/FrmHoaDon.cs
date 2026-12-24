@@ -1,6 +1,8 @@
 ﻿using System;
+using System.Data;
 using System.Windows.Forms;
 using VPharma.BLL.BanHang;
+using VPharma.BLL.NhanVien;
 
 namespace VPharma.GUI.BanHang
 {
@@ -33,13 +35,34 @@ namespace VPharma.GUI.BanHang
             dtpTuNgay.Value = DateTime.Today.AddDays(-15);
             dtpDenNgay.Value = DateTime.Today;
 
-            cboNhanVien.Items.Add("Tất cả");
-            cboNhanVien.SelectedIndex = 0;
+            NapNhanVien();
 
             cboTrangThai.Items.AddRange(new object[] { "Tất cả", "Đã thanh toán", "Chờ duyệt hủy", "Đã hủy" });
             cboTrangThai.SelectedIndex = 0;
 
             TaiDanhSach();
+        }
+
+        // Nạp ô lọc nhân viên; dòng đầu "Tất cả" có MaNhanVien = 0.
+        private void NapNhanVien()
+        {
+            try
+            {
+                DataTable dt = new NhanVienBLL().GetDanhSachNhanVien("", null, "");
+                DataRow dongTatCa = dt.NewRow();
+                dongTatCa["MaNhanVien"] = 0;
+                dongTatCa["HoTen"] = "Tất cả";
+                dt.Rows.InsertAt(dongTatCa, 0);
+
+                cboNhanVien.DisplayMember = "HoTen";
+                cboNhanVien.ValueMember = "MaNhanVien";
+                cboNhanVien.DataSource = dt;
+                cboNhanVien.SelectedIndex = 0;
+            }
+            catch (Exception ex)
+            {
+                UiHelpers.ShowWarning("Không tải được danh sách nhân viên: " + ex.Message);
+            }
         }
 
         private void btnTim_Click(object sender, EventArgs e) => TaiDanhSach();
@@ -94,8 +117,12 @@ namespace VPharma.GUI.BanHang
         {
             try
             {
+                // "Tất cả" (MaNhanVien = 0) thì truyền null để không lọc theo nhân viên.
+                int maChon = Convert.ToInt32(cboNhanVien.SelectedValue);
+                int? maNhanVien = maChon > 0 ? maChon : (int?)null;
+
                 dgvHoaDon.DataSource = _bll.TraCuuHoaDon(
-                    dtpTuNgay.Value, dtpDenNgay.Value, null,
+                    dtpTuNgay.Value, dtpDenNgay.Value, maNhanVien,
                     txtSDT.Text.Trim(), cboTrangThai.Text);
 
                 if (_laChuNhaThuoc)
