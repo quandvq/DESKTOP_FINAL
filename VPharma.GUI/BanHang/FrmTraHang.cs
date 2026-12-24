@@ -29,8 +29,6 @@ namespace VPharma.GUI.BanHang
         private int _dongReChuot = -1;
         private Font _fontOSoLuong;
 
-        private readonly int maNhanVien = 1;
-
         public FrmTraHang()
         {
             InitializeComponent();
@@ -287,6 +285,8 @@ namespace VPharma.GUI.BanHang
 
         private void btnLuuPhieu_Click(object sender, EventArgs e)
         {
+            if (!HasCurrentUser()) return;
+
             if (_hoaDon == null)
             {
                 MessageBox.Show("Vui lòng tra cứu hóa đơn gốc trước.", "Khách trả hàng", MessageBoxButtons.OK, MessageBoxIcon.Warning);
@@ -333,7 +333,7 @@ namespace VPharma.GUI.BanHang
 
             try
             {
-                string soPhieu = _bll.LuuPhieu(_hoaDon, txtLyDo.Text, maNhanVien);
+                string soPhieu = _bll.LuuPhieu(_hoaDon, txtLyDo.Text, CurrentUser.MaNhanVien);
                 MessageBox.Show("Đã lưu phiếu trả " + soPhieu + ".", "Khách trả hàng",
                     MessageBoxButtons.OK, MessageBoxIcon.Information);
                 LamLai();

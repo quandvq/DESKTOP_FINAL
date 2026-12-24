@@ -14,9 +14,6 @@ namespace VPharma.GUI.Kho
         private List<LoHangDTO> dsLo;                                   
         private readonly List<ChiTietHuyDTO> dsHuy = new List<ChiTietHuyDTO>(); 
 
-        
-        private readonly int maNhanVien = 1;
-
         public FrmXuatHuy()
         {
             InitializeComponent();
@@ -150,9 +147,11 @@ namespace VPharma.GUI.Kho
 
         private void btnLuuPhieu_Click(object sender, EventArgs e)
         {
+            if (!HasCurrentUser()) return;
+
             try
             {
-                bll.LuuPhieu(txtSoPhieu.Text, dtpNgayLap.Value, maNhanVien, txtGhiChu.Text, dsHuy);
+                bll.LuuPhieu(txtSoPhieu.Text, dtpNgayLap.Value, CurrentUser.MaNhanVien, txtGhiChu.Text, dsHuy);
                 MessageBox.Show("Đã lưu phiếu " + txtSoPhieu.Text + ".");
                 PhieuMoi();
             }
